@@ -1,0 +1,63 @@
+name: Deploy to production
+
+# Netlify publica la rama `production`, no `main`: cada deploy de producción
+# consume créditos del plan, así que se despliega a mano y agrupando cambios.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Check for changes to deploy
+        id: pending
+        run: |
+          git fetch origin production
+          count=$(git rev-list --count origin/production..HEAD)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          if [ "$count" -eq 0 ]; then
+            echo "production ya está al día con main: no hay nada que desplegar." >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo "### Cambios que se van a desplegar ($count commits)"
+              echo
+              git log --oneline --no-merges origin/production..HEAD | sed 's/^/- /'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Setup Node.js
+        if: steps.pending.outputs.count != '0'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.pending.outputs.count != '0'
+        run: npm ci
+
+      - name: Lint, format, test and build
+        if: steps.pending.outputs.count != '0'
+        run: |
+          npm run lint
+          npm run format:check
+          npm test
+          npm run build
+
+      # Solo avance rápido: si production tuviera commits que no están en main, el push falla.
+      - name: Fast-forward production to main
+        if: steps.pending.outputs.count != '0'
+        run: git push origin HEAD:production
