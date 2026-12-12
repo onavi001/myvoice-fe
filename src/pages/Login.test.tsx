@@ -128,17 +128,35 @@ describe("Login", () => {
     await userEvent.click(screen.getByRole("button", { name: "¿No tienes cuenta? Regístrate" }));
     await type("Nombre de usuario", "Ana");
     await type("Correo electrónico", "ana@example.com");
-    await type("Contraseña", "secreta");
+    await type("Contraseña", "mi clave");
     await userEvent.click(screen.getByRole("button", { name: "Registrarse" }));
 
     expect(await screen.findByText("Página /home")).toBeTruthy();
     expect(JSON.parse((calls("/api/users")[0][1] as Init).body!)).toEqual({
       username: "Ana",
       email: "ana@example.com",
-      password: "secreta",
+      password: "mi clave",
     });
     expect(calls("/api/auth/login")).toHaveLength(1);
     expect(store.getState().user.token).toBe("t1");
+  });
+
+  it("al registrarse exige al menos 8 caracteres de cualquier tipo, pero para entrar vale cualquiera", async () => {
+    renderLogin();
+    await userEvent.click(screen.getByRole("button", { name: "¿No tienes cuenta? Regístrate" }));
+    expect(screen.getByText("Mínimo 8 caracteres.")).toBeTruthy();
+    await type("Nombre de usuario", "Ana");
+    await type("Correo electrónico", "ana@example.com");
+    await type("Contraseña", "corta1");
+    await userEvent.click(screen.getByRole("button", { name: "Registrarse" }));
+    expect(screen.getByText("La contraseña debe tener al menos 8 caracteres")).toBeTruthy();
+    expect(apiClient).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: /Inicia sesión/ }));
+    expect(screen.queryByText("Mínimo 8 caracteres.")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Iniciar Sesión" }));
+    expect(await screen.findByText("Página /home")).toBeTruthy();
+    expect(calls("/api/auth/login")).toHaveLength(1);
   });
 
   it("si el correo ya está registrado lo dice", async () => {
@@ -147,7 +165,7 @@ describe("Login", () => {
     await userEvent.click(screen.getByRole("button", { name: "¿No tienes cuenta? Regístrate" }));
     await type("Nombre de usuario", "Ana");
     await type("Correo electrónico", "ana@example.com");
-    await type("Contraseña", "secreta");
+    await type("Contraseña", "secreta-1");
     await userEvent.click(screen.getByRole("button", { name: "Registrarse" }));
     expect(await screen.findByText("El usuario ya existe")).toBeTruthy();
     expect(calls("/api/auth/login")).toHaveLength(0);
@@ -162,7 +180,7 @@ describe("Login", () => {
     await userEvent.click(screen.getByRole("button", { name: "¿No tienes cuenta? Regístrate" }));
     await type("Nombre de usuario", "Ana");
     await type("Correo electrónico", "ana@example.com");
-    await type("Contraseña", "secreta");
+    await type("Contraseña", "secreta-1");
     await userEvent.click(screen.getByRole("button", { name: "Registrarse" }));
     expect(
       await screen.findByText("Tu cuenta se creó, pero no pudimos iniciar sesión: El servidor tardó demasiado.")

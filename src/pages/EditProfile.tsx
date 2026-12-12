@@ -9,6 +9,7 @@ import Input from "../components/Input";
 import Textarea from "../components/Textarea";
 import Loader, { SmallLoader } from "../components/Loader";
 import { ArrowLeftIcon, CheckIcon } from "@heroicons/react/20/solid";
+import { PASSWORD_HINT, passwordRuleError } from "../utils/passwordRule";
 
 interface FormData {
   username: string;
@@ -91,16 +92,10 @@ export default function EditProfile() {
       errors.email = "El correo no puede exceder 100 caracteres";
     }
 
-    // Contraseña: opcional, 8-50 caracteres, mayúscula, minúscula, número, especial
+    // Contraseña: opcional; si se cambia, la regla común (mínimo 8 caracteres de cualquier tipo).
     if (formData.password) {
-      if (formData.password.length < 8 || formData.password.length > 50) {
-        errors.password = "La contraseña debe tener entre 8 y 50 caracteres";
-      } else if (
-        !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#])[A-Za-z\d@$!%*?&.#]{8,50}$/.test(formData.password)
-      ) {
-        errors.password =
-          "La contraseña debe incluir una mayúscula, una minúscula, un número y un carácter especial (@, $, !, %, *, ?, &, ., #)";
-      }
+      const passwordError = passwordRuleError(formData.password);
+      if (passwordError) errors.password = passwordError;
     }
 
     // Contraseña anterior: requerida si hay nueva contraseña. Sin reglas de formato: la verifica el
@@ -228,6 +223,7 @@ export default function EditProfile() {
                 placeholder="Nueva contraseña"
                 className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-4 text-base focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors"
               />
+              <p className="text-xs text-[#B0B0B0] mt-1">{PASSWORD_HINT}</p>
               {formErrors.password && <p className="text-red-500 text-sm mt-1">{formErrors.password}</p>}
             </div>
             {formData.password && (

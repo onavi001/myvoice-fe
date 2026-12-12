@@ -10,6 +10,7 @@ import gymAI from "/gymAI.png";
 
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import InstallPrompt from "../components/InstallPrompt";
+import { PASSWORD_HINT, passwordRuleError } from "../utils/passwordRule";
 
 /**
  * Ruta interna a la que volver tras entrar. La ruta protegida guarda la `location` completa
@@ -54,6 +55,12 @@ export default function Login() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    // La regla solo se aplica al crear la cuenta: para entrar vale cualquier contraseña guardada.
+    const ruleError = isRegister ? passwordRuleError(formData.password) : null;
+    if (ruleError) {
+      setFormError(ruleError);
+      return;
+    }
     let accountCreated = false;
     try {
       if (isRegister) {
@@ -158,6 +165,7 @@ export default function Login() {
                 className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-white placeholder-[#B0B0B0] rounded-md p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:border-transparent"
                 required
               />
+              {isRegister && <p className="text-xs text-[#B0B0B0]">{PASSWORD_HINT}</p>}
               {formError && (
                 <m.p
                   className="text-[#EF5350] text-sm"

@@ -159,6 +159,16 @@ describe("recuperar contraseña", () => {
       expect(screen.getByRole("button", { name: "Restablecer contraseña" })).toHaveProperty("disabled", true);
     });
 
+    it("exige al menos 8 caracteres de cualquier tipo antes de llamar al servidor", async () => {
+      apiClient.mockResolvedValue(null);
+      const u = user();
+      renderAt("/auth/reset-password?token=abc");
+      expect(screen.getByText("Mínimo 8 caracteres.")).toBeTruthy();
+      await fill(u, "1234567", "1234567");
+      expect(screen.getByRole("alert").textContent).toBe("La contraseña debe tener al menos 8 caracteres");
+      expect(apiClient).not.toHaveBeenCalled();
+    });
+
     it("si las contraseñas no coinciden no llama al servidor", async () => {
       const u = user();
       renderAt("/auth/reset-password?token=abc");
