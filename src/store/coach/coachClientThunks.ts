@@ -1,0 +1,157 @@
+// Thunks del lado del coach: clientes, sus rutinas y progreso, perfil y solicitudes.
+import { createAsyncThunk } from "@reduxjs/toolkit";
+import type { IUser } from "../../models/Users";
+import type { RoutineData } from "../../models/Routine";
+import type { ProgressData } from "../../models/Progress";
+import type { CoachClientSummary, CoachProfile } from "../../types/coach";
+import { apiClient } from "../../utils/apiClient";
+import type { ThunkError } from "../thunkError";
+import { toCoachThunkError, type ICoachRequest } from "./coachShared";
+
+export const fetchClients = createAsyncThunk<CoachClientSummary[], void, { rejectValue: ThunkError }>(
+  "coach/fetchClients",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await apiClient<IUser[]>("/api/clients", {
+        method: "GET",
+      });
+    } catch (error) {
+      return rejectWithValue(toCoachThunkError(error, "Error fetching clients"));
+    }
+  }
+);
+
+export const fetchClientProfile = createAsyncThunk<IUser, string, { rejectValue: ThunkError }>(
+  "coach/fetchClientProfile",
+  async (clientId, { rejectWithValue }) => {
+    try {
+      return await apiClient<IUser>(`/api/clients/${clientId}`, {
+        method: "GET",
+      });
+    } catch (error) {
+      return rejectWithValue(toCoachThunkError(error, "Error fetching client profile"));
+    }
+  }
+);
+
+export const fetchClientRoutines = createAsyncThunk<RoutineData[], string, { rejectValue: ThunkError }>(
+  "coach/fetchClientRoutines",
+  async (clientId, { rejectWithValue }) => {
+    try {
+      return await apiClient<RoutineData[]>(`/api/clients/${clientId}/routines`, {
+        method: "GET",
+      });
+    } catch (error) {
+      return rejectWithValue(toCoachThunkError(error, "Error fetching routines"));
+    }
+  }
+);
+
+export const fetchClientProgress = createAsyncThunk<ProgressData[], string, { rejectValue: ThunkError }>(
+  "coach/fetchClientProgress",
+  async (clientId, { rejectWithValue }) => {
+    try {
+      return await apiClient<ProgressData[]>(`/api/clients/${clientId}/progress`, {
+        method: "GET",
+      });
+    } catch (error) {
+      return rejectWithValue(toCoachThunkError(error, "Error fetching client progress"));
+    }
+  }
+);
+
+export const assignRoutine = createAsyncThunk<
+  RoutineData,
+  { clientId: string; routineId: string; name: string; message?: string },
+  { rejectValue: ThunkError }
+>("coach/assignRoutine", async ({ clientId, routineId, name, message }, { rejectWithValue }) => {
+  try {
+    return await apiClient<RoutineData>(`/api/clients/${clientId}/routines`, {
+      method: "POST",
+      body: JSON.stringify({ routineId, name, message }),
+    });
+  } catch (error) {
+    return rejectWithValue(toCoachThunkError(error, "Error assigning routine"));
+  }
+});
+
+export const fetchCoachProfile = createAsyncThunk<CoachProfile, void, { rejectValue: ThunkError }>(
+  "coach/fetchCoachProfile",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await apiClient<CoachProfile>("/api/coaches/profile", { method: "GET" });
+    } catch (error) {
+      return rejectWithValue(toCoachThunkError(error, "Error al cargar perfil de coach"));
+    }
+  }
+);
+
+export const removeClient = createAsyncThunk<
+  { clientId: string; coachId: string },
+  string,
+  { rejectValue: ThunkError }
+>("coach/removeClient", async (clientId, { rejectWithValue }) => {
+  try {
+    return await apiClient<{ clientId: string; coachId: string }>(`/api/clients/${clientId}`, {
+      method: "DELETE",
+    });
+  } catch (error) {
+    return rejectWithValue(toCoachThunkError(error, "Error al eliminar cliente"));
+  }
+});
+
+export const updateClientData = createAsyncThunk<
+  IUser,
+  { clientId: string; goals?: string; notes?: string },
+  { rejectValue: ThunkError }
+>("coach/updateClientData", async ({ clientId, goals, notes }, { rejectWithValue }) => {
+  try {
+    return await apiClient<IUser>(`/api/clients/${clientId}`, {
+      method: "PUT",
+      body: JSON.stringify({ goals, notes }),
+    });
+  } catch (error) {
+    return rejectWithValue(toCoachThunkError(error, "Error updating client"));
+  }
+});
+
+export const fetchCoachRequests = createAsyncThunk<ICoachRequest[], void, { rejectValue: ThunkError }>(
+  "coach/fetchCoachRequests",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await apiClient<ICoachRequest[]>("/api/coaches/requests", {
+        method: "GET",
+      });
+    } catch (error) {
+      return rejectWithValue(toCoachThunkError(error, "Error fetching requests"));
+    }
+  }
+);
+
+export const acceptCoachRequest = createAsyncThunk<IUser, string, { rejectValue: ThunkError }>(
+  "coach/acceptCoachRequest",
+  async (userId, { rejectWithValue }) => {
+    try {
+      return await apiClient<IUser>(`/api/coaches/accept`, {
+        method: "POST",
+        body: JSON.stringify({ id: userId }),
+      });
+    } catch (error) {
+      return rejectWithValue(toCoachThunkError(error, "Error accepting request"));
+    }
+  }
+);
+
+export const rejectCoachRequest = createAsyncThunk<ICoachRequest, string, { rejectValue: ThunkError }>(
+  "coach/rejectCoachRequest",
+  async (userId, { rejectWithValue }) => {
+    try {
+      return await apiClient<ICoachRequest>(`/api/coaches/reject`, {
+        method: "POST",
+        body: JSON.stringify({ id: userId }),
+      });
+    } catch (error) {
+      return rejectWithValue(toCoachThunkError(error, "Error rejecting request"));
+    }
+  }
+);
