@@ -46,9 +46,11 @@ type Setup = {
   coachId?: string;
   routines?: RoutineData[];
   token?: string | null;
+  /** Resumen que ya estaba en memoria de una visita anterior. */
+  stale?: MyCoachOverview;
 };
 
-function renderPage({ overview, role = "user", coachId, routines = [], token = "t" }: Setup) {
+function renderPage({ overview, role = "user", coachId, routines = [], token = "t", stale }: Setup) {
   apiClient.mockImplementation(async (url: string) => {
     if (url === "/api/coaches/my-coach") return overview;
     if (url === "/api/coaches/leave") return { action: "left", coachId: "c1", clientId: "u1" };
@@ -58,6 +60,7 @@ function renderPage({ overview, role = "user", coachId, routines = [], token = "
   const store = configureStore({ reducer: { user: userReducer, coach: coachReducer, routine: routineReducer } });
   store.dispatch({ type: "user/setUser", payload: { user: { _id: "u1", role, coachId }, token } });
   store.dispatch({ type: "routine/fetchRoutines/fulfilled", payload: routines });
+  if (stale) store.dispatch({ type: "coach/fetchMyCoachOverview/fulfilled", payload: stale });
   render(
     <Provider store={store}>
       <MemoryRouter initialEntries={["/my-coach"]}>
@@ -116,6 +119,16 @@ describe("MyCoach", () => {
     renderPage({ overview: assigned, routines: [routine("del-coach", "c1")] });
     expect(await screen.findByText("Rutina del-coach")).toBeTruthy();
     expect(screen.queryByText("Tu coach aún no te ha asignado una rutina.")).toBeNull();
+  });
+
+  it("al abrir renueva un resumen viejo: la solicitud aceptada muestra al coach", async () => {
+    renderPage({
+      stale: { status: "pending", pendingRequest: { _id: "r1", createdAt: "", coach } },
+      overview: assigned,
+    });
+    expect(await screen.findByText("Coach Leo")).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText(/Solicitud pendiente/)).toBeNull());
+    expect(apiClient).toHaveBeenCalledWith("/api/coaches/my-coach", { method: "GET" });
   });
 
   it("dejar al coach desvincula la sesión y las rutinas", async () => {
