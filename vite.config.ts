@@ -22,7 +22,7 @@ export interface WebManifest {
 // Configuración de la PWA
 const pwaOptions: Partial<import("vite-plugin-pwa").VitePWAOptions> = {
   registerType: "autoUpdate",
-  includeAssets: ["favicon.ico", "apple-touch-icon.png", "masked-icon.svg"],
+  includeAssets: ["favicon.ico", "apple-touch-icon.png"],
   manifest: {
     name: "My Voice",
     short_name: "MyVoice",
