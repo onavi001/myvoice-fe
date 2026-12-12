@@ -14,4 +14,4 @@ alwaysApply: true
 - Do not store sensitive data in localStorage; auth/session tokens must be handled in the current app-approved mechanism.
 - Keep accessibility basics: meaningful `alt`, button semantics, keyboard-focusable interactions.
 - Prefer small, composable components/hooks over very large page files.
-- Before finishing changes, run `npm run lint` (and `npm run build` for risky refactors) when possible.
+- Before finishing changes, run `npm run format`, `npm run lint` (and `npm run build` for risky refactors) when possible.
