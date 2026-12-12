@@ -1,6 +1,7 @@
 import { ProgressData } from "../models/Progress";
 import { RoutineData } from "../models/Routine";
 import {
+  applyPlanSession,
   isoWeekKey,
   localDateKey,
   loadPlanStreakState,
@@ -184,35 +185,11 @@ function applySessionToPlanStreakState(
 
   const key = sessionLogKey(dayId, at);
   const alreadyInLog = state.completionLog.some((e) => sessionLogKey(e.dayId, e.at) === key);
-  if (!alreadyInLog) {
-    state.completionLog.push({ dayId, dayIndex, at });
-    state.completionLog = state.completionLog.slice(-120);
-  }
+  if (alreadyInLog) return;
 
-  if (state.countedDayIds.includes(dayId)) return;
-
-  const weekKey = isoWeekKey(new Date(at));
-
-  if (dayIndex === state.nextDayIndex) {
-    state.streak += 1;
-    state.nextDayIndex = (dayIndex + 1) % n;
-    state.graceWeekKey = null;
-  } else {
-    const behind = (dayIndex - state.nextDayIndex + n) % n;
-    if (behind > 0 && state.graceWeekKey !== weekKey) {
-      state.graceWeekKey = weekKey;
-      state.streak += 1;
-      state.nextDayIndex = (dayIndex + 1) % n;
-    } else if (behind > 0) {
-      state.streak = 1;
-      state.nextDayIndex = (dayIndex + 1) % n;
-      state.graceWeekKey = null;
-    } else {
-      return;
-    }
-  }
-
-  state.countedDayIds.push(dayId);
+  state.completionLog.push({ dayId, dayIndex, at });
+  state.completionLog = state.completionLog.slice(-120);
+  applyPlanSession(state, n, dayIndex, isoWeekKey(new Date(at)));
 }
 
 function replayPlanStreakFromLog(routine: RoutineData, log: SessionCompletionEvent[]): PlanStreakState {
@@ -220,7 +197,6 @@ function replayPlanStreakFromLog(routine: RoutineData, log: SessionCompletionEve
     streak: 0,
     nextDayIndex: 0,
     graceWeekKey: null,
-    countedDayIds: [],
     completionLog: [],
   };
 

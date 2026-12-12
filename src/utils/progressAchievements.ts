@@ -1,7 +1,13 @@
 import { RoutineData } from "../models/Routine";
 import { ProgressData } from "../models/Progress";
 import { hasAiRoutineCreated } from "./achievementMilestones";
-import { isoWeekKey, localDateKey, SessionCompletionEvent } from "./planStreak";
+import {
+  applyPlanSession,
+  isoWeekKey,
+  localDateKey,
+  type PlanStreakCursor,
+  type SessionCompletionEvent,
+} from "./planStreak";
 import {
   mergeSessionLogs,
   inferSessionEventsFromProgress,
@@ -221,41 +227,16 @@ function replayMaxPlanStreak(routine: RoutineData, log: SessionCompletionEvent[]
 
   const sorted = [...log].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
   const seen = new Set<string>();
-  let streak = 0;
+  const cursor: PlanStreakCursor = { streak: 0, nextDayIndex: 0, graceWeekKey: null };
   let max = 0;
-  let nextDayIndex = 0;
-  let graceWeekKey: string | null = null;
-  const countedDayIds: string[] = [];
 
   for (const event of sorted) {
     const key = `${event.dayId}|${localDateKey(new Date(event.at))}`;
     if (seen.has(key)) continue;
     seen.add(key);
 
-    const { dayId, dayIndex, at } = event;
-    if (countedDayIds.includes(dayId)) continue;
-
-    const weekKey = isoWeekKey(new Date(at));
-    if (dayIndex === nextDayIndex) {
-      streak += 1;
-      nextDayIndex = (dayIndex + 1) % n;
-      graceWeekKey = null;
-    } else {
-      const behind = (dayIndex - nextDayIndex + n) % n;
-      if (behind > 0 && graceWeekKey !== weekKey) {
-        graceWeekKey = weekKey;
-        streak += 1;
-        nextDayIndex = (dayIndex + 1) % n;
-      } else if (behind > 0) {
-        streak = 1;
-        nextDayIndex = (dayIndex + 1) % n;
-        graceWeekKey = null;
-      } else {
-        continue;
-      }
-    }
-    countedDayIds.push(dayId);
-    max = Math.max(max, streak);
+    const { advanced } = applyPlanSession(cursor, n, event.dayIndex, isoWeekKey(new Date(event.at)));
+    if (advanced) max = Math.max(max, cursor.streak);
   }
 
   const current = loadPlanStreakState(routine._id.toString()).streak;
