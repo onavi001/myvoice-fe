@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import DatePicker from "../datePicker/LazyDatePicker";
 import Input from "../Input";
 import { ChartBarIcon } from "@heroicons/react/24/outline";
@@ -48,7 +48,7 @@ export default function ProgressFiltersPanel({
 }: ProgressFiltersPanelProps) {
   return (
     <AnimatePresence>
-      <motion.div
+      <m.div
         initial={{ height: 0, opacity: 0 }}
         animate={{ height: "auto", opacity: 1 }}
         exit={{ height: 0, opacity: 0 }}
@@ -165,7 +165,7 @@ export default function ProgressFiltersPanel({
             <option value="desc">Descendente</option>
           </select>
         </div>
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 }

@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { MinusIcon, PlusIcon, CheckIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import DatePicker from "../datePicker/LazyDatePicker";
 import Button from "../Button";
@@ -49,7 +49,7 @@ export default function ProgressAddForm({
       </div>
       <AnimatePresence>
         {showAddForm && (
-          <motion.div
+          <m.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -189,7 +189,7 @@ export default function ProgressAddForm({
                 </Button>
               </div>
             </form>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

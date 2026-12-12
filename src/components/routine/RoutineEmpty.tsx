@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../Button";
 import Card from "../Card";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import RoutineTemplatesModal from "./RoutineTemplatesModal";
 import HappyCoach from "../mascot/HappyCoach";
 
@@ -25,17 +25,14 @@ export default function RoutineEmpty() {
 
   return (
     <div className="min-h-screen bg-[#1A1A1A] text-white flex flex-col p-4 sm:p-6 sm:justify-center">
-      <motion.div
+      <m.div
         className="max-w-lg w-full mx-auto sm:max-w-xl"
         variants={containerVariants}
         initial="hidden"
         animate="visible"
       >
         <Card className="bg-[#252525] border-2 border-[#4A4A4A] p-4 sm:p-5 rounded-xl shadow-lg">
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 mb-4 sm:mb-5"
-          >
+          <m.div variants={itemVariants} className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 mb-4 sm:mb-5">
             <div className="w-[min(100%,200px)] sm:w-36 shrink-0">
               <HappyCoach variant="idle" size="fluid" illustrationOnly animated />
             </div>
@@ -46,10 +43,10 @@ export default function RoutineEmpty() {
                 Aún no tienes rutina. Creemos una y empezamos con el pie derecho.
               </p>
             </div>
-          </motion.div>
+          </m.div>
 
           <div className="space-y-2.5">
-            <motion.div variants={itemVariants}>
+            <m.div variants={itemVariants}>
               <Button
                 id="onboarding-empty-ai-cta"
                 onClick={() => navigate("/routine-AI")}
@@ -57,18 +54,18 @@ export default function RoutineEmpty() {
               >
                 Generar Rutina con IA
               </Button>
-            </motion.div>
+            </m.div>
 
-            <motion.div variants={itemVariants}>
+            <m.div variants={itemVariants}>
               <Button
                 onClick={() => setShowTemplates(true)}
                 className="w-full bg-[#42A5F5] text-black hover:bg-[#1E88E5] rounded-xl py-3 px-4 text-base font-semibold border border-[#1E88E5]"
               >
                 Usar plantilla
               </Button>
-            </motion.div>
+            </m.div>
 
-            <motion.div variants={itemVariants}>
+            <m.div variants={itemVariants}>
               <Button
                 onClick={() => navigate("/routine-form")}
                 variant="outline"
@@ -76,9 +73,9 @@ export default function RoutineEmpty() {
               >
                 Crear rutina manual
               </Button>
-            </motion.div>
+            </m.div>
 
-            <motion.div variants={itemVariants}>
+            <m.div variants={itemVariants}>
               <Button
                 onClick={() => navigate("/home")}
                 variant="outlineDanger"
@@ -86,10 +83,10 @@ export default function RoutineEmpty() {
               >
                 Volver
               </Button>
-            </motion.div>
+            </m.div>
           </div>
         </Card>
-      </motion.div>
+      </m.div>
       {showTemplates && <RoutineTemplatesModal onClose={() => setShowTemplates(false)} />}
     </div>
   );

@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { ChevronDownIcon, ChevronUpIcon, PlusIcon, ExclamationCircleIcon } from "@heroicons/react/20/solid";
 import Card from "../Card";
 import Input from "../Input";
@@ -62,7 +62,7 @@ export default function RoutineDayCard(props: Props) {
   const circuitIds = getCircuitIdsForDay(dayIndex);
 
   return (
-    <motion.div
+    <m.div
       key={day._id}
       initial={{ height: 0, opacity: 0 }}
       animate={{ height: "auto", opacity: 1 }}
@@ -72,7 +72,7 @@ export default function RoutineDayCard(props: Props) {
       <Card
         className={`p-3 sm:p-6 bg-[#252525] border-2 border-[#4A4A4A] rounded-lg shadow-md transition-all duration-300 ${day.isOpen ? "shadow-lg" : "shadow-sm"}`}
       >
-        <motion.div
+        <m.div
           className="flex justify-between items-center cursor-pointer mb-4"
           onClick={(e) => {
             e.stopPropagation();
@@ -86,15 +86,10 @@ export default function RoutineDayCard(props: Props) {
           <span className="text-[#34C759] text-sm font-bold">
             {day.isOpen ? <ChevronUpIcon className="w-5 h-5" /> : <ChevronDownIcon className="w-5 h-5" />}
           </span>
-        </motion.div>
+        </m.div>
 
         {day.isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.3 }}
-            className="space-y-6"
-          >
+          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Nombre del Día</label>
@@ -215,9 +210,9 @@ export default function RoutineDayCard(props: Props) {
                 <PlusIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" /> Agregar ejercicio
               </Button>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </Card>
-    </motion.div>
+    </m.div>
   );
 }

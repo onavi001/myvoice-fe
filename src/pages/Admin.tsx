@@ -16,7 +16,7 @@ import Input from "../components/Input";
 import Select from "../components/Select";
 import Loader from "../components/Loader";
 import Toast from "../components/Toast";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { ArrowLeftIcon, CheckIcon, XMarkIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { ThunkError } from "../store/userManagementSlice";
 import AdminFeedbackSection from "../components/admin/AdminFeedbackSection";
@@ -192,7 +192,7 @@ const Admin: React.FC = () => {
             <>
               <div className="space-y-2">
                 {paginatedUsers.map((user) => (
-                  <motion.div
+                  <m.div
                     key={user._id}
                     layout
                     initial={{ opacity: 0, y: 20 }}
@@ -252,7 +252,7 @@ const Admin: React.FC = () => {
                         </>
                       )}
                     </Button>
-                  </motion.div>
+                  </m.div>
                 ))}
               </div>
 
@@ -315,7 +315,7 @@ const Admin: React.FC = () => {
           ) : (
             <div className="space-y-2">
               {filteredRequests.map((request) => (
-                <motion.div
+                <m.div
                   key={request._id}
                   layout
                   initial={{ opacity: 0, y: 20 }}
@@ -376,7 +376,7 @@ const Admin: React.FC = () => {
                       </Button>
                     </div>
                   </div>
-                </motion.div>
+                </m.div>
               ))}
             </div>
           )}

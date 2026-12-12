@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { RootState } from "../store";
 import Button from "../components/Button";
 import Card from "../components/Card";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { UserIcon } from "@heroicons/react/20/solid";
 
 export default function Home() {
@@ -40,15 +40,15 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col items-center p-6">
       {/* Header */}
-      <motion.h1
+      <m.h1
         className="text-4xl md:text-5xl font-bold text-[#34C759] mt-12 mb-4 text-center"
         variants={titleVariants}
         initial="hidden"
         animate="visible"
       >
         ¡Bienvenido, {user?.username || "Usuario"}!
-      </motion.h1>
-      <motion.p
+      </m.h1>
+      <m.p
         className="text-lg md:text-xl text-[#E0E0E0] mb-10 text-center max-w-3xl"
         variants={titleVariants}
         initial="hidden"
@@ -56,11 +56,11 @@ export default function Home() {
         transition={{ delay: 0.2 }}
       >
         Explora tus rutinas, sigue tu progreso y alcanza tus metas con My Voice.
-      </motion.p>
+      </m.p>
 
       {/* Opciones principales */}
       <div className="max-w-5xl w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        <motion.div custom={0} variants={cardVariants} initial="hidden" animate="visible">
+        <m.div custom={0} variants={cardVariants} initial="hidden" animate="visible">
           <Card className="bg-[#252525] border-2 border-[#4A4A4A] p-8 rounded-md text-center hover:shadow-lg hover:bg-[#2D2D2D] hover:ring-2 hover:ring-[#34C759] transition-all duration-300">
             <h2 className="text-2xl font-semibold text-[#34C759] mb-3">Mis Rutinas</h2>
             <p className="text-[#CCCCCC] mb-6 text-sm">Gestiona y sigue tus planes de entrenamiento personalizados.</p>
@@ -71,9 +71,9 @@ export default function Home() {
               Ir a Rutinas
             </Button>
           </Card>
-        </motion.div>
+        </m.div>
 
-        <motion.div custom={1} variants={cardVariants} initial="hidden" animate="visible">
+        <m.div custom={1} variants={cardVariants} initial="hidden" animate="visible">
           <Card className="bg-[#252525] border-2 border-[#4A4A4A] p-8 rounded-md text-center hover:shadow-lg hover:bg-[#2D2D2D] hover:ring-2 hover:ring-[#34C759] transition-all duration-300">
             <h2 className="text-2xl font-semibold text-[#34C759] mb-3">Progreso</h2>
             <p className="text-[#CCCCCC] mb-6 text-sm">Revisa tus avances, estadísticas y logros.</p>
@@ -84,9 +84,9 @@ export default function Home() {
               Ver Progreso
             </Button>
           </Card>
-        </motion.div>
+        </m.div>
 
-        <motion.div custom={2} variants={cardVariants} initial="hidden" animate="visible">
+        <m.div custom={2} variants={cardVariants} initial="hidden" animate="visible">
           <Card className="bg-[#252525] border-2 border-[#4A4A4A] p-8 rounded-md text-center hover:shadow-lg hover:bg-[#2D2D2D] hover:ring-2 hover:ring-[#34C759] transition-all duration-300">
             <h2 className="text-2xl font-semibold text-[#34C759] mb-3">Crear Rutina</h2>
             <p className="text-[#CCCCCC] mb-6 text-sm">Diseña un nuevo plan adaptado a tus objetivos.</p>
@@ -97,9 +97,9 @@ export default function Home() {
               Nueva Rutina
             </Button>
           </Card>
-        </motion.div>
+        </m.div>
 
-        <motion.div custom={3} variants={cardVariants} initial="hidden" animate="visible">
+        <m.div custom={3} variants={cardVariants} initial="hidden" animate="visible">
           <Card className="bg-[#252525] border-2 border-[#4A4A4A] p-8 rounded-md text-center hover:shadow-lg hover:bg-[#2D2D2D] hover:ring-2 hover:ring-[#34C759] transition-all duration-300">
             <h2 className="text-2xl font-semibold text-[#34C759] mb-3">
               {user?.role === "coach" ? "Mis Clientes" : "Mi Entrenador"}
@@ -117,10 +117,10 @@ export default function Home() {
               {user?.role === "coach" ? "Ver clientes" : user?.coachId ? "Mi coach" : "Buscar coach"}
             </Button>
           </Card>
-        </motion.div>
+        </m.div>
       </div>
 
-      <motion.p
+      <m.p
         className="mt-10 text-center text-sm text-[#888] max-w-md"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -135,7 +135,7 @@ export default function Home() {
           Cuéntanos en Tu opinión
         </button>
         — sin compromiso.
-      </motion.p>
+      </m.p>
     </div>
   );
 }

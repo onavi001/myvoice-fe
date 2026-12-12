@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import HappyCoachIllustration, { HappyCoachVariant } from "./HappyCoachIllustration";
 import { getHappyCoachMessage, HappyCoachMessageKey } from "./happyCoachCopy";
 
@@ -48,7 +48,7 @@ export default function HappyCoach({
   }, [message, messageKey, messageParams]);
 
   const illustration = (
-    <motion.div
+    <m.div
       className="shrink-0"
       initial={reduceMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -61,7 +61,7 @@ export default function HappyCoach({
           <HappyCoachIllustration variant={variant} animated={animated} className="w-full h-full max-h-full" />
         </div>
       )}
-    </motion.div>
+    </m.div>
   );
 
   if (illustrationOnly) {

@@ -6,7 +6,7 @@ import { IExercise } from "../../models/Exercise";
 import { IVideo } from "../../models/Video";
 import Button from "../Button";
 import { SmallLoader } from "../Loader";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 // Tipos para mayor claridad
 interface VideoPlayerProps {
@@ -86,7 +86,7 @@ export default function VideoPlayer({ exercise, routineId, dayId, exerciseId }: 
   const currentVideo = getCurrentVideo();
 
   return (
-    <motion.div className="space-y-2" variants={containerVariants} initial="hidden" animate="visible">
+    <m.div className="space-y-2" variants={containerVariants} initial="hidden" animate="visible">
       {/* Estado de carga o sin videos */}
       {loading ? (
         <div className="text-center space-y-2">
@@ -99,7 +99,7 @@ export default function VideoPlayer({ exercise, routineId, dayId, exerciseId }: 
         <>
           {/* Reproductor de video */}
           {areVideosVisible && currentVideo && (
-            <motion.div variants={iframeVariants}>
+            <m.div variants={iframeVariants}>
               <iframe
                 src={currentVideo.url}
                 title={`Demostración de ${exercise.name}`}
@@ -108,7 +108,7 @@ export default function VideoPlayer({ exercise, routineId, dayId, exerciseId }: 
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />
-            </motion.div>
+            </m.div>
           )}
 
           {/* Controles */}
@@ -142,6 +142,6 @@ export default function VideoPlayer({ exercise, routineId, dayId, exerciseId }: 
           </div>
         </>
       )}
-    </motion.div>
+    </m.div>
   );
 }

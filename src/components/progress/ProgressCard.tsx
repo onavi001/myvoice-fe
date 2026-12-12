@@ -1,5 +1,5 @@
 import React from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import DatePicker from "../datePicker/LazyDatePicker";
 import { ChevronUpIcon, ChevronDownIcon, TrashIcon, CheckIcon } from "@heroicons/react/24/outline";
 import Button from "../Button";
@@ -41,7 +41,7 @@ const ProgressCard = React.memo(
     const isDeleting = deletingProgress[cardKey] || false;
 
     return (
-      <motion.div
+      <m.div
         layout
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -68,7 +68,7 @@ const ProgressCard = React.memo(
             </span>
           </div>
           {isExpanded && (
-            <motion.div
+            <m.div
               layout
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
@@ -192,10 +192,10 @@ const ProgressCard = React.memo(
                   )}
                 </Button>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </div>
-      </motion.div>
+      </m.div>
     );
   },
   (prev, next) =>
