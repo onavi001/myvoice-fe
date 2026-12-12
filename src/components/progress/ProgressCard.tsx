@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import DatePicker from "react-datepicker";
+import DatePicker from "../datePicker/LazyDatePicker";
 import { ChevronUpIcon, ChevronDownIcon, TrashIcon, CheckIcon } from "@heroicons/react/24/outline";
 import Button from "../Button";
 import Input from "../Input";

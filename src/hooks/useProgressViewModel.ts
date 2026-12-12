@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Papa from "papaparse";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "../store";
 import { addProgress, deleteProgress, editProgress } from "../store/progressSlice";
@@ -270,7 +269,7 @@ export function useProgressViewModel() {
     }
   };
 
-  const handleExport = () => {
+  const handleExport = async () => {
     const csvData = progress.map((entry) => ({
       Fecha: new Date(entry.date).toLocaleDateString(),
       Ejercicio: entry.exerciseName,
@@ -281,7 +280,15 @@ export function useProgressViewModel() {
       "Unidad Peso": entry.weightUnit,
       Notas: entry.notes,
     }));
-    const csv = Papa.unparse(csvData);
+    // papaparse solo se descarga al exportar; sin conexión puede fallar la descarga del módulo.
+    let csv: string;
+    try {
+      const { default: Papa } = await import("papaparse");
+      csv = Papa.unparse(csvData);
+    } catch {
+      setToast({ message: "No se pudo exportar. Revisa tu conexión e inténtalo de nuevo.", variant: "error" });
+      return;
+    }
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { MinusIcon, PlusIcon, CheckIcon, XMarkIcon } from "@heroicons/react/24/outline";
-import DatePicker from "react-datepicker";
+import DatePicker from "../datePicker/LazyDatePicker";
 import Button from "../Button";
 import Input from "../Input";
 import Loader from "../Loader";
