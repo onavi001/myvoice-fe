@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { HappyCoachVariant } from "./HappyCoachIllustration";
 import { HAPPY_BLINK_EYES } from "./happyCoachLayout";
 
@@ -14,7 +14,7 @@ export default function HappyBlinkOverlay({ variant, blinking }: Props) {
   return (
     <div className="absolute inset-0 z-20 pointer-events-none" aria-hidden>
       {eyes.map((eye, i) => (
-        <motion.div
+        <m.div
           key={i}
           className="absolute rounded-[40%] bg-[#1A1A1A]"
           style={{

@@ -5,7 +5,7 @@ import { loginUser, registerUser } from "../store/userSlice";
 
 import Button from "../components/Button";
 import Input from "../components/Input";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import gymAI from "/gymAI.png";
 
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -80,15 +80,15 @@ export default function Login() {
         <div className="max-w-4xl w-full flex flex-col md:flex-row items-center justify-between gap-8">
           {/* Texto y formulario */}
           <div className="flex-1 text-center md:text-left">
-            <motion.h1
+            <m.h1
               className="text-4xl md:text-5xl font-bold text-[#34C759] mb-4"
               variants={textVariants}
               initial="hidden"
               animate="visible"
             >
               My Voice
-            </motion.h1>
-            <motion.p
+            </m.h1>
+            <m.p
               className="text-lg md:text-xl text-[#D1D1D1] mb-6"
               variants={textVariants}
               initial="hidden"
@@ -96,10 +96,10 @@ export default function Login() {
               transition={{ delay: 0.1 }}
             >
               Tu compañero perfecto para crear, seguir y optimizar tus rutinas de entrenamiento.
-            </motion.p>
+            </m.p>
 
             {/* Formulario */}
-            <motion.form
+            <m.form
               onSubmit={handleSubmit}
               className="space-y-4 max-w-md mx-auto md:mx-0"
               variants={formVariants}
@@ -137,14 +137,14 @@ export default function Login() {
                 required
               />
               {formError && (
-                <motion.p
+                <m.p
                   className="text-[#EF5350] text-sm"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.3 }}
                 >
                   {formError}
-                </motion.p>
+                </m.p>
               )}
               <Button
                 type="submit"
@@ -153,10 +153,10 @@ export default function Login() {
               >
                 {loading ? "Cargando..." : isRegister ? "Registrarse" : "Iniciar Sesión"}
               </Button>
-            </motion.form>
+            </m.form>
 
             {/* Alternar entre login y register + forgot-password */}
-            <motion.div
+            <m.div
               className="mt-4 text-[#B0B0B0] text-sm space-y-2"
               variants={formVariants}
               initial="hidden"
@@ -172,11 +172,11 @@ export default function Login() {
               <Link to="/forgot-password" className="block w-full text-center hover:text-[#34C759] transition-colors">
                 ¿Olvidaste tu contraseña?
               </Link>
-            </motion.div>
+            </m.div>
           </div>
 
           {/* Imagen decorativa */}
-          <motion.div className="flex-1 hidden md:block" variants={imageVariants} initial="hidden" animate="visible">
+          <m.div className="flex-1 hidden md:block" variants={imageVariants} initial="hidden" animate="visible">
             <img
               src={gymAI}
               alt="Persona entrenando"
@@ -184,11 +184,11 @@ export default function Login() {
               height={400}
               className="object-cover rounded-lg shadow-lg"
             />
-          </motion.div>
+          </m.div>
         </div>
 
         {/* Footer */}
-        <motion.footer
+        <m.footer
           className="mt-12 text-[#B0B0B0] text-sm text-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -200,7 +200,7 @@ export default function Login() {
               Política de privacidad
             </a>
           </p>
-        </motion.footer>
+        </m.footer>
       </div>
     </>
   );

@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import type { HappyCoachVariant } from "./HappyCoachIllustration";
 import { getHappyCoachTailWag } from "./happyCoachMotion";
 import { HAPPY_TAIL_LAYOUT } from "./happyCoachLayout";
@@ -14,7 +14,7 @@ export default function HappyTailOverlay({ variant }: Props) {
   if (!tailWag) return null;
 
   return (
-    <motion.div
+    <m.div
       className="absolute z-10 pointer-events-none"
       style={{
         left: layout.left,
@@ -35,6 +35,6 @@ export default function HappyTailOverlay({ variant }: Props) {
           strokeLinejoin="round"
         />
       </svg>
-    </motion.div>
+    </m.div>
   );
 }

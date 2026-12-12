@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/20/solid";
 import Button from "../Button";
@@ -40,7 +40,7 @@ const RoutineExerciseForm = memo(
     const navigate = useNavigate();
 
     return (
-      <motion.div
+      <m.div
         className="pt-3 first:pt-0"
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -49,7 +49,7 @@ const RoutineExerciseForm = memo(
         <Card
           className={`p-3 ${exerciseIndex % 2 === 0 ? "bg-[#252525]" : "bg-[#282828]"} border border-[#4A4A4A] rounded-lg transition-all duration-300 ${exercise.isOpen ? "shadow-md" : "shadow-sm"}`}
         >
-          <motion.div
+          <m.div
             className="flex justify-between items-center cursor-pointer mb-2"
             onClick={(e) => {
               e.stopPropagation();
@@ -63,9 +63,9 @@ const RoutineExerciseForm = memo(
             <span className="text-[#34C759] text-sm font-bold">
               {exercise.isOpen ? <ChevronUpIcon className="w-5 h-5" /> : <ChevronDownIcon className="w-5 h-5" />}
             </span>
-          </motion.div>
+          </m.div>
           {exercise.isOpen && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.3 }}
@@ -204,10 +204,10 @@ const RoutineExerciseForm = memo(
                   </Button>
                 )}
               </div>
-            </motion.div>
+            </m.div>
           )}
         </Card>
-      </motion.div>
+      </m.div>
     );
   },
   (prevProps, nextProps) =>

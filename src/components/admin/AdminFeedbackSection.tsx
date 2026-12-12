@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { ArrowPathIcon } from "@heroicons/react/24/outline";
 import Button from "../Button";
 import Input from "../Input";
@@ -150,7 +150,7 @@ export default function AdminFeedbackSection({ onUnauthorized }: Props) {
             Mostrando {filteredItems.length} de {items.length} (máx. 100 recientes)
           </p>
           {filteredItems.map((item) => (
-            <motion.article
+            <m.article
               key={item.id}
               layout
               initial={{ opacity: 0, y: 12 }}
@@ -199,7 +199,7 @@ export default function AdminFeedbackSection({ onUnauthorized }: Props) {
               <p className="text-xs sm:text-sm text-[#E0E0E0] whitespace-pre-wrap break-words leading-relaxed">
                 {item.message}
               </p>
-            </motion.article>
+            </m.article>
           ))}
         </div>
       )}

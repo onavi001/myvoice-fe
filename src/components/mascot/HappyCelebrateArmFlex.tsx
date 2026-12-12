@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { getHappyCoachArmFlex } from "./happyCoachMotion";
 import { HAPPY_ARM_FLEX_CLIPS } from "./happyCoachLayout";
 
@@ -19,7 +19,7 @@ export default function HappyCelebrateArmFlex({ src }: Props) {
       {(["left", "right"] as const).map((side, index) => {
         const { clipPath, origin } = HAPPY_ARM_FLEX_CLIPS[side];
         return (
-          <motion.div
+          <m.div
             key={side}
             className="absolute inset-0 z-[5] pointer-events-none"
             style={{ clipPath, transformOrigin: origin }}
@@ -31,7 +31,7 @@ export default function HappyCelebrateArmFlex({ src }: Props) {
             aria-hidden
           >
             <img src={src} alt="" className={imgClass} decoding="async" />
-          </motion.div>
+          </m.div>
         );
       })}
     </>

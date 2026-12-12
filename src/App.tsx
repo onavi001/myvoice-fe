@@ -3,7 +3,7 @@ import { Provider, useDispatch, useSelector } from "react-redux";
 import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation, Navigate, Outlet } from "react-router-dom";
 import { store, RootState, AppDispatch } from "./store";
 import { verifyUser, logout } from "./store/userSlice";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import Navbar from "./components/Navbar";
 import Loader from "./components/Loader";
 import Layout from "./components/layout";
@@ -158,7 +158,7 @@ const AppInitializer = memo(function AppInitializer({ children }: AppInitializer
     return (
       <AnimatePresence>
         {isLoading && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -166,7 +166,7 @@ const AppInitializer = memo(function AppInitializer({ children }: AppInitializer
             className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col items-center justify-center"
           >
             <Loader />
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     );
