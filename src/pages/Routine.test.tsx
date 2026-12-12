@@ -109,6 +109,26 @@ describe("página de rutina", () => {
     });
   });
 
+  it("la casilla de hecho no está dentro del botón que abre el ejercicio", async () => {
+    apiClient.mockImplementation(async (url: string, init?: Init) => {
+      if (init?.method === "PUT") return { completed: true };
+      if (init?.method === "POST") return { _id: "p1", ...JSON.parse(init.body!) };
+      throw new Error(`inesperado: ${init?.method} ${url}`);
+    });
+    renderRoutine();
+    const box = await screen.findByRole("checkbox", { name: "Marcar Press banca como hecho" });
+    const open = screen.getByRole("button", { name: /^Press banca/ });
+    expect(open.contains(box)).toBe(false);
+    expect(open.getAttribute("aria-expanded")).toBe("false");
+
+    // Marcar no abre el ejercicio; el botón sí.
+    await userEvent.click(box);
+    expect(await screen.findByRole("checkbox", { name: "Marcar Press banca como hecho", checked: true })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Press banca/ }).getAttribute("aria-expanded")).toBe("false");
+    await userEvent.click(screen.getByRole("button", { name: /^Press banca/ }));
+    expect(screen.getByRole("button", { name: /^Press banca/ }).getAttribute("aria-expanded")).toBe("true");
+  });
+
   it("si marcar falla, avisa sin tapar la rutina y el aviso se puede cerrar", async () => {
     apiClient.mockImplementation(async () => fail("Error al actualizar ejercicio"));
     renderRoutine();
