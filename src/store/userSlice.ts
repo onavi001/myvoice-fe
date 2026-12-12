@@ -145,14 +145,18 @@ export const verifyUser = createAsyncThunk<VerifyResult, void, { rejectValue: st
   }
 );
 
-export const updateProfile = createAsyncThunk<IUser, ProfileUpdateData, { rejectValue: ThunkError }>(
+/** Al cambiar la contraseña el servidor cierra las demás sesiones y devuelve un token nuevo para esta. */
+export type ProfileUpdateResult = { user: IUser; token?: string };
+
+export const updateProfile = createAsyncThunk<ProfileUpdateResult, ProfileUpdateData, { rejectValue: ThunkError }>(
   "user/updateProfile",
   async (userData, { rejectWithValue }) => {
     try {
-      return await apiClient<IUser>(`/api/profile`, {
+      const { token, ...user } = await apiClient<IUser & { token?: string }>(`/api/profile`, {
         method: "PUT",
         body: JSON.stringify(userData),
       });
+      return { user: user as IUser, token };
     } catch (error) {
       return rejectWithValue(toThunkError(error, "Error al actualizar perfil"));
     }
@@ -192,7 +196,8 @@ const userSlice = createSlice({
       })
       .addCase(updateProfile.fulfilled, (state, action) => {
         state.loading = false;
-        state.user = { ...state.user, ...action.payload } as IUser;
+        state.user = { ...state.user, ...action.payload.user } as IUser;
+        if (action.payload.token) state.token = action.payload.token;
       })
       .addCase(updateProfile.rejected, (state, action) => {
         state.loading = false;
