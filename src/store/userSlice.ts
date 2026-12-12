@@ -1,13 +1,13 @@
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { IUser } from "../models/Users";
 import { apiClient, ApiError } from "../utils/apiClient";
-import { clearAuthToken, readAuthToken, saveAuthToken } from "../utils/tokenStorage";
+import { readAuthToken } from "../utils/tokenStorage";
 import type { RootState } from "./index";
 
 const USER_CACHE_KEY = "mv_user_session";
 export const VERIFY_RATE_LIMIT = "RATE_LIMIT";
 
-const readCachedUser = (): IUser | null => {
+export const readCachedUser = (): IUser | null => {
   try {
     const raw = sessionStorage.getItem(USER_CACHE_KEY);
     return raw ? (JSON.parse(raw) as IUser) : null;
@@ -16,7 +16,7 @@ const readCachedUser = (): IUser | null => {
   }
 };
 
-const persistUserCache = (user: IUser | null) => {
+export const persistUserCache = (user: IUser | null) => {
   if (!user) {
     sessionStorage.removeItem(USER_CACHE_KEY);
     return;
@@ -95,8 +95,6 @@ export const loginUser = createAsyncThunk<
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
-    saveAuthToken(data.token);
-    persistUserCache(data.user);
     return { user: data.user, token: data.token };
   } catch (error) {
     return rejectWithValue((error as ApiError)?.message || "Error en login");
@@ -105,7 +103,7 @@ export const loginUser = createAsyncThunk<
 
 export const verifyUser = createAsyncThunk<VerifyResult, void, { rejectValue: string; state: RootState }>(
   "user/verifyUser",
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, dispatch, getState }) => {
     const token = readAuthToken();
     if (!token) return rejectWithValue("No token found");
 
@@ -124,17 +122,14 @@ export const verifyUser = createAsyncThunk<VerifyResult, void, { rejectValue: st
 
     try {
       const result = await verifyInFlight;
-      if (result.token) saveAuthToken(result.token);
-      persistUserCache(result.user);
       return result;
     } catch (error) {
       const apiError = error as ApiError;
       if (apiError.status === 429) {
+        // Sin poder verificar, mantenemos la sesión con el usuario cacheado.
+        const cached = readCachedUser();
+        if (cached && !getState().user.user) dispatch(userSlice.actions.restoreUser(cached));
         return rejectWithValue(VERIFY_RATE_LIMIT);
-      }
-      if (apiError.status === 401 || apiError.status === 403) {
-        clearAuthToken();
-        persistUserCache(null);
       }
       return rejectWithValue(apiError?.message || "Error al verificar sesión");
     }
@@ -172,25 +167,21 @@ const userSlice = createSlice({
       if (action.payload) {
         state.user = action.payload.user;
         state.token = action.payload.token;
-        saveAuthToken(action.payload.token);
-        persistUserCache(action.payload.user);
       } else {
         state.user = null;
         state.token = null;
-        clearAuthToken();
-        persistUserCache(null);
       }
     },
     logout(state) {
       state.user = null;
       state.token = null;
-      clearAuthToken();
-      persistUserCache(null);
+    },
+    restoreUser(state, action: PayloadAction<IUser>) {
+      state.user = action.payload;
     },
     clearUserCoachLink(state) {
       if (!state.user) return;
       state.user = { ...state.user, coachId: undefined };
-      persistUserCache(state.user);
     },
   },
   extraReducers: (builder) => {
@@ -202,7 +193,6 @@ const userSlice = createSlice({
       .addCase(updateProfile.fulfilled, (state, action) => {
         state.loading = false;
         state.user = { ...state.user, ...action.payload } as IUser;
-        if (state.user) persistUserCache(state.user);
       })
       .addCase(updateProfile.rejected, (state, action) => {
         state.loading = false;
@@ -245,9 +235,6 @@ const userSlice = createSlice({
         state.loading = false;
         if (action.payload === VERIFY_RATE_LIMIT) {
           state.error = null;
-          if (!state.user) {
-            state.user = readCachedUser();
-          }
           return;
         }
         if (action.payload === "No token found") {
@@ -258,8 +245,6 @@ const userSlice = createSlice({
         state.user = null;
         state.token = null;
         state.error = action.payload as string;
-        clearAuthToken();
-        persistUserCache(null);
       });
   },
 });
