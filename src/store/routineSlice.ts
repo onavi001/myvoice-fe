@@ -93,6 +93,9 @@ const routineSlice = createSlice({
   name: "routine",
   initialState,
   reducers: {
+    clearRoutineError(state) {
+      state.error = null;
+    },
     clearCoachRoutineMarkers(state, action: PayloadAction<{ coachId: string }>) {
       for (const routine of state.routines) {
         if (routine.couchId === action.payload.coachId) {
@@ -253,5 +256,5 @@ const routineSlice = createSlice({
   },
 });
 
-export const { clearCoachRoutineMarkers } = routineSlice.actions;
+export const { clearCoachRoutineMarkers, clearRoutineError } = routineSlice.actions;
 export default routineSlice.reducer;

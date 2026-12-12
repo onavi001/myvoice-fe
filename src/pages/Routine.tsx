@@ -7,6 +7,10 @@ import RoutineEmpty from "../components/routine/RoutineEmpty";
 import RoutineProgressSummary from "../components/routine/RoutineProgressSummary";
 import RoutineExportActions from "../components/routine/RoutineExportActions";
 import { useState } from "react";
+import { useDispatch } from "react-redux";
+import type { AppDispatch } from "../store";
+import { clearRoutineError, fetchRoutines } from "../store/routineSlice";
+import Button from "../components/Button";
 import { useRoutinePageController } from "../hooks/useRoutinePageController";
 import TodayWorkoutBanner from "../components/routine/TodayWorkoutBanner";
 import WorkoutMode from "../components/routine/WorkoutMode";
@@ -17,6 +21,7 @@ import { isWebPlatform } from "../services/ads/admobConfig";
 import { RoutineDayCompleteProvider } from "../contexts/RoutineDayCompleteProvider";
 
 export default function RoutinePage() {
+  const dispatch = useDispatch<AppDispatch>();
   const [workoutModeOpen, setWorkoutModeOpen] = useState(false);
   const [freemiumFeature, setFreemiumFeature] = useState<UsageFeature | null>(null);
   const {
@@ -42,11 +47,24 @@ export default function RoutinePage() {
     exerciseToReplaceId,
   } = useRoutinePageController();
 
-  // Manejar errores globales
-  if (routinesError || error) {
+  const actionError = routinesError || error;
+
+  // Solo sin rutinas cargadas el error ocupa la página. Si falla una acción (marcar un ejercicio, guardar sus
+  // videos…), la rutina sigue a la vista con un aviso: antes la página entera quedaba en "Error" sin salida.
+  if (actionError && routines.length === 0) {
     return (
-      <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex items-center justify-center">
-        Error: {routinesError || error}
+      <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col items-center justify-center gap-3 p-6 text-center">
+        <p role="alert" className="text-sm">
+          No se pudieron cargar tus rutinas. <span className="text-[#B0B0B0]">({actionError})</span>
+        </p>
+        <Button
+          type="button"
+          onClick={() => void dispatch(fetchRoutines({ force: true }))}
+          disabled={routinesLoading}
+          className="min-h-11 px-5 rounded-xl"
+        >
+          Reintentar
+        </Button>
       </div>
     );
   }
@@ -74,6 +92,22 @@ export default function RoutinePage() {
           <div className="mx-3 sm:mx-6 mb-3 p-3 rounded-xl bg-[#3d2a2a] border border-[#EF5350] text-sm text-[#FF8A80]">
             {generateError}
             <button type="button" className="ml-2 underline" onClick={() => setGenerateError(null)}>
+              Cerrar
+            </button>
+          </div>
+        )}
+        {actionError && (
+          <div
+            role="alert"
+            className="mx-3 sm:mx-6 mt-3 p-3 rounded-xl bg-[#3d2a2a] border border-[#EF5350] text-sm text-[#FF8A80] flex items-start justify-between gap-2"
+          >
+            <span>{actionError}</span>
+            <button
+              type="button"
+              className="underline shrink-0"
+              aria-label="Cerrar aviso"
+              onClick={() => dispatch(clearRoutineError())}
+            >
               Cerrar
             </button>
           </div>
