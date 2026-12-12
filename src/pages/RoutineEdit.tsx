@@ -20,7 +20,6 @@ const RoutineEdit: React.FC = () => {
     setRoutineName,
     savingRoutine,
     deletingRoutine,
-    addingDay,
     days,
     errors,
     allExpanded,
@@ -172,16 +171,10 @@ const RoutineEdit: React.FC = () => {
             variant="secondary"
             type="button"
             onClick={handleAddDay}
-            disabled={addingDay || isCoachRestricted}
+            disabled={isCoachRestricted}
             className={`${ROUTINE_ACTION_BTN} bg-[#42A5F5] text-black hover:bg-[#1E88E5] border border-[#1E88E5] flex items-center justify-center gap-1.5 disabled:opacity-75`}
           >
-            {addingDay ? (
-              <SmallLoader />
-            ) : (
-              <>
-                <PlusIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" /> Agregar día
-              </>
-            )}
+            <PlusIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" /> Agregar día
           </Button>
 
           <div className={ROUTINE_FORM_FOOTER}>

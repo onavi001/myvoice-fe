@@ -6,12 +6,11 @@ import Button from "../Button";
 import Card from "../Card";
 import Input from "../Input";
 import Textarea from "../Textarea";
-import { IExercise } from "../../models/Exercise";
 import { formatListField } from "../../utils/listFieldInput";
 
-export interface ExerciseFormData extends IExercise {
-  isOpen: boolean;
-}
+import type { ExerciseFormData } from "../../utils/routineFormData";
+
+export type { ExerciseFormData };
 
 interface RoutineExerciseFormProps {
   dayIndex: number;
