@@ -258,7 +258,7 @@ describe("Admin", () => {
     expect(section.getByText("Modo oscuro más fuerte")).toBeTruthy();
     expect(section.queryByText("El timer se reinicia")).toBeNull();
 
-    await userEvent.type(section.getByRole("textbox", { name: /Buscar por mensaje/ }), "timer");
+    await userEvent.type(section.getByRole("searchbox", { name: /Buscar por mensaje/ }), "timer");
     expect(section.getByText("Ningún comentario coincide con el filtro.")).toBeTruthy();
   });
 

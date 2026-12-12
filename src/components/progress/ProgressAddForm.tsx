@@ -30,25 +30,26 @@ export default function ProgressAddForm({
   addingProgress,
   onChange,
 }: ProgressAddFormProps) {
-  const dateId = useId();
+  const baseId = useId();
+  const dateId = `${baseId}-date`;
+  const fieldId = (name: string) => `${baseId}-${name}`;
   return (
     <div className="mt-4">
-      <div
-        className="p-2 sm:p-3 cursor-pointer hover:bg-[#2D2D2D] transition-colors rounded-lg"
+      <button
+        type="button"
+        className="w-full text-left p-2 sm:p-3 cursor-pointer hover:bg-[#2D2D2D] transition-colors rounded-lg"
         onClick={onToggleShowAddForm}
-        role="button"
         aria-expanded={showAddForm}
-        aria-label="Toggle add progress form"
       >
-        <h3 className="text-base text-[#E0E0E0] flex items-center gap-2">
+        <span className="text-base text-[#E0E0E0] flex items-center gap-2">
           {showAddForm ? (
             <MinusIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           ) : (
             <PlusIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           )}
           {showAddForm ? "Ocultar Formulario" : "Agregar Progreso"}
-        </h3>
-      </div>
+        </span>
+      </button>
       <AnimatePresence>
         {showAddForm && (
           <m.div
@@ -60,13 +61,15 @@ export default function ProgressAddForm({
           >
             <form onSubmit={onSubmit} className="space-y-2 sm:space-y-3">
               <div>
-                <label className="block text-xs sm:text-sm text-[#E0E0E0]">Ejercicio</label>
+                <label htmlFor={fieldId("exerciseName")} className="block text-xs sm:text-sm text-[#E0E0E0]">
+                  Ejercicio
+                </label>
                 <select
                   name="exerciseName"
+                  id={fieldId("exerciseName")}
                   value={newProgress.exerciseName}
                   onChange={(e) => onChange("exerciseName", e.target.value)}
                   className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
-                  aria-label="Select exercise"
                 >
                   <option value="">Seleccionar ejercicio</option>
                   {exercises
@@ -81,66 +84,76 @@ export default function ProgressAddForm({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                 <div>
-                  <label className="block text-xs sm:text-sm text-[#E0E0E0]">Series</label>
+                  <label htmlFor={fieldId("sets")} className="block text-xs sm:text-sm text-[#E0E0E0]">
+                    Series
+                  </label>
                   <Input
                     name="sets"
+                    id={fieldId("sets")}
                     type="number"
                     value={newProgress.sets}
                     onChange={(e) => onChange("sets", Number(e.target.value))}
                     className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                     min="0"
-                    aria-label="Add sets"
                   />
                   {formErrors.sets && <p className="text-[#E0E0E0] text-xs mt-1">{formErrors.sets}</p>}
                 </div>
                 <div>
-                  <label className="block text-xs sm:text-sm text-[#E0E0E0]">Reps</label>
+                  <label htmlFor={fieldId("reps")} className="block text-xs sm:text-sm text-[#E0E0E0]">
+                    Reps
+                  </label>
                   <Input
                     name="reps"
+                    id={fieldId("reps")}
                     type="number"
                     value={newProgress.reps}
                     onChange={(e) => onChange("reps", Number(e.target.value))}
                     className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                     min="0"
-                    aria-label="Add reps"
                   />
                   {formErrors.reps && <p className="text-[#E0E0E0] text-xs mt-1">{formErrors.reps}</p>}
                 </div>
                 <div>
-                  <label className="block text-xs sm:text-sm text-[#E0E0E0]">Unidad Reps</label>
+                  <label htmlFor={fieldId("repsUnit")} className="block text-xs sm:text-sm text-[#E0E0E0]">
+                    Unidad Reps
+                  </label>
                   <select
                     name="repsUnit"
+                    id={fieldId("repsUnit")}
                     value={newProgress.repsUnit}
                     onChange={(e) => onChange("repsUnit", e.target.value)}
                     className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
-                    aria-label="Add reps unit"
                   >
                     <option value="count">Unidades (U)</option>
                     <option value="seconds">Segundos (S)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs sm:text-sm text-[#E0E0E0]">Peso</label>
+                  <label htmlFor={fieldId("weight")} className="block text-xs sm:text-sm text-[#E0E0E0]">
+                    Peso
+                  </label>
                   <Input
                     name="weight"
+                    id={fieldId("weight")}
                     type="number"
                     value={newProgress.weight}
                     onChange={(e) => onChange("weight", Number(e.target.value))}
                     className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                     min="0"
                     step="0.1"
-                    aria-label="Add weight"
                   />
                   {formErrors.weight && <p className="text-[#E0E0E0] text-xs mt-1">{formErrors.weight}</p>}
                 </div>
                 <div>
-                  <label className="block text-xs sm:text-sm text-[#E0E0E0]">Unidad Peso</label>
+                  <label htmlFor={fieldId("weightUnit")} className="block text-xs sm:text-sm text-[#E0E0E0]">
+                    Unidad Peso
+                  </label>
                   <select
                     name="weightUnit"
+                    id={fieldId("weightUnit")}
                     value={newProgress.weightUnit}
                     onChange={(e) => onChange("weightUnit", e.target.value)}
                     className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
-                    aria-label="Add weight unit"
                   >
                     <option value="kg">Kilos (kg)</option>
                     <option value="lb">Libras (lb)</option>
@@ -148,12 +161,14 @@ export default function ProgressAddForm({
                 </div>
               </div>
               <div>
-                <label className="block text-xs sm:text-sm text-[#E0E0E0]">Notas</label>
+                <label htmlFor={fieldId("notes")} className="block text-xs sm:text-sm text-[#E0E0E0]">
+                  Notas
+                </label>
                 <textarea
+                  id={fieldId("notes")}
                   value={newProgress.notes}
                   onChange={(e) => onChange("notes", e.target.value)}
                   className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-16 resize-none focus:ring-2 focus:ring-[#E0E0E0] transition-all"
-                  aria-label="Add notes"
                 />
               </div>
               <div>
@@ -173,7 +188,7 @@ export default function ProgressAddForm({
                   type="submit"
                   disabled={addingProgress}
                   className="flex-1 bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] hover:bg-[#3A3A3A] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm min-h-10 sm:min-h-12 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
-                  aria-label="Save new progress"
+                  aria-label="Guardar progreso"
                 >
                   {addingProgress ? (
                     <Loader />
@@ -183,11 +198,13 @@ export default function ProgressAddForm({
                     </>
                   )}
                 </Button>
+                {/* type="button": sin él, cancelar también enviaba el formulario y guardaba el registro. */}
                 <Button
+                  type="button"
                   onClick={onCloseForm}
                   disabled={addingProgress}
                   className="flex-1 bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] hover:bg-[#3A3A3A] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm min-h-10 sm:min-h-12 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
-                  aria-label="Cancel adding progress"
+                  aria-label="Cancelar"
                 >
                   <XMarkIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> Cancelar
                 </Button>

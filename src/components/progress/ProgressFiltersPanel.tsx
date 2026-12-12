@@ -49,6 +49,7 @@ export default function ProgressFiltersPanel({
 }: ProgressFiltersPanelProps) {
   const startDateId = useId();
   const endDateId = useId();
+  const muscleId = useId();
   return (
     <AnimatePresence>
       <m.div
@@ -65,7 +66,6 @@ export default function ProgressFiltersPanel({
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] placeholder-[#B0B0B0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
-          aria-label="Search exercises"
         />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
           <div>
@@ -95,12 +95,14 @@ export default function ProgressFiltersPanel({
             />
           </div>
           <div>
-            <label className="block text-xs sm:text-sm text-[#E0E0E0]">Músculo</label>
+            <label htmlFor={muscleId} className="block text-xs sm:text-sm text-[#E0E0E0]">
+              Músculo
+            </label>
             <select
+              id={muscleId}
               value={muscleFilter}
               onChange={(e) => onMuscleFilterChange(e.target.value)}
               className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
-              aria-label="Filter by muscle group"
             >
               {muscles.map((muscle) => (
                 <option key={muscle} value={muscle}>
@@ -117,7 +119,6 @@ export default function ProgressFiltersPanel({
               checked={showChart}
               onChange={onToggleChart}
               className="mr-1 sm:mr-2 w-3.5 h-3.5 sm:w-4 sm:h-4 accent-[#E0E0E0] rounded"
-              aria-label="Toggle chart visibility"
             />
             <ChartBarIcon className="mr-1 w-3.5 h-3.5 sm:w-4 sm:h-4" /> Ver gráfica
           </label>
@@ -127,7 +128,7 @@ export default function ProgressFiltersPanel({
                 value={chartMetric}
                 onChange={(e) => onChartMetricChange(e.target.value as "weight" | "reps" | "sets")}
                 className="flex-1 bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
-                aria-label="Select chart metric"
+                aria-label="Métrica de la gráfica"
               >
                 <option value="weight">Peso</option>
                 <option value="reps">Reps</option>
@@ -137,7 +138,7 @@ export default function ProgressFiltersPanel({
                 value={chartExercise}
                 onChange={(e) => onChartExerciseChange(e.target.value)}
                 className="flex-1 bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
-                aria-label="Filter chart by exercise"
+                aria-label="Ejercicio de la gráfica"
               >
                 <option value="all">Todos</option>
                 {exercises
