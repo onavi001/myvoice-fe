@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeftIcon, UserPlusIcon } from "@heroicons/react/24/outline";
 import { AppDispatch, RootState } from "../store";
 import { fetchCoachByCode } from "../store/coachSlice";
+import type { CoachCodePreview } from "../types/coach";
 import Button from "../components/Button";
 import { SmallLoader } from "../components/Loader";
 import CoachRequestProfileSheet from "../components/coach/CoachRequestProfileSheet";
@@ -20,13 +21,16 @@ export default function JoinCoach() {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { token, user } = useSelector((state: RootState) => state.user);
-  const { coachCodePreview, loading, error } = useSelector((state: RootState) => state.coach);
   const {
     profile: trainingProfile,
     loaded: trainingProfileLoaded,
     loading: trainingProfileLoading,
   } = useSelector((state: RootState) => state.trainingProfile);
   const [manualCode, setManualCode] = useState(routeCode ?? "");
+  // El coach encontrado en esta visita. No se usa el del store: puede ser de una búsqueda anterior.
+  const [coachCodePreview, setCoachCodePreview] = useState<CoachCodePreview | null>(null);
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const [profileSheetOpen, setProfileSheetOpen] = useState(false);
   const [success, setSuccess] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -43,17 +47,35 @@ export default function JoinCoach() {
     }
   }, [profileSheetOpen, token, trainingProfileLoaded, trainingProfileLoading, dispatch]);
 
+  const lookup = useCallback(
+    async (rawCode: string) => {
+      const code = rawCode.trim();
+      if (!code) return;
+      setLoading(true);
+      setLookupError(null);
+      setCoachCodePreview(null);
+      setSuccess(false);
+      try {
+        setCoachCodePreview(await dispatch(fetchCoachByCode(code)).unwrap());
+      } catch (err) {
+        setLookupError((err as { message?: string }).message || "Coach no encontrado");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [dispatch]
+  );
+
   useEffect(() => {
-    const code = (routeCode ?? "").trim();
-    if (!code) return;
-    void dispatch(fetchCoachByCode(code));
-  }, [routeCode, dispatch]);
+    void lookup(routeCode ?? "");
+  }, [routeCode, lookup]);
 
-  const activeCode = (routeCode ?? manualCode).trim().toUpperCase();
+  // Se solicita al coach que se está viendo, aunque el campo se haya editado después de buscar.
+  const activeCode = coachCodePreview?.coachCode ?? (routeCode ?? manualCode).trim().toUpperCase();
 
-  const handleLookup = () => {
-    if (!manualCode.trim()) return;
-    void dispatch(fetchCoachByCode(manualCode.trim()));
+  const handleLookup = (e: React.FormEvent) => {
+    e.preventDefault();
+    void lookup(manualCode);
   };
 
   const handleOpenRequest = () => {
@@ -75,9 +97,11 @@ export default function JoinCoach() {
       await submitCoachRequest({ mode: "code", code: activeCode }, profile);
       setProfileSheetOpen(false);
       setSuccess(true);
-    } catch {
-      setActionError("No se pudo enviar la solicitud");
-      throw new Error("No se pudo enviar la solicitud");
+    } catch (err) {
+      // El hook entrega el motivo del servidor ("Ya tienes una solicitud pendiente"…).
+      const message = err instanceof Error ? err.message : "No se pudo enviar la solicitud";
+      setActionError(message);
+      throw new Error(message);
     }
   };
 
@@ -98,23 +122,28 @@ export default function JoinCoach() {
         </header>
 
         {!routeCode && (
-          <div className="flex gap-2 mb-4">
+          <form onSubmit={handleLookup} className="flex gap-2 mb-4">
+            <label htmlFor="join-coach-code" className="sr-only">
+              Código del coach
+            </label>
             <input
+              id="join-coach-code"
               type="text"
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value.toUpperCase())}
               placeholder="MV-XXXXXX"
+              autoCapitalize="characters"
               className="flex-1 min-h-11 px-3 rounded-xl bg-[#252525] border border-[#3A3A3A] text-sm uppercase"
             />
-            <Button type="button" onClick={handleLookup} className="min-h-11 px-4 rounded-xl text-sm">
+            <Button type="submit" disabled={loading} className="min-h-11 px-4 rounded-xl text-sm">
               Buscar
             </Button>
-          </div>
+          </form>
         )}
 
-        {(error || actionError) && !profileSheetOpen && (
+        {(lookupError || actionError) && !profileSheetOpen && (
           <p className="text-sm text-[#FF8A80] mb-4 text-center" role="alert">
-            {error || actionError}
+            {lookupError || actionError}
           </p>
         )}
 

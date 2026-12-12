@@ -48,12 +48,13 @@ export default function CoachesDashboard() {
   useEffect(() => {
     if (!token) {
       navigate("/login");
-    } else if (user && user.role && role !== "user") {
+    } else if (role && role !== "user") {
       navigate("/home");
     } else {
       dispatch(fetchCoaches());
     }
-  }, [token, user, role, dispatch, navigate]);
+    // Depende del rol y no del usuario entero: guardar el perfil al solicitar no debe recargar la lista.
+  }, [token, role, dispatch, navigate]);
 
   useEffect(() => {
     if (notification) {
@@ -75,13 +76,15 @@ export default function CoachesDashboard() {
       setPendingCoach(null);
       setNotification({ message: "Solicitud enviada. Espera la aprobación del coach.", type: "success" });
     } catch (err) {
-      console.error(err);
-      setActionError("Error al enviar la solicitud");
+      // El hook ya convierte el rechazo en Error con el motivo del servidor ("Ya tienes un coach asignado"…).
+      setActionError(err instanceof Error ? err.message : "Error al enviar la solicitud");
       throw err;
     }
   };
 
-  if (userLoading || coachLoading) {
+  // Solo la carga inicial ocupa la pantalla: enviar una solicitud también activa estos indicadores y
+  // reemplazar la página cerraría la ventana de solicitud a mitad del envío.
+  if ((userLoading && !user) || (coachLoading && coaches.length === 0 && !pendingCoach)) {
     return (
       <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col items-center justify-center space-y-4">
         <SmallLoader />
