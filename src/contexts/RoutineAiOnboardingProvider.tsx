@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { RootState } from "../store";
 import { isRoutineAiOnboardingDone, markRoutineAiOnboardingDone } from "../utils/onboarding";
-import RoutineAiOnboardingOverlay from "../components/onboarding/RoutineAiOnboardingOverlay";
 import { RoutineAiOnboardingContext, type RoutineAiOnboardingStep } from "./RoutineAiOnboardingContext";
+
+// Solo lo ven usuarios nuevos sin rutinas: se descarga cuando hace falta (con la mascota).
+const RoutineAiOnboardingOverlay = lazy(() => import("../components/onboarding/RoutineAiOnboardingOverlay"));
 
 const STEP_ORDER: RoutineAiOnboardingStep[] = ["welcome", "go-ai", "fill-form", "generate", "save"];
 
@@ -101,7 +103,11 @@ export function RoutineAiOnboardingProvider({ children }: { children: ReactNode 
   return (
     <RoutineAiOnboardingContext.Provider value={value}>
       {children}
-      {isActive && step && <RoutineAiOnboardingOverlay step={step} pathname={location.pathname} />}
+      {isActive && step && (
+        <Suspense fallback={null}>
+          <RoutineAiOnboardingOverlay step={step} pathname={location.pathname} />
+        </Suspense>
+      )}
     </RoutineAiOnboardingContext.Provider>
   );
 }
