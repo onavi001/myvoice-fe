@@ -131,11 +131,10 @@ export default function ExerciseCard({
   return (
     <>
       <Card className="overflow-hidden">
-        <button
-          onClick={toggleExpand}
-          className="w-full flex justify-between items-center p-2 text-left hover:bg-[#4A4A4A] transition-colors"
-        >
-          <div className="flex items-center">
+        {/* La casilla va junto al botón y no dentro: un control dentro de otro no es HTML válido y los lectores
+            de pantalla no podían llegar a ella por separado. */}
+        <div className="flex items-center hover:bg-[#4A4A4A] transition-colors">
+          <span className="flex items-center pl-2">
             {isToggling ? (
               <Loader />
             ) : (
@@ -144,21 +143,29 @@ export default function ExerciseCard({
                 checked={currentExercise.completed || false}
                 aria-label={`Marcar ${exercise.name} como hecho`}
                 onChange={onToggleCompleted}
-                onClick={(e) => e.stopPropagation()}
-                className="mr-2 accent-[#34C759]"
+                className="accent-[#34C759]"
               />
             )}
-            <div className="min-w-0">
+          </span>
+          <button
+            type="button"
+            onClick={toggleExpand}
+            aria-expanded={isExpanded}
+            className="flex-1 min-w-0 flex justify-between items-center p-2 text-left"
+          >
+            <span className="min-w-0">
               <span className="text-sm font-semibold text-white truncate block">{exercise.name}</span>
               {getProgressionHint(currentExercise) && (
                 <span className="text-[10px] text-[#888] line-clamp-1 block">
                   {getProgressionHint(currentExercise)}
                 </span>
               )}
-            </div>
-          </div>
-          <span className="text-[#B0B0B0] text-xs">{isExpanded ? "▲" : "▼"}</span>
-        </button>
+            </span>
+            <span className="text-[#B0B0B0] text-xs" aria-hidden>
+              {isExpanded ? "▲" : "▼"}
+            </span>
+          </button>
+        </div>
         {isExpanded && (
           <div className="p-3 bg-[#4A4A4A] text-xs space-y-3">
             <Button
