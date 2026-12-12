@@ -142,6 +142,7 @@ export default function ExerciseCard({
               <input
                 type="checkbox"
                 checked={currentExercise.completed || false}
+                aria-label={`Marcar ${exercise.name} como hecho`}
                 onChange={onToggleCompleted}
                 onClick={(e) => e.stopPropagation()}
                 className="mr-2 accent-[#34C759]"
