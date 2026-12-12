@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import Input from "../components/Input";
 import Button from "../components/Button";
 import { useLocation, useNavigate } from "react-router-dom";
+import { apiClient, type ApiError } from "../utils/apiClient";
 
 export default function ResetPassword() {
   const [password, setPassword] = useState("");
@@ -31,20 +32,15 @@ export default function ResetPassword() {
     }
 
     try {
-      const res = await fetch("/api/auth/reset-password", {
+      await apiClient<null>("/api/auth/reset-password", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        auth: false,
         body: JSON.stringify({ token, password }),
       });
-      const data = await res.json();
-      if (res.ok) {
-        setMessage(data.message);
-        setTimeout(() => navigate("/login"), 3000);
-      } else {
-        setError(data.message);
-      }
-    } catch {
-      setError("Error al restablecer la contraseña");
+      setMessage("Contraseña actualizada correctamente");
+      setTimeout(() => navigate("/login"), 3000);
+    } catch (err) {
+      setError((err as ApiError).message || "Error al restablecer la contraseña");
     }
   };
 
