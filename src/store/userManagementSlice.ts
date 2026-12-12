@@ -10,7 +10,8 @@ export interface ThunkError {
 
 interface IAdminCoachRequest {
   _id: string;
-  userId: IUser;
+  /** null si la cuenta se borró después de enviar la solicitud. */
+  userId: IUser | null;
   message: string;
   status: "pending" | "approved" | "rejected";
   createdAt: string;
@@ -227,7 +228,7 @@ const userManagementSlice = createSlice({
       .addCase(approveCoachRequest.fulfilled, (state, action) => {
         state.requests = state.requests.map((req) => (req._id === action.payload._id ? action.payload : req));
         state.users = state.users.map((user) =>
-          user._id === action.payload.userId._id ? { ...user, role: "coach" } : user
+          user._id === action.payload.userId?._id ? { ...user, role: "coach" } : user
         );
         if (state.userCoachRequest?._id === action.payload._id) {
           state.userCoachRequest = action.payload;
