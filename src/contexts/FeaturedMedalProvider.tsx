@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useSelector } from "react-redux";
 import {
   selectProgressEntries,
@@ -7,7 +7,6 @@ import {
 import {
   buildAchievementStats,
   buildProgressAchievements,
-  type ProgressAchievement,
 } from "../utils/progressAchievements";
 import { pickDefaultRoutineId, PROGRESS_ROUTINE_STORAGE_KEY } from "../utils/progressOverview";
 import {
@@ -16,17 +15,7 @@ import {
   syncUnlockTimestamps,
 } from "../utils/featuredMedalStorage";
 import { resolveFeaturedAchievement } from "../utils/featuredMedalResolve";
-
-type FeaturedMedalContextValue = {
-  routineId: string | null;
-  achievements: ProgressAchievement[];
-  unlockedAchievements: ProgressAchievement[];
-  featuredMedal: ProgressAchievement | null;
-  setFeaturedMedalId: (achievementId: string) => void;
-  isFeaturedInNavbar: (achievementId: string) => boolean;
-};
-
-const FeaturedMedalContext = createContext<FeaturedMedalContextValue | null>(null);
+import { FeaturedMedalContext } from "./FeaturedMedalContext";
 
 export function FeaturedMedalProvider({ children }: { children: ReactNode }) {
   const progress = useSelector(selectProgressEntries);
@@ -74,6 +63,8 @@ export function FeaturedMedalProvider({ children }: { children: ReactNode }) {
       loadFeaturedMedal(),
       routineId
     );
+    // featuredRevision invalida la lectura de localStorage tras guardar una medalla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routineId, achievements, unlockMeta, featuredRevision]);
 
   const setFeaturedMedalId = useCallback(
@@ -119,17 +110,4 @@ export function FeaturedMedalProvider({ children }: { children: ReactNode }) {
   return (
     <FeaturedMedalContext.Provider value={value}>{children}</FeaturedMedalContext.Provider>
   );
-}
-
-export function useFeaturedMedal() {
-  const ctx = useContext(FeaturedMedalContext);
-  if (!ctx) {
-    throw new Error("useFeaturedMedal must be used within FeaturedMedalProvider");
-  }
-  return ctx;
-}
-
-/** Safe en rutas sin provider (login). */
-export function useFeaturedMedalOptional() {
-  return useContext(FeaturedMedalContext);
 }

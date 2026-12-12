@@ -241,8 +241,3 @@ export default function TrainingProfileFields({ value, onChange, errors, compact
     </section>
   );
 }
-
-export function formatTrainingProfileSummary(profile: TrainingProfileFormValues): string {
-  const sex = profile.biologicalSex === "femenino" ? "Femenino" : "Masculino";
-  return `${sex} · ${profile.heightCm} cm · ${profile.weightKg} kg · ${profile.sessionDurationMin} min/sesión`;
-}

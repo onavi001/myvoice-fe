@@ -57,6 +57,8 @@ export default function RoutineProgressSummary({ routine, day, dayId }: Props) {
   const streakState = useMemo(() => {
     const routineProgress = filterProgressForRoutine(allProgress, routineId);
     return syncPlanStreakWithProgress(routine, routineProgress);
+    // progressKey fuerza el recálculo cuando cambia el % completado de algún día.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routine, routineId, allProgress, progressKey]);
   const activityStreaks = useMemo(() => {
     const trainingDays = trainingDateKeysFromProgress(

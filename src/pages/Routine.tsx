@@ -14,7 +14,7 @@ import FreemiumGateModal from "../components/FreemiumGateModal";
 import { canUseFeature, UsageFeature } from "../utils/freemium";
 import WebAdBanner from "../components/ads/WebAdBanner";
 import { isWebPlatform } from "../services/ads/admobConfig";
-import { RoutineDayCompleteProvider } from "../contexts/RoutineDayCompleteContext";
+import { RoutineDayCompleteProvider } from "../contexts/RoutineDayCompleteProvider";
 
 export default function RoutinePage() {
   const [workoutModeOpen, setWorkoutModeOpen] = useState(false);

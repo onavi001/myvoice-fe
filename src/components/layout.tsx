@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import { ChatBubbleLeftIcon } from "@heroicons/react/24/solid";
 import Chatbot from "../components/Chatbot";
 import { useAdMobBanner } from "../hooks/useAdMobBanner";
-import { AdMobInsetContext } from "../context/AdMobInsetContext";
+import { AdMobInsetContext } from "../contexts/AdMobInsetContext";
 import { RootState } from "../store";
 import CoachAssignmentNotifier from "./coach/CoachAssignmentNotifier";
 

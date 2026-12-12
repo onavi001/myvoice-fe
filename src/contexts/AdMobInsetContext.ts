@@ -13,7 +13,3 @@ export function useAdMobInsets(): AdMobInsets {
   return useContext(AdMobInsetContext);
 }
 
-/** @deprecated Use useAdMobInsets().bottom — always 0 with top banner. */
-export function useAdMobBottomInset(): number {
-  return useContext(AdMobInsetContext).bottom;
-}

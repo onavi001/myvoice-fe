@@ -29,8 +29,8 @@ import BecomeCoach from "./pages/BecomeCoach";
 import EditProfile from "./pages/EditProfile";
 import YourVoice from "./pages/YourVoice";
 import Admin from "./pages/Admin";
-import { RoutineAiOnboardingProvider } from "./contexts/RoutineAiOnboardingContext";
-import { FeaturedMedalProvider } from "./contexts/FeaturedMedalContext";
+import { RoutineAiOnboardingProvider } from "./contexts/RoutineAiOnboardingProvider";
+import { FeaturedMedalProvider } from "./contexts/FeaturedMedalProvider";
 import AppUpdateGate from "./components/AppUpdateGate";
 import { useAppDataBootstrap } from "./hooks/useAppDataBootstrap";
 
@@ -47,6 +47,16 @@ interface RouteConfig {
   element: React.ReactNode;
   protected: boolean;
 }
+const PUBLIC_PATHS = [
+  "/",
+  "/login",
+  "/forgot-password",
+  "/reset-password",
+  "/auth/forgot-password",
+  "/auth/reset-password",
+  "/join-coach",
+];
+
 const ProtectedAdminRoute: React.FC = () => {
   const { user, token } = useSelector((state: RootState) => state.user);
 
@@ -95,12 +105,10 @@ const AppInitializer = memo(function AppInitializer({ children }: AppInitializer
     dispatch(verifyUser()).finally(() => setIsInitialLoad(false));
   }, [dispatch]);
 
-  const publicPaths = ["/", "/login", "/forgot-password", "/reset-password", "/auth/forgot-password", "/auth/reset-password", "/join-coach"];
-
   useEffect(() => {
     if (isInitialLoad) return;
     const isPublicPath =
-      publicPaths.includes(location.pathname) || location.pathname.startsWith("/join-coach/");
+      PUBLIC_PATHS.includes(location.pathname) || location.pathname.startsWith("/join-coach/");
     if (!token && !isPublicPath) {
       navigate("/login", { replace: true });
     } else if (token && location.pathname === "/login") {

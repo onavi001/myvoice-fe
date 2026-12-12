@@ -12,7 +12,7 @@ import { AppDispatch } from "../../store";
 import { acceptCoachRequest, fetchCoachProfile, rejectCoachRequest } from "../../store/coachSlice";
 import { useMemo, useState } from "react";
 import { SmallLoader } from "../Loader";
-import { formatTrainingProfileSummary } from "../training/TrainingProfileFields";
+import { formatTrainingProfileSummary } from "../../utils/trainingProfileSummary";
 import type { CoachClientSummary } from "../../types/coach";
 import { formatRelativeSessionLabel } from "../../utils/coachProgressView";
 import CoachInviteCard from "./CoachInviteCard";

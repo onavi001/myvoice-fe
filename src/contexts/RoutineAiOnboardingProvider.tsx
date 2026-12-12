@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -15,26 +13,10 @@ import {
   markRoutineAiOnboardingDone,
 } from "../utils/onboarding";
 import RoutineAiOnboardingOverlay from "../components/onboarding/RoutineAiOnboardingOverlay";
-
-export type RoutineAiOnboardingStep =
-  | "welcome"
-  | "go-ai"
-  | "fill-form"
-  | "generate"
-  | "save";
-
-type RoutineAiOnboardingContextValue = {
-  isActive: boolean;
-  step: RoutineAiOnboardingStep | null;
-  advance: () => void;
-  skip: () => void;
-  complete: () => void;
-  setDraftReady: (ready: boolean) => void;
-};
-
-const RoutineAiOnboardingContext = createContext<RoutineAiOnboardingContextValue | null>(
-  null
-);
+import {
+  RoutineAiOnboardingContext,
+  type RoutineAiOnboardingStep,
+} from "./RoutineAiOnboardingContext";
 
 const STEP_ORDER: RoutineAiOnboardingStep[] = [
   "welcome",
@@ -145,19 +127,4 @@ export function RoutineAiOnboardingProvider({ children }: { children: ReactNode 
       )}
     </RoutineAiOnboardingContext.Provider>
   );
-}
-
-export function useRoutineAiOnboarding(): RoutineAiOnboardingContextValue {
-  const ctx = useContext(RoutineAiOnboardingContext);
-  if (!ctx) {
-    return {
-      isActive: false,
-      step: null,
-      advance: () => undefined,
-      skip: () => undefined,
-      complete: () => undefined,
-      setDraftReady: () => undefined,
-    };
-  }
-  return ctx;
 }
