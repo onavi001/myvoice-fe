@@ -1,11 +1,7 @@
 import { ProgressData } from "../models/Progress";
 import { RoutineData } from "../models/Routine";
 import { calculateWeekProgress } from "./calculateProgress";
-import {
-  computeActivityStreaks,
-  countWeeklyPlanSessions,
-  getNextPlannedDayLabel,
-} from "./planStreak";
+import { computeActivityStreaks, countWeeklyPlanSessions, getNextPlannedDayLabel } from "./planStreak";
 import {
   filterProgressForRoutine,
   normalizeId,
@@ -50,10 +46,7 @@ export function periodToDateRange(preset: PeriodPreset): { start?: Date; end?: D
   return { start, end };
 }
 
-export function pickDefaultRoutineId(
-  routines: RoutineData[],
-  progress: ProgressData[] = []
-): string | null {
+export function pickDefaultRoutineId(routines: RoutineData[], progress: ProgressData[] = []): string | null {
   if (routines.length === 0) return null;
   if (progress.length === 0) return routines[0]._id.toString();
 
@@ -77,10 +70,7 @@ export function pickDefaultRoutineId(
   return bestId;
 }
 
-export function buildTrainingOverview(
-  routine: RoutineData,
-  allProgress: ProgressData[] = []
-): TrainingOverview {
+export function buildTrainingOverview(routine: RoutineData, allProgress: ProgressData[] = []): TrainingOverview {
   const routineId = routine._id.toString();
   const routineProgress = filterProgressForRoutine(allProgress, routineId);
   const streakState = syncPlanStreakWithProgress(routine, routineProgress);
@@ -103,12 +93,7 @@ export function buildTrainingOverview(
   };
 }
 
-export function countEntriesInPeriod(
-  progress: ProgressData[],
-  start?: Date,
-  end?: Date,
-  routineId?: string
-): number {
+export function countEntriesInPeriod(progress: ProgressData[], start?: Date, end?: Date, routineId?: string): number {
   const scoped = routineId ? filterProgressForRoutine(progress, routineId) : progress;
   return scoped.filter((entry) => {
     const d = new Date(entry.date);
@@ -135,10 +120,7 @@ export function countUniqueExercisesInPeriod(
   return names.size;
 }
 
-export function computePersonalRecords(
-  progress: ProgressData[],
-  routineId?: string
-): PersonalRecord[] {
+export function computePersonalRecords(progress: ProgressData[], routineId?: string): PersonalRecord[] {
   const scoped = routineId ? filterProgressForRoutine(progress, routineId) : progress;
   const bestByExercise = new Map<string, ProgressData>();
   for (const entry of scoped) {

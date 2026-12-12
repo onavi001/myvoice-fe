@@ -10,8 +10,7 @@ import CoachAssignmentNotifier from "./coach/CoachAssignmentNotifier";
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [isChatbotOpen, setIsChatbotOpen] = useState(false);
   const token = useSelector((state: RootState) => state.user.token);
-  const { adTopInset, adBottomInset, contentPaddingTop, contentPaddingBottom } =
-    useAdMobBanner(Boolean(token));
+  const { adTopInset, adBottomInset, contentPaddingTop, contentPaddingBottom } = useAdMobBanner(Boolean(token));
 
   return (
     <AdMobInsetContext.Provider value={{ top: adTopInset, bottom: adBottomInset }}>

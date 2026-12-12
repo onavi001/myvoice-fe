@@ -77,7 +77,11 @@ const toThunkError = (error: unknown, fallbackMessage: string): ThunkError => {
   };
 };
 
-export const registerUser = createAsyncThunk<unknown, { username: string; email: string; password: string }, { rejectValue: string }>(
+export const registerUser = createAsyncThunk<
+  unknown,
+  { username: string; email: string; password: string },
+  { rejectValue: string }
+>(
   "user/registerUser",
   async ({ username, email, password }: { username: string; email: string; password: string }, { rejectWithValue }) => {
     try {
@@ -95,28 +99,21 @@ export const loginUser = createAsyncThunk<
   { user: IUser; token: string },
   { email: string; password: string },
   { rejectValue: string }
->(
-  "user/loginUser",
-  async ({ email, password }: { email: string; password: string }, { rejectWithValue }) => {
-    try {
-      const data = await apiClient<{ token: string; user: IUser }>("/api/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-      });
-      persistToken(data.token);
-      persistUserCache(data.user);
-      return { user: data.user, token: data.token };
-    } catch (error) {
-      return rejectWithValue((error as ApiError)?.message || "Error en login");
-    }
+>("user/loginUser", async ({ email, password }: { email: string; password: string }, { rejectWithValue }) => {
+  try {
+    const data = await apiClient<{ token: string; user: IUser }>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+    persistToken(data.token);
+    persistUserCache(data.user);
+    return { user: data.user, token: data.token };
+  } catch (error) {
+    return rejectWithValue((error as ApiError)?.message || "Error en login");
   }
-);
+});
 
-export const verifyUser = createAsyncThunk<
-  { user: IUser },
-  void,
-  { rejectValue: string; state: RootState }
->(
+export const verifyUser = createAsyncThunk<{ user: IUser }, void, { rejectValue: string; state: RootState }>(
   "user/verifyUser",
   async (_, { rejectWithValue }) => {
     const token = readToken();

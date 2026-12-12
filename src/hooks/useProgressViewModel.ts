@@ -58,16 +58,8 @@ function useDebounce(value: string, delay: number) {
 
 export function useProgressViewModel() {
   const dispatch = useDispatch<AppDispatch>();
-  const {
-    progress,
-    progressLoading,
-    routines,
-    exerciseOptions,
-    muscleOptions,
-    routineLoading,
-    userLoading,
-    navigate,
-  } = useProgressBootstrap();
+  const { progress, progressLoading, routines, exerciseOptions, muscleOptions, routineLoading, userLoading, navigate } =
+    useProgressBootstrap();
 
   const [toast, setToast] = useState<ToastState>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -86,9 +78,7 @@ export function useProgressViewModel() {
   const [savingProgress, setSavingProgress] = useState<Record<string, boolean>>({});
   const [deletingProgress, setDeletingProgress] = useState<Record<string, boolean>>({});
   const [periodPreset, setPeriodPreset] = useState<PeriodPreset>("30d");
-  const [dateFilter, setDateFilter] = useState<{ start?: Date; end?: Date }>(() =>
-    periodToDateRange("30d")
-  );
+  const [dateFilter, setDateFilter] = useState<{ start?: Date; end?: Date }>(() => periodToDateRange("30d"));
   const [selectedRoutineId, setSelectedRoutineId] = useState<string | null>(null);
   const [muscleFilter, setMuscleFilter] = useState<string>("");
   const [sortBy, setSortBy] = useState<"date" | "weight" | "reps">("date");
@@ -114,10 +104,7 @@ export function useProgressViewModel() {
     localStorage.setItem(PROGRESS_ROUTINE_STORAGE_KEY, routineId);
   }, []);
 
-  const { start: periodStart, end: periodEnd } = useMemo(
-    () => periodToDateRange(periodPreset),
-    [periodPreset]
-  );
+  const { start: periodStart, end: periodEnd } = useMemo(() => periodToDateRange(periodPreset), [periodPreset]);
 
   const entriesInPeriod = useMemo(
     () => countEntriesInPeriod(progress, periodStart, periodEnd, selectedRoutineId ?? undefined),
@@ -125,8 +112,7 @@ export function useProgressViewModel() {
   );
 
   const uniqueExercisesInPeriod = useMemo(
-    () =>
-      countUniqueExercisesInPeriod(progress, periodStart, periodEnd, selectedRoutineId ?? undefined),
+    () => countUniqueExercisesInPeriod(progress, periodStart, periodEnd, selectedRoutineId ?? undefined),
     [progress, periodStart, periodEnd, selectedRoutineId]
   );
 
@@ -144,25 +130,16 @@ export function useProgressViewModel() {
     });
   }, [routineScopedProgress, periodStart, periodEnd]);
 
-  const activityStrip = useMemo(
-    () => buildActivityStrip(routineScopedProgress),
-    [routineScopedProgress]
-  );
+  const activityStrip = useMemo(() => buildActivityStrip(routineScopedProgress), [routineScopedProgress]);
 
-  const activityStripTrainedCount = useMemo(
-    () => countTrainedDaysInStrip(activityStrip),
-    [activityStrip]
-  );
+  const activityStripTrainedCount = useMemo(() => countTrainedDaysInStrip(activityStrip), [activityStrip]);
 
   const lastWorkoutLabel = useMemo(
     () => formatLastWorkoutLabel(getLastWorkoutDate(routineScopedProgress)),
     [routineScopedProgress]
   );
 
-  const topExerciseName = useMemo(
-    () => getTopExerciseInPeriod(periodScopedProgress),
-    [periodScopedProgress]
-  );
+  const topExerciseName = useMemo(() => getTopExerciseInPeriod(periodScopedProgress), [periodScopedProgress]);
 
   const trainingOverview = useMemo(() => {
     if (!selectedRoutineId) return null;
@@ -172,11 +149,7 @@ export function useProgressViewModel() {
 
   const consistencyInsights = useMemo(() => {
     if (!trainingOverview) return [];
-    return buildConsistencyInsights(
-      trainingOverview,
-      activityStrip,
-      getLastWorkoutDate(routineScopedProgress)
-    );
+    return buildConsistencyInsights(trainingOverview, activityStrip, getLastWorkoutDate(routineScopedProgress));
   }, [trainingOverview, activityStrip, routineScopedProgress]);
 
   const progressAchievements = useMemo(() => {
@@ -210,15 +183,12 @@ export function useProgressViewModel() {
     setExpandedCardKey((prev) => (prev === key ? null : key));
   }, []);
 
-  const handleEditChange = useCallback(
-    (cardKey: string, field: keyof ProgressData, value: string | number | Date) => {
-      setEditData((prev) => ({
-        ...prev,
-        [cardKey]: { ...prev[cardKey], [field]: value },
-      }));
-    },
-    []
-  );
+  const handleEditChange = useCallback((cardKey: string, field: keyof ProgressData, value: string | number | Date) => {
+    setEditData((prev) => ({
+      ...prev,
+      [cardKey]: { ...prev[cardKey], [field]: value },
+    }));
+  }, []);
 
   const handleSaveEdit = async (progressId: string) => {
     setSavingProgress((prev) => ({ ...prev, [progressId]: true }));
@@ -325,23 +295,24 @@ export function useProgressViewModel() {
   const muscles = muscleOptions;
 
   const filteredProgress = useMemo(() => {
-    let result = selectedRoutineId
-      ? filterProgressForRoutine(progress, selectedRoutineId)
-      : [...progress];
-    if (debouncedSearch) result = result.filter((entry) => entry.exerciseName.toLowerCase().includes(debouncedSearch.toLowerCase()));
+    let result = selectedRoutineId ? filterProgressForRoutine(progress, selectedRoutineId) : [...progress];
+    if (debouncedSearch)
+      result = result.filter((entry) => entry.exerciseName.toLowerCase().includes(debouncedSearch.toLowerCase()));
     if (dateFilter.start) result = result.filter((entry) => new Date(entry.date) >= dateFilter.start!);
     if (dateFilter.end) result = result.filter((entry) => new Date(entry.date) <= dateFilter.end!);
     if (muscleFilter) {
       result = result.filter((entry) =>
         routines.some((routine) =>
-          routine.days?.some((day) => day.exercises?.some((ex) => ex.name === entry.exerciseName && day.musclesWorked?.includes(muscleFilter)))
+          routine.days?.some((day) =>
+            day.exercises?.some((ex) => ex.name === entry.exerciseName && day.musclesWorked?.includes(muscleFilter))
+          )
         )
       );
     }
     result.sort((a, b) => {
       const aValue = sortBy === "date" ? new Date(a.date).getTime() : a[sortBy];
       const bValue = sortBy === "date" ? new Date(b.date).getTime() : b[sortBy];
-      return sortOrder === "asc" ? (aValue < bValue ? -1 : 1) : (bValue < aValue ? -1 : 1);
+      return sortOrder === "asc" ? (aValue < bValue ? -1 : 1) : bValue < aValue ? -1 : 1;
     });
     return result;
   }, [progress, selectedRoutineId, debouncedSearch, dateFilter, muscleFilter, sortBy, sortOrder, routines]);
@@ -351,11 +322,20 @@ export function useProgressViewModel() {
   const recentSessions = useMemo(() => sessionGroups.slice(0, 5), [sessionGroups]);
 
   const chartData = useMemo(() => {
-    let data = chartExercise === "all" ? filteredProgress : filteredProgress.filter((e) => e.exerciseName === chartExercise);
+    let data =
+      chartExercise === "all" ? filteredProgress : filteredProgress.filter((e) => e.exerciseName === chartExercise);
     data = data.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
     return {
       labels: data.map((entry) => new Date(entry.date).toLocaleDateString()),
-      datasets: [{ label: chartMetric.charAt(0).toUpperCase() + chartMetric.slice(1), data: data.map((entry) => entry[chartMetric]), borderColor: "#E0E0E0", backgroundColor: "rgba(224, 224, 224, 0.2)", fill: true }],
+      datasets: [
+        {
+          label: chartMetric.charAt(0).toUpperCase() + chartMetric.slice(1),
+          data: data.map((entry) => entry[chartMetric]),
+          borderColor: "#E0E0E0",
+          backgroundColor: "rgba(224, 224, 224, 0.2)",
+          fill: true,
+        },
+      ],
     };
   }, [filteredProgress, chartMetric, chartExercise]);
 
@@ -378,10 +358,7 @@ export function useProgressViewModel() {
   };
 
   const totalPages = Math.max(1, Math.ceil(sessionGroups.length / itemsPerPage));
-  const paginatedSessionGroups = sessionGroups.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  const paginatedSessionGroups = sessionGroups.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return {
     routines,

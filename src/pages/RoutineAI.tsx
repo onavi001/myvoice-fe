@@ -8,9 +8,7 @@ import {
   generateRoutineFromImport,
   ThunkError,
 } from "../store/routineSlice";
-import RoutineAIImportSection, {
-  RoutineImportPayload,
-} from "../components/routine/RoutineAIImportSection";
+import RoutineAIImportSection, { RoutineImportPayload } from "../components/routine/RoutineAIImportSection";
 import { IRoutine, RoutineData } from "../models/Routine";
 import Button from "../components/Button";
 import Card from "../components/Card";
@@ -21,24 +19,14 @@ import { FuturisticLoader } from "../components/Loader";
 import { IExercise } from "../models/Exercise";
 import { IDay } from "../models/Day";
 import { useNavigate } from "react-router-dom";
-import {
-  preloadRoutineInterstitial,
-  showRoutineGeneratedInterstitial,
-} from "../services/ads/admob";
+import { preloadRoutineInterstitial, showRoutineGeneratedInterstitial } from "../services/ads/admob";
 import FreemiumGateModal from "../components/FreemiumGateModal";
-import {
-  canUseFeature,
-  recordFeatureUsage,
-  UsageFeature,
-} from "../utils/freemium";
+import { canUseFeature, recordFeatureUsage, UsageFeature } from "../utils/freemium";
 import { markAiRoutineCreated } from "../utils/achievementMilestones";
 import WebAdBanner from "../components/ads/WebAdBanner";
 import { isWebPlatform } from "../services/ads/admobConfig";
 import { mergeTrainingProfile } from "../models/TrainingProfile";
-import {
-  fetchTrainingProfile,
-  saveTrainingProfile,
-} from "../store/trainingProfileSlice";
+import { fetchTrainingProfile, saveTrainingProfile } from "../store/trainingProfileSlice";
 import { useRoutineAiOnboarding } from "../contexts/RoutineAiOnboardingContext";
 type LoadingState = {
   generating: boolean;
@@ -112,13 +100,7 @@ export default function RoutineAI() {
       );
     }, 700);
     return () => window.clearTimeout(timer);
-  }, [
-    dispatch,
-    formData.biologicalSex,
-    formData.heightCm,
-    formData.weightKg,
-    formData.sessionDurationMin,
-  ]);
+  }, [dispatch, formData.biologicalSex, formData.heightCm, formData.weightKg, formData.sessionDurationMin]);
 
   const handleChange = (field: keyof RoutineAIFormData, value: string | number) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -144,21 +126,24 @@ export default function RoutineAI() {
       explanation: day.explanation?.trim() || "",
       warmupOptions: Array.isArray(day.warmupOptions) ? day.warmupOptions : [],
       musclesWorked: Array.isArray(day.musclesWorked) ? day.musclesWorked : [],
-      exercises: Array.isArray(day.exercises) && day.exercises.length > 0
-        ? (day.exercises as Partial<IExercise>[]).map((ex) => ({
-            name: ex.name?.trim() || "Ejercicio sin nombre",
-            sets: typeof ex.sets === "number" && ex.sets > 0 ? ex.sets : 1,
-            reps: typeof ex.reps === "number" && ex.reps > 0 ? ex.reps : 1,
-            weight: typeof ex.weight === "number" && ex.weight > 0 ? ex.weight : 0,
-            weightUnit: ex.weightUnit === "kg" || ex.weightUnit === "lb" ? ex.weightUnit : "kg",
-            repsUnit: ex.repsUnit === "count" || ex.repsUnit === "seconds" ? ex.repsUnit : "count",
-            rest: ex.rest?.trim() || "",
-            tips: Array.isArray(ex.tips) ? ex.tips.filter((tip) => typeof tip === "string" && tip.trim()) : [],
-            muscleGroup: Array.isArray(ex.muscleGroup) ? ex.muscleGroup.filter((mg) => typeof mg === "string" && mg.trim()) : [],
-            completed: ex.completed ?? false,
-            videos: Array.isArray(ex.videos) ? ex.videos : [],
-          })) as IExercise[]
-        : [getDefaultExercise() as IExercise],
+      exercises:
+        Array.isArray(day.exercises) && day.exercises.length > 0
+          ? ((day.exercises as Partial<IExercise>[]).map((ex) => ({
+              name: ex.name?.trim() || "Ejercicio sin nombre",
+              sets: typeof ex.sets === "number" && ex.sets > 0 ? ex.sets : 1,
+              reps: typeof ex.reps === "number" && ex.reps > 0 ? ex.reps : 1,
+              weight: typeof ex.weight === "number" && ex.weight > 0 ? ex.weight : 0,
+              weightUnit: ex.weightUnit === "kg" || ex.weightUnit === "lb" ? ex.weightUnit : "kg",
+              repsUnit: ex.repsUnit === "count" || ex.repsUnit === "seconds" ? ex.repsUnit : "count",
+              rest: ex.rest?.trim() || "",
+              tips: Array.isArray(ex.tips) ? ex.tips.filter((tip) => typeof tip === "string" && tip.trim()) : [],
+              muscleGroup: Array.isArray(ex.muscleGroup)
+                ? ex.muscleGroup.filter((mg) => typeof mg === "string" && mg.trim())
+                : [],
+              completed: ex.completed ?? false,
+              videos: Array.isArray(ex.videos) ? ex.videos : [],
+            })) as IExercise[])
+          : [getDefaultExercise() as IExercise],
     };
   };
 
@@ -331,9 +316,7 @@ export default function RoutineAI() {
               aria-selected={createMode === "generate"}
               onClick={() => setCreateMode("generate")}
               className={`min-h-12 rounded-lg text-sm font-semibold transition-colors touch-manipulation ${
-                createMode === "generate"
-                  ? "bg-[#34C759] text-black"
-                  : "text-[#E0E0E0] active:bg-[#2D2D2D]"
+                createMode === "generate" ? "bg-[#34C759] text-black" : "text-[#E0E0E0] active:bg-[#2D2D2D]"
               }`}
             >
               Desde cero
@@ -344,9 +327,7 @@ export default function RoutineAI() {
               aria-selected={createMode === "import"}
               onClick={() => setCreateMode("import")}
               className={`min-h-12 rounded-lg text-sm font-semibold transition-colors touch-manipulation ${
-                createMode === "import"
-                  ? "bg-[#34C759] text-black"
-                  : "text-[#E0E0E0] active:bg-[#2D2D2D]"
+                createMode === "import" ? "bg-[#34C759] text-black" : "text-[#E0E0E0] active:bg-[#2D2D2D]"
               }`}
             >
               Desde PDF / TXT
@@ -376,10 +357,7 @@ export default function RoutineAI() {
                 </Button>
               </>
             ) : (
-              <RoutineAIImportSection
-                disabled={loadingState.generating}
-                onImport={handleImport}
-              />
+              <RoutineAIImportSection disabled={loadingState.generating} onImport={handleImport} />
             )}
             {loadingState.generating && createMode === "import" && (
               <p className="mt-4 text-center text-sm text-[#9ED7A7] flex items-center justify-center gap-2">
@@ -392,10 +370,7 @@ export default function RoutineAI() {
       ) : (
         currentRoutine && (
           <div className="max-w-lg mx-auto pb-36">
-            <RoutineAIDraftEditor
-              routine={currentRoutine}
-              onChange={setCurrentRoutine}
-            />
+            <RoutineAIDraftEditor routine={currentRoutine} onChange={setCurrentRoutine} />
 
             <div className="fixed bottom-0 left-0 right-0 z-20 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-[#1A1A1A]/95 border-t border-[#3C3C3C] backdrop-blur-sm">
               <div className="max-w-lg mx-auto flex flex-col gap-2">
@@ -428,16 +403,8 @@ export default function RoutineAI() {
         )
       )}
 
-      {toast && (
-        <Toast
-          message={toast.message}
-          type={toast.type}
-          onClose={() => setToast(null)}
-        />
-      )}
-      {freemiumFeature && (
-        <FreemiumGateModal feature={freemiumFeature} onClose={() => setFreemiumFeature(null)} />
-      )}
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+      {freemiumFeature && <FreemiumGateModal feature={freemiumFeature} onClose={() => setFreemiumFeature(null)} />}
       {isWebPlatform() && <WebAdBanner />}
     </div>
   );

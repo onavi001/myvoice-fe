@@ -36,10 +36,7 @@ export function getHappyCoachFeatures(
   };
 }
 
-export function getHappyCoachTailWag(
-  variant: HappyCoachVariant,
-  reduceMotion: boolean | null
-): TailWagMotion | null {
+export function getHappyCoachTailWag(variant: HappyCoachVariant, reduceMotion: boolean | null): TailWagMotion | null {
   if (reduceMotion) return null;
 
   switch (variant) {

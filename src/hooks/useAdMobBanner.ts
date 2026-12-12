@@ -59,21 +59,17 @@ export function useAdMobBanner(show: boolean) {
     };
   }, [androidNative, show]);
 
-  const effectiveBannerHeight =
-    bannerHeight > 0 ? bannerHeight : bannerActive ? ADMOB_MIN_BANNER_HEIGHT_PX : 0;
+  const effectiveBannerHeight = bannerHeight > 0 ? bannerHeight : bannerActive ? ADMOB_MIN_BANNER_HEIGHT_PX : 0;
 
   /** Space reserved at top so content is not hidden under the native overlay. */
   const adTopInset =
-    show && androidNative && bannerActive
-      ? ADMOB_TOP_MARGIN_PX + effectiveBannerHeight + ADMOB_SAFE_BUFFER_PX
-      : 0;
+    show && androidNative && bannerActive ? ADMOB_TOP_MARGIN_PX + effectiveBannerHeight + ADMOB_SAFE_BUFFER_PX : 0;
 
   /** Bottom stays clear: banner is top-aligned (native overlay cannot be beaten with bottom CSS). */
   const adBottomInset = 0;
 
   const contentPaddingTop = show && androidNative && adTopInset > 0 ? adTopInset : null;
-  const contentPaddingBottom =
-    show && androidNative ? ADMOB_MAIN_EXTRA_PADDING_PX : null;
+  const contentPaddingBottom = show && androidNative ? ADMOB_MAIN_EXTRA_PADDING_PX : null;
 
   return {
     adTopInset,

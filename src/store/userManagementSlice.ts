@@ -57,19 +57,16 @@ export const updateUser = createAsyncThunk<
   IUser,
   { userId: string; updatedUser: { name: string; email: string; role: IUser["role"] } },
   { rejectValue: ThunkError }
->(
-  "userManagement/updateUser",
-  async ({ userId, updatedUser }, { rejectWithValue }) => {
-    try {
-      return await apiClient<IUser>(`/api/admin/users/${userId}`, {
-        method: "PUT",
-        body: JSON.stringify(updatedUser),
-      });
-    } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error updating user"));
-    }
+>("userManagement/updateUser", async ({ userId, updatedUser }, { rejectWithValue }) => {
+  try {
+    return await apiClient<IUser>(`/api/admin/users/${userId}`, {
+      method: "PUT",
+      body: JSON.stringify(updatedUser),
+    });
+  } catch (error) {
+    return rejectWithValue(toThunkError(error, "Error updating user"));
   }
-);
+});
 
 export const fetchCoachRequests = createAsyncThunk<IAdminCoachRequest[], void, { rejectValue: ThunkError }>(
   "userManagement/fetchCoachRequests",
@@ -98,19 +95,20 @@ export const fetchUserCoachRequest = createAsyncThunk<IAdminCoachRequest | null,
   }
 );
 
-export const createCoachRequest = createAsyncThunk<IAdminCoachRequest, { message: string }, { rejectValue: ThunkError }>(
-  "userManagement/createCoachRequest",
-  async ({ message }, { rejectWithValue }) => {
-    try {
-      return await apiClient<IAdminCoachRequest>("/api/admin/coach-requests", {
-        method: "POST",
-        body: JSON.stringify({ message }),
-      });
-    } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error creating request"));
-    }
+export const createCoachRequest = createAsyncThunk<
+  IAdminCoachRequest,
+  { message: string },
+  { rejectValue: ThunkError }
+>("userManagement/createCoachRequest", async ({ message }, { rejectWithValue }) => {
+  try {
+    return await apiClient<IAdminCoachRequest>("/api/admin/coach-requests", {
+      method: "POST",
+      body: JSON.stringify({ message }),
+    });
+  } catch (error) {
+    return rejectWithValue(toThunkError(error, "Error creating request"));
   }
-);
+});
 
 export const approveCoachRequest = createAsyncThunk<IAdminCoachRequest, string, { rejectValue: ThunkError }>(
   "userManagement/approveCoachRequest",
@@ -140,10 +138,7 @@ export const rejectCoachRequest = createAsyncThunk<IAdminCoachRequest, string, {
 
 const selectUserManagementState = (state: RootState) => state.userManagement;
 
-export const selectUsers = createSelector(
-  [selectUserManagementState],
-  (userManagement) => userManagement.users
-);
+export const selectUsers = createSelector([selectUserManagementState], (userManagement) => userManagement.users);
 
 export const selectCoachRequests = createSelector(
   [selectUserManagementState],
@@ -182,9 +177,7 @@ const userManagementSlice = createSlice({
         state.error = null;
       })
       .addCase(updateUser.fulfilled, (state, action) => {
-        state.users = state.users.map((user) =>
-          user._id === action.payload._id ? action.payload : user
-        );
+        state.users = state.users.map((user) => (user._id === action.payload._id ? action.payload : user));
         state.loading = false;
       })
       .addCase(updateUser.rejected, (state, action) => {
@@ -232,9 +225,7 @@ const userManagementSlice = createSlice({
         state.error = null;
       })
       .addCase(approveCoachRequest.fulfilled, (state, action) => {
-        state.requests = state.requests.map((req) =>
-          req._id === action.payload._id ? action.payload : req
-        );
+        state.requests = state.requests.map((req) => (req._id === action.payload._id ? action.payload : req));
         state.users = state.users.map((user) =>
           user._id === action.payload.userId._id ? { ...user, role: "coach" } : user
         );

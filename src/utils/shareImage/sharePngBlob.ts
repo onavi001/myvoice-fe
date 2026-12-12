@@ -71,8 +71,7 @@ export async function sharePngBlob(options: {
   if (typeof navigator !== "undefined" && navigator.share) {
     try {
       const file = new File([blob], filename, { type: "image/png" });
-      const canShareFile =
-        typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
+      const canShareFile = typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
 
       if (canShareFile) {
         await navigator.share({ title, text: shareText, files: [file] });

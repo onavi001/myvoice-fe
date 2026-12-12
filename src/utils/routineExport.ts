@@ -14,12 +14,14 @@ const PDF_COLORS = {
 type Exercise = RoutineData["days"][number]["exercises"][number];
 
 function slugify(name: string): string {
-  return name
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-zA-Z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .toLowerCase() || "rutina";
+  return (
+    name
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .toLowerCase() || "rutina"
+  );
 }
 
 function formatDurationValue(value: number, unit: "count" | "seconds"): string {
@@ -84,14 +86,20 @@ function expandNotesToLines(raw: string): string[] {
       .filter(Boolean);
   }
 
-  const parts = text.split(/\s*->\s*/).map((p) => p.trim()).filter(Boolean);
+  const parts = text
+    .split(/\s*->\s*/)
+    .map((p) => p.trim())
+    .filter(Boolean);
   const lines: string[] = [];
   let head = parts[0];
   const colonIdx = head.indexOf(":");
 
   if (colonIdx !== -1) {
     lines.push(head.slice(0, colonIdx + 1).trim());
-    head = head.slice(colonIdx + 1).trim().replace(/\.$/, "");
+    head = head
+      .slice(colonIdx + 1)
+      .trim()
+      .replace(/\.$/, "");
     if (head) lines.push(`   1) ${head}`);
   } else {
     lines.push(head.replace(/\.$/, ""));
@@ -201,11 +209,7 @@ function toBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-async function saveAndShareNativeFile(
-  bytes: Uint8Array,
-  filename: string,
-  title: string
-): Promise<boolean> {
+async function saveAndShareNativeFile(bytes: Uint8Array, filename: string, title: string): Promise<boolean> {
   if (!Capacitor.isNativePlatform()) return false;
 
   const [{ Filesystem, Directory }, { Share }] = await Promise.all([
@@ -264,9 +268,7 @@ function measurePdfLineHeight(
 
 function measureBlockHeight(doc: import("jspdf").jsPDF, lines: PdfLine[], maxWidth: number): number {
   return lines.reduce(
-    (sum, line) =>
-      sum +
-      measurePdfLineHeight(doc, line.text, maxWidth, line.fontSize, line.spacingAfter),
+    (sum, line) => sum + measurePdfLineHeight(doc, line.text, maxWidth, line.fontSize, line.spacingAfter),
     0
   );
 }
@@ -366,9 +368,7 @@ function buildDayMetaPdfLines(day: RoutineData["days"][number]): PdfLine[] {
 
 function buildExercisePdfLines(exercise: Exercise): PdfLine[] {
   const S = { body: 0.9, note: 0.5, section: 1.2 } as const;
-  const lines: PdfLine[] = [
-    { text: describeExerciseVolume(exercise), fontSize: 9.5, spacingAfter: S.section },
-  ];
+  const lines: PdfLine[] = [{ text: describeExerciseVolume(exercise), fontSize: 9.5, spacingAfter: S.section }];
   if (exercise.weight > 0) {
     lines.push({
       text: `Peso sugerido: ${exercise.weight} ${exercise.weightUnit ?? "kg"}`,
@@ -559,8 +559,7 @@ export async function downloadRoutineAsPdf(routine: RoutineData) {
 }
 
 export type ShareRoutineResult =
-  | { ok: true; method: "file" | "text" | "clipboard" }
-  | { ok: false; method: "cancelled" | "unsupported" };
+  { ok: true; method: "file" | "text" | "clipboard" } | { ok: false; method: "cancelled" | "unsupported" };
 
 export async function shareRoutine(routine: RoutineData): Promise<ShareRoutineResult> {
   const text = buildRoutinePlainText(routine);
@@ -584,8 +583,7 @@ export async function shareRoutine(routine: RoutineData): Promise<ShareRoutineRe
       const file = new File([pdfBlob], `${slugify(routine.name)}.pdf`, {
         type: "application/pdf",
       });
-      const canShareFile =
-        typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
+      const canShareFile = typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
 
       if (canShareFile) {
         await navigator.share({ title, text: `${routine.name}\n\n(adjunto PDF)`, files: [file] });

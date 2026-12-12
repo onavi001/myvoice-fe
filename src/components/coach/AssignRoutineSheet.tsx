@@ -14,13 +14,7 @@ type Props = {
   onAssign: (routineId: string, name: string, message?: string) => Promise<void>;
 };
 
-export default function AssignRoutineSheet({
-  open,
-  onClose,
-  routines,
-  assigning,
-  onAssign,
-}: Props) {
+export default function AssignRoutineSheet({ open, onClose, routines, assigning, onAssign }: Props) {
   const navigate = useNavigate();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [routineName, setRoutineName] = useState("");
@@ -87,8 +81,7 @@ export default function AssignRoutineSheet({
                   >
                     <p className="text-sm font-semibold text-[#E0E0E0]">{routine.name}</p>
                     <p className="text-xs text-[#888] mt-0.5">
-                      {routine.days?.length ?? 0}{" "}
-                      {(routine.days?.length ?? 0) === 1 ? "día" : "días"}
+                      {routine.days?.length ?? 0} {(routine.days?.length ?? 0) === 1 ? "día" : "días"}
                     </p>
                   </button>
                 </li>
@@ -105,9 +98,7 @@ export default function AssignRoutineSheet({
                 placeholder="Ej. Rutina pierna — semana 1"
                 className="mt-1 w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#3A3A3A] text-sm text-[#E0E0E0] min-h-11"
               />
-              <span className="text-[10px] text-[#666]">
-                Plantilla: {selectedTemplate.name}
-              </span>
+              <span className="text-[10px] text-[#666]">Plantilla: {selectedTemplate.name}</span>
             </label>
           )}
           <label className="block">

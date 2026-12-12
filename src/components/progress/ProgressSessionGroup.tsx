@@ -44,9 +44,7 @@ export default function ProgressSessionGroup({
             {group.exerciseCount} {group.exerciseCount === 1 ? "registro" : "registros"}
           </p>
         </div>
-        <ChevronDownIcon
-          className={`w-5 h-5 shrink-0 text-[#888] transition-transform ${open ? "rotate-180" : ""}`}
-        />
+        <ChevronDownIcon className={`w-5 h-5 shrink-0 text-[#888] transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <div className="p-2 space-y-2 border-t border-[#3C3C3C]">

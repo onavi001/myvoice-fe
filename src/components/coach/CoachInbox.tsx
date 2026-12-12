@@ -1,11 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import {
-  ArrowRightIcon,
-  CheckIcon,
-  UserGroupIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+import { ArrowRightIcon, CheckIcon, UserGroupIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { RootState } from "../../store";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "../../store";
@@ -53,11 +48,7 @@ function ClientRow({ client, onOpen }: { client: CoachClientSummary; onOpen: () 
           {routineSubtitle}
           {weekDays > 0 ? ` · ${weekDays}d esta semana` : ""}
         </span>
-        <span
-          className={`block text-[11px] mt-0.5 truncate ${
-            isInactive ? "text-[#FF8A80]" : "text-[#666]"
-          }`}
-        >
+        <span className={`block text-[11px] mt-0.5 truncate ${isInactive ? "text-[#FF8A80]" : "text-[#666]"}`}>
           {activityLabel}
         </span>
       </span>
@@ -77,10 +68,7 @@ export default function CoachInbox() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [showInactiveOnly, setShowInactiveOnly] = useState(false);
 
-  const inactiveCount = useMemo(
-    () => clients.filter(isClientInactive).length,
-    [clients]
-  );
+  const inactiveCount = useMemo(() => clients.filter(isClientInactive).length, [clients]);
 
   const visibleClients = useMemo(() => {
     if (!showInactiveOnly) return clients;
@@ -162,10 +150,7 @@ export default function CoachInbox() {
               const busy = accepting === uid || rejecting === uid;
               const acceptDisabled = busy || coachProfile?.atLimit;
               return (
-                <div
-                  key={req._id}
-                  className="rounded-xl border border-[#5DD4F7]/30 bg-[#252525] p-3"
-                >
+                <div key={req._id} className="rounded-xl border border-[#5DD4F7]/30 bg-[#252525] p-3">
                   <p className="text-sm font-semibold text-[#E0E0E0]">{req.userId.username}</p>
                   {req.userId.bio ? (
                     <p className="text-xs text-[#B0B0B0] mt-2 leading-relaxed line-clamp-3">{req.userId.bio}</p>
@@ -234,9 +219,7 @@ export default function CoachInbox() {
               type="button"
               onClick={() => setShowInactiveOnly((v) => !v)}
               className={`text-xs px-2.5 py-1.5 rounded-full border touch-manipulation min-h-9 ${
-                showInactiveOnly
-                  ? "border-[#FF8A80]/50 text-[#FF8A80] bg-[#FF8A80]/10"
-                  : "border-[#3A3A3A] text-[#888]"
+                showInactiveOnly ? "border-[#FF8A80]/50 text-[#FF8A80] bg-[#FF8A80]/10" : "border-[#3A3A3A] text-[#888]"
               }`}
             >
               Inactivos 7+ días{inactiveCount > 0 ? ` (${inactiveCount})` : ""}

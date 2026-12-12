@@ -15,12 +15,8 @@ export function useProgressBootstrap() {
   const routines = useSelector(selectPersonalRoutines);
   const exerciseOptions = useSelector(selectRoutineExerciseOptions);
   const muscleOptions = useSelector(selectRoutineMuscleOptions);
-  const { loading: progressLoading, status: progressStatus } = useSelector(
-    (state: RootState) => state.progress
-  );
-  const { loading: routineLoading, status: routineStatus } = useSelector(
-    (state: RootState) => state.routine
-  );
+  const { loading: progressLoading, status: progressStatus } = useSelector((state: RootState) => state.progress);
+  const { loading: routineLoading, status: routineStatus } = useSelector((state: RootState) => state.routine);
   const { token, loading: userLoading } = useSelector((state: RootState) => state.user);
 
   return {

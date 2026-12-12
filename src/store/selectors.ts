@@ -13,9 +13,7 @@ export const selectCoachTemplates = createSelector(
   [selectRoutines, (state: RootState) => state.user.user],
   (routines, user) => {
     if (!user?._id) return routines.filter((routine) => !routine.couchId);
-    return routines.filter(
-      (routine) => !routine.couchId && toId(routine.userId) === toId(user._id)
-    );
+    return routines.filter((routine) => !routine.couchId && toId(routine.userId) === toId(user._id));
   }
 );
 
@@ -28,8 +26,7 @@ export const selectPersonalRoutines = createSelector(
 export const selectSelectedRoutineId = createSelector([selectRoutineState], (routine) => routine.selectedRoutineId);
 export const selectSelectedRoutine = createSelector(
   [selectPersonalRoutines, selectSelectedRoutineId],
-  (routines, selectedRoutineId) =>
-    routines.find((routine) => toId(routine._id) === toId(selectedRoutineId))
+  (routines, selectedRoutineId) => routines.find((routine) => toId(routine._id) === toId(selectedRoutineId))
 );
 
 export const selectProgressEntries = createSelector([selectProgressState], (progress) => progress.progress);
@@ -48,7 +45,8 @@ export const selectRoutineExerciseOptions = createSelector([selectPersonalRoutin
 
 export const selectRoutineMuscleOptions = createSelector([selectPersonalRoutines], (routines) => {
   const uniqueMuscles = new Set<string>();
-  routines.forEach((routine) => routine.days?.forEach((day) => day.musclesWorked?.forEach((muscle) => uniqueMuscles.add(muscle))));
+  routines.forEach((routine) =>
+    routine.days?.forEach((day) => day.musclesWorked?.forEach((muscle) => uniqueMuscles.add(muscle)))
+  );
   return ["", ...Array.from(uniqueMuscles).sort()];
 });
-

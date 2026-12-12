@@ -1,12 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ClockIcon,
-  UserPlusIcon,
-} from "@heroicons/react/24/outline";
+import { ArrowLeftIcon, ArrowRightIcon, ClockIcon, UserPlusIcon } from "@heroicons/react/24/outline";
 import { AppDispatch, RootState } from "../store";
 import { fetchMyCoachOverview, leaveCoach, markAssignmentSeen } from "../store/coachSlice";
 import { clearCoachRoutineMarkers } from "../store/routineSlice";
@@ -40,12 +35,9 @@ export default function MyCoach() {
     void dispatch(fetchMyCoachOverview());
   }, [token, user?.role, dispatch, navigate]);
 
-  const coachRoutines = routines.filter(
-    (r) => r.couchId && user?.coachId && r.couchId === user.coachId
-  );
+  const coachRoutines = routines.filter((r) => r.couchId && user?.coachId && r.couchId === user.coachId);
 
-  const pendingAssignments =
-    myCoachOverview?.status === "assigned" ? myCoachOverview.pendingAssignments ?? [] : [];
+  const pendingAssignments = myCoachOverview?.status === "assigned" ? (myCoachOverview.pendingAssignments ?? []) : [];
 
   useCoachAssignmentAlerts(pendingAssignments);
 
@@ -145,16 +137,12 @@ export default function MyCoach() {
                 <p className="text-sm font-semibold text-[#E0E0E0]">Solicitud pendiente</p>
                 <p className="text-xs text-[#888] mt-1">
                   Esperando respuesta de{" "}
-                  <span className="text-[#E0E0E0]">
-                    {myCoachOverview.pendingRequest.coach?.username ?? "tu coach"}
-                  </span>
+                  <span className="text-[#E0E0E0]">{myCoachOverview.pendingRequest.coach?.username ?? "tu coach"}</span>
                 </p>
               </div>
             </div>
             {myCoachOverview.pendingRequest.coach?.bio && (
-              <p className="text-xs text-[#B0B0B0] leading-relaxed">
-                {myCoachOverview.pendingRequest.coach.bio}
-              </p>
+              <p className="text-xs text-[#B0B0B0] leading-relaxed">{myCoachOverview.pendingRequest.coach.bio}</p>
             )}
             <Button
               type="button"
@@ -186,12 +174,9 @@ export default function MyCoach() {
 
             <div className="rounded-2xl border border-[#34C759]/30 bg-[#252525] p-5 mb-4">
               <p className="text-lg font-bold text-[#E0E0E0]">{myCoachOverview.coach.username}</p>
-              {myCoachOverview.coach.specialties &&
-                myCoachOverview.coach.specialties.length > 0 && (
-                  <p className="text-xs text-[#B0B0B0] mt-2">
-                    {myCoachOverview.coach.specialties.join(" · ")}
-                  </p>
-                )}
+              {myCoachOverview.coach.specialties && myCoachOverview.coach.specialties.length > 0 && (
+                <p className="text-xs text-[#B0B0B0] mt-2">{myCoachOverview.coach.specialties.join(" · ")}</p>
+              )}
               {myCoachOverview.coach.bio && (
                 <p className="text-sm text-[#B0B0B0] mt-3 leading-relaxed">{myCoachOverview.coach.bio}</p>
               )}
@@ -215,9 +200,7 @@ export default function MyCoach() {
                     >
                       <div className="min-w-0">
                         <p className="text-sm font-semibold truncate">{routine.name}</p>
-                        <p className="text-xs text-[#888]">
-                          Por tu coach · {pct}% semana
-                        </p>
+                        <p className="text-xs text-[#888]">Por tu coach · {pct}% semana</p>
                       </div>
                       <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#34C759]/15 text-[#34C759] border border-[#34C759]/30 shrink-0">
                         Coach
@@ -227,9 +210,7 @@ export default function MyCoach() {
                 })}
               </ul>
             ) : (
-              <p className="text-sm text-[#888] mb-4 text-center">
-                Tu coach aún no te ha asignado una rutina.
-              </p>
+              <p className="text-sm text-[#888] mb-4 text-center">Tu coach aún no te ha asignado una rutina.</p>
             )}
 
             <Button type="button" onClick={goTrain} className="w-full min-h-12 rounded-xl font-semibold">
@@ -258,9 +239,7 @@ export default function MyCoach() {
         {user?.role === "user" && (
           <section className="mt-8 rounded-2xl border border-[#5DD4F7]/25 bg-[#252525] p-4">
             <p className="text-sm font-semibold text-[#E0E0E0] mb-1">¿Quieres ser coach?</p>
-            <p className="text-xs text-[#888] mb-3">
-              Gestiona clientes y asigna rutinas desde el móvil.
-            </p>
+            <p className="text-xs text-[#888] mb-3">Gestiona clientes y asigna rutinas desde el móvil.</p>
             <Button
               type="button"
               variant="outline"

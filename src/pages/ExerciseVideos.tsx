@@ -54,7 +54,9 @@ export default function ExerciseVideosPage() {
   };
 
   const getYouTubeEmbedUrl = (url: string) => {
-    const videoIdMatch = url.match(/(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/);
+    const videoIdMatch = url.match(
+      /(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/
+    );
     return videoIdMatch ? `https://www.youtube.com/embed/${videoIdMatch[1]}` : url;
   };
 
@@ -161,11 +163,7 @@ export default function ExerciseVideosPage() {
   }
 
   if (!routineId || dayIndex === undefined || exerciseIndex === undefined) {
-    return (
-      <div className="min-h-screen bg-[#1A1A1A] text-white flex items-center justify-center">
-        Datos inválidos
-      </div>
-    );
+    return <div className="min-h-screen bg-[#1A1A1A] text-white flex items-center justify-center">Datos inválidos</div>;
   }
 
   return (
@@ -209,10 +207,7 @@ export default function ExerciseVideosPage() {
                 <p className="text-[#D1D1D1] text-xs">No hay videos aún</p>
               ) : (
                 videos.map((video, videoIndex) => (
-                  <div
-                    key={video._id}
-                    className="space-y-1 border-t border-[#3A3A3A] pt-2"
-                  >
+                  <div key={video._id} className="space-y-1 border-t border-[#3A3A3A] pt-2">
                     <label className="block text-[#D1D1D1] text-xs font-semibold">
                       Video {videoIndex + 1} {video.isCurrent ? "(Actual)" : ""}
                     </label>

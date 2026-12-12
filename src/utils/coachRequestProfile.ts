@@ -1,8 +1,4 @@
-import {
-  DEFAULT_TRAINING_PROFILE,
-  mergeTrainingProfile,
-  type TrainingProfile,
-} from "../models/TrainingProfile";
+import { DEFAULT_TRAINING_PROFILE, mergeTrainingProfile, type TrainingProfile } from "../models/TrainingProfile";
 import type { TrainingProfileFormValues } from "../components/training/TrainingProfileFields";
 
 export type CoachRequestProfileForm = {

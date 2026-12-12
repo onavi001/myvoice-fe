@@ -46,12 +46,7 @@ export default function ForgotPassword() {
               className="mt-1 p-2 w-full border rounded"
             />
           </div>
-          <Button
-            type="submit"
-            
-          >
-            Enviar enlace de restablecimiento
-          </Button>
+          <Button type="submit">Enviar enlace de restablecimiento</Button>
         </form>
         {message && <p className="mt-4 text-green-500">{message}</p>}
         {error && <p className="mt-4 text-red-500">{error}</p>}

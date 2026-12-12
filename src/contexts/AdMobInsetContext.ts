@@ -12,4 +12,3 @@ export const AdMobInsetContext = createContext<AdMobInsets>(defaultInsets);
 export function useAdMobInsets(): AdMobInsets {
   return useContext(AdMobInsetContext);
 }
-

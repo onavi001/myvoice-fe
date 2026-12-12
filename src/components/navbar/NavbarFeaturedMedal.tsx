@@ -55,9 +55,7 @@ export default function NavbarFeaturedMedal() {
 
   const pickerPanel = (
     <>
-      <p className="text-[10px] uppercase tracking-wide text-[#888] px-2 py-1">
-        Medalla en la barra
-      </p>
+      <p className="text-[10px] uppercase tracking-wide text-[#888] px-2 py-1">Medalla en la barra</p>
       <ul className="space-y-1">
         {unlockedAchievements.map((medal) => {
           const active = medal.id === displayMedal.id;
@@ -75,18 +73,9 @@ export default function NavbarFeaturedMedal() {
                   active ? "bg-[#34C759]/15 border border-[#34C759]/40" : "hover:bg-[#4A4A4A]"
                 }`}
               >
-                <MyVoiceMedal
-                  achievementId={medal.id}
-                  tier={medal.tier}
-                  unlocked
-                  size="xs"
-                />
-                <span className="text-xs text-[#E0E0E0] font-medium truncate flex-1">
-                  {medal.title}
-                </span>
-                {active && (
-                  <span className="text-[10px] text-[#34C759] shrink-0">Activa</span>
-                )}
+                <MyVoiceMedal achievementId={medal.id} tier={medal.tier} unlocked size="xs" />
+                <span className="text-xs text-[#E0E0E0] font-medium truncate flex-1">{medal.title}</span>
+                {active && <span className="text-[10px] text-[#34C759] shrink-0">Activa</span>}
               </button>
             </li>
           );
@@ -136,12 +125,7 @@ export default function NavbarFeaturedMedal() {
           className="flex items-center justify-center px-1 py-0.5 touch-manipulation min-h-10 min-w-10 hover:border-[#34C759]/50 transition-colors"
           aria-label={`Medalla destacada: ${displayMedal.title}. Toca para ver tus medallas`}
         >
-          <MyVoiceMedal
-            achievementId={displayMedal.id}
-            tier={displayMedal.tier}
-            unlocked
-            size="xs"
-          />
+          <MyVoiceMedal achievementId={displayMedal.id} tier={displayMedal.tier} unlocked size="xs" />
           <span className="hidden sm:block text-[10px] font-semibold text-[#E0E0E0] max-w-[72px] truncate leading-tight">
             {displayMedal.title}
           </span>

@@ -88,9 +88,7 @@ export default function ProgressOverview({
             type="button"
             onClick={() => onPeriodChange(opt.id)}
             className={`min-h-10 px-4 rounded-full text-sm font-medium touch-manipulation transition-colors ${
-              period === opt.id
-                ? "bg-[#34C759] text-black"
-                : "bg-[#2D2D2D] text-[#E0E0E0] border border-[#4A4A4A]"
+              period === opt.id ? "bg-[#34C759] text-black" : "bg-[#2D2D2D] text-[#E0E0E0] border border-[#4A4A4A]"
             }`}
           >
             {opt.label}
@@ -103,9 +101,7 @@ export default function ProgressOverview({
           <div className="p-3 rounded-xl bg-[#252525] border border-[#3C3C3C]">
             <HappyCoach
               variant={
-                overview.dayStreak > 0 || overview.weekStreak > 0 || overview.planStreak > 0
-                  ? "celebrate"
-                  : "idle"
+                overview.dayStreak > 0 || overview.weekStreak > 0 || overview.planStreak > 0 ? "celebrate" : "idle"
               }
               size="md"
               animated={false}
@@ -126,8 +122,7 @@ export default function ProgressOverview({
               </p>
             )}
             <p className="text-xs text-[#666] mt-1">
-              Próximo: {overview.nextDayLabel} · Semana {overview.weekSessionsDone}/
-              {overview.weekSessionsTotal}
+              Próximo: {overview.nextDayLabel} · Semana {overview.weekSessionsDone}/{overview.weekSessionsTotal}
             </p>
           </div>
 
@@ -152,39 +147,17 @@ export default function ProgressOverview({
             aria-expanded={showMoreStats}
           >
             {showMoreStats ? "Menos detalle" : "Más estadísticas"}
-            <ChevronDownIcon
-              className={`w-4 h-4 transition-transform ${showMoreStats ? "rotate-180" : ""}`}
-            />
+            <ChevronDownIcon className={`w-4 h-4 transition-transform ${showMoreStats ? "rotate-180" : ""}`} />
           </button>
 
           {showMoreStats && (
             <div className="grid grid-cols-2 gap-2">
-              <StatCard
-                label="Racha del plan"
-                value={String(overview.planStreak)}
-                sub="sesiones en orden"
-              />
-              <StatCard
-                label="Rutina"
-                value={`${overview.routineCompletionPct}%`}
-                sub="ejercicios marcados"
-              />
-              <StatCard
-                label="Total días"
-                value={String(overview.totalTrainingDays)}
-                sub="con sesión"
-              />
-              <StatCard
-                label="Total semanas"
-                value={String(overview.totalTrainingWeeks)}
-                sub="con sesión"
-              />
+              <StatCard label="Racha del plan" value={String(overview.planStreak)} sub="sesiones en orden" />
+              <StatCard label="Rutina" value={`${overview.routineCompletionPct}%`} sub="ejercicios marcados" />
+              <StatCard label="Total días" value={String(overview.totalTrainingDays)} sub="con sesión" />
+              <StatCard label="Total semanas" value={String(overview.totalTrainingWeeks)} sub="con sesión" />
               <StatCard label="Registros" value={String(entriesInPeriod)} sub="en el periodo" />
-              <StatCard
-                label="Ejercicios"
-                value={String(uniqueExercisesInPeriod)}
-                sub="distintos"
-              />
+              <StatCard label="Ejercicios" value={String(uniqueExercisesInPeriod)} sub="distintos" />
             </div>
           )}
 
@@ -193,10 +166,7 @@ export default function ProgressOverview({
               <h3 className="text-sm font-semibold text-[#E0E0E0] mb-2">Mejores marcas (peso)</h3>
               <ul className="space-y-2">
                 {personalRecords.map((pr) => (
-                  <li
-                    key={pr.exerciseName}
-                    className="flex items-center justify-between gap-2 text-sm min-w-0"
-                  >
+                  <li key={pr.exerciseName} className="flex items-center justify-between gap-2 text-sm min-w-0">
                     <span className="text-[#E0E0E0] truncate">{pr.exerciseName}</span>
                     <span className="text-[#34C759] font-semibold tabular-nums shrink-0">
                       {pr.weight} {pr.weightUnit}
@@ -210,9 +180,7 @@ export default function ProgressOverview({
       ) : (
         <div className="rounded-xl border border-[#3C3C3C] bg-[#252525] p-4">
           <HappyCoach variant="idle" size="md" animated={false} messageKey="emptyRoutine" />
-          <p className="text-xs text-[#888] mt-2 text-center">
-            Crea una rutina para ver racha y avance aquí.
-          </p>
+          <p className="text-xs text-[#888] mt-2 text-center">Crea una rutina para ver racha y avance aquí.</p>
         </div>
       )}
     </section>

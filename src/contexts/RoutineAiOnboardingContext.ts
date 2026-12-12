@@ -1,11 +1,6 @@
 import { createContext, useContext } from "react";
 
-export type RoutineAiOnboardingStep =
-  | "welcome"
-  | "go-ai"
-  | "fill-form"
-  | "generate"
-  | "save";
+export type RoutineAiOnboardingStep = "welcome" | "go-ai" | "fill-form" | "generate" | "save";
 
 export type RoutineAiOnboardingContextValue = {
   isActive: boolean;
@@ -16,9 +11,7 @@ export type RoutineAiOnboardingContextValue = {
   setDraftReady: (ready: boolean) => void;
 };
 
-export const RoutineAiOnboardingContext = createContext<RoutineAiOnboardingContextValue | null>(
-  null
-);
+export const RoutineAiOnboardingContext = createContext<RoutineAiOnboardingContextValue | null>(null);
 
 export function useRoutineAiOnboarding(): RoutineAiOnboardingContextValue {
   const ctx = useContext(RoutineAiOnboardingContext);

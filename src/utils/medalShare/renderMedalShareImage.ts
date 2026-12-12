@@ -2,12 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import MedalSvg from "../../components/progress/medals/MedalSvg";
 import type { ProgressAchievement } from "../progressAchievements";
-import {
-  APP_NAME,
-  HAPPY_COACH_SHARE_URL,
-  MEDAL_SHARE_HEIGHT,
-  MEDAL_SHARE_WIDTH,
-} from "./constants";
+import { APP_NAME, HAPPY_COACH_SHARE_URL, MEDAL_SHARE_HEIGHT, MEDAL_SHARE_WIDTH } from "./constants";
 import { canvasToBlob, loadImage, svgMarkupToImage } from "./imageLoader";
 
 function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
@@ -118,10 +113,7 @@ export async function renderMedalShareImage(achievement: ProgressAchievement): P
   drawCenteredLines(ctx, descLines, cx, descY, 52);
 
   const coachMaxH = 720;
-  const coachScale = Math.min(
-    (MEDAL_SHARE_WIDTH - 80) / coachImg.width,
-    coachMaxH / coachImg.height
-  );
+  const coachScale = Math.min((MEDAL_SHARE_WIDTH - 80) / coachImg.width, coachMaxH / coachImg.height);
   const coachW = coachImg.width * coachScale;
   const coachH = coachImg.height * coachScale;
   const coachX = cx - coachW / 2;

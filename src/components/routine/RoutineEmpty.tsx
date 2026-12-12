@@ -40,12 +40,8 @@ export default function RoutineEmpty() {
               <HappyCoach variant="idle" size="fluid" illustrationOnly animated />
             </div>
             <div className="flex-1 text-center sm:text-left min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#34C759]">
-                Happy
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#34C759] mt-0.5 leading-tight">
-                Tu Rutina
-              </h2>
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#34C759]">Happy</p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#34C759] mt-0.5 leading-tight">Tu Rutina</h2>
               <p className="text-sm text-[#D1D1D1] mt-2 leading-snug">
                 Aún no tienes rutina. Creemos una y empezamos con el pie derecho.
               </p>

@@ -1,9 +1,6 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import RoutineCompleteCelebrate from "../components/routine/RoutineCompleteCelebrate";
-import {
-  RoutineDayCompleteContext,
-  type RoutineDayCompletePayload,
-} from "./RoutineDayCompleteContext";
+import { RoutineDayCompleteContext, type RoutineDayCompletePayload } from "./RoutineDayCompleteContext";
 
 export function RoutineDayCompleteProvider({ children }: { children: ReactNode }) {
   const [celebration, setCelebration] = useState<RoutineDayCompletePayload | null>(null);

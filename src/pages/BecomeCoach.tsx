@@ -31,13 +31,9 @@ export default function BecomeCoach() {
             <AcademicCapIcon className="w-7 h-7 text-[#5DD4F7]" aria-hidden />
           </span>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#5DD4F7]">
-              Programa coach
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#5DD4F7]">Programa coach</p>
             <h1 className="text-xl font-bold mt-0.5">Solicitar ser coach</h1>
-            <p className="text-xs text-[#888] mt-1">
-              Entrena a otros desde My Voice en el móvil.
-            </p>
+            <p className="text-xs text-[#888] mt-1">Entrena a otros desde My Voice en el móvil.</p>
           </div>
         </header>
 

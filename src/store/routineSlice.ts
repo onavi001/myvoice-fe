@@ -167,226 +167,201 @@ export const createDay = createAsyncThunk<
   { routineId: string; day: RoutineData["days"][number] },
   { routineId: string; dayData: Partial<IDay> },
   { rejectValue: ThunkError }
->(
-  "routine/createDay",
-  async ({ routineId, dayData }, { rejectWithValue }) => {
-    try {
-      const data = await apiClient<RoutineData["days"][number]>(`/api/routines/${routineId}/days`, {
-        method: "POST",
-        body: JSON.stringify(dayData),
-      });
-      return { routineId, day: data };
-    } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error al crear día"));
-    }
+>("routine/createDay", async ({ routineId, dayData }, { rejectWithValue }) => {
+  try {
+    const data = await apiClient<RoutineData["days"][number]>(`/api/routines/${routineId}/days`, {
+      method: "POST",
+      body: JSON.stringify(dayData),
+    });
+    return { routineId, day: data };
+  } catch (error) {
+    return rejectWithValue(toThunkError(error, "Error al crear día"));
   }
-);
+});
 
 // Actualizar un día
 export const updateDay = createAsyncThunk<
   { routineId: string; dayId: string; dayName: string },
   { routineId: string; dayId: string; dayName: string },
   { rejectValue: ThunkError }
->(
-  "routine/updateDay",
-  async ({ routineId, dayId, dayName }, { rejectWithValue }) => {
-    try {
-      const data = await apiClient<{ dayName: string }>(`/api/days/${dayId}`, {
-        method: "PUT",
-        body: JSON.stringify({ dayName }),
-      });
-      return { routineId, dayId, dayName: data.dayName };
-    } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error al actualizar día"));
-    }
+>("routine/updateDay", async ({ routineId, dayId, dayName }, { rejectWithValue }) => {
+  try {
+    const data = await apiClient<{ dayName: string }>(`/api/days/${dayId}`, {
+      method: "PUT",
+      body: JSON.stringify({ dayName }),
+    });
+    return { routineId, dayId, dayName: data.dayName };
+  } catch (error) {
+    return rejectWithValue(toThunkError(error, "Error al actualizar día"));
   }
-);
+});
 
 // Eliminar un día
 export const deleteDay = createAsyncThunk<
   { routineId: string; dayId: string },
   { routineId: string; dayId: string },
   { rejectValue: ThunkError }
->(
-  "routine/deleteDay",
-  async ({ routineId, dayId }, { rejectWithValue }) => {
-    try {
-      await apiClient<unknown>(`/api/days/${dayId}`, {
-        method: "DELETE",
-      });
-      return { routineId, dayId };
-    } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error al eliminar día"));
-    }
+>("routine/deleteDay", async ({ routineId, dayId }, { rejectWithValue }) => {
+  try {
+    await apiClient<unknown>(`/api/days/${dayId}`, {
+      method: "DELETE",
+    });
+    return { routineId, dayId };
+  } catch (error) {
+    return rejectWithValue(toThunkError(error, "Error al eliminar día"));
   }
-);
+});
 
 // Crear un ejercicio en un día
 export const createExercise = createAsyncThunk<
   { routineId: string; dayId: string; exercise: RoutineData["days"][number]["exercises"][number] },
   { routineId: string; dayId: string; exerciseData: { name: string; sets: number; reps: number } },
   { rejectValue: ThunkError }
->(
-  "routine/createExercise",
-  async ({ routineId, dayId, exerciseData }, { rejectWithValue }) => {
-    try {
-      const data = await apiClient<RoutineData["days"][number]["exercises"][number]>(`/api/days/${dayId}/exercises`, {
-        method: "POST",
-        body: JSON.stringify(exerciseData),
-      });
-      return { routineId, dayId, exercise: data };
-    } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error al crear ejercicio"));
-    }
+>("routine/createExercise", async ({ routineId, dayId, exerciseData }, { rejectWithValue }) => {
+  try {
+    const data = await apiClient<RoutineData["days"][number]["exercises"][number]>(`/api/days/${dayId}/exercises`, {
+      method: "POST",
+      body: JSON.stringify(exerciseData),
+    });
+    return { routineId, dayId, exercise: data };
+  } catch (error) {
+    return rejectWithValue(toThunkError(error, "Error al crear ejercicio"));
   }
-);
+});
 
 // Actualizar un ejercicio
 export const updateExercise = createAsyncThunk<
   { routineId: string; dayId: string; exerciseId: string; exercise: RoutineData["days"][number]["exercises"][number] },
-  { routineId: string; dayId: string; exerciseId: string; exerciseData: Partial<RoutineData["days"][number]["exercises"][number]> },
+  {
+    routineId: string;
+    dayId: string;
+    exerciseId: string;
+    exerciseData: Partial<RoutineData["days"][number]["exercises"][number]>;
+  },
   { rejectValue: ThunkError }
->(
-  "routine/updateExercise",
-  async ({ routineId, dayId, exerciseId, exerciseData }, { rejectWithValue }) => {
-    try {
-      const data = await apiClient<RoutineData["days"][number]["exercises"][number]>(`/api/exercises/${exerciseId}`, {
-        method: "PUT",
-        body: JSON.stringify(exerciseData),
-      });
-      return { routineId, dayId, exerciseId, exercise: data };
-    } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error al actualizar ejercicio"));
-    }
+>("routine/updateExercise", async ({ routineId, dayId, exerciseId, exerciseData }, { rejectWithValue }) => {
+  try {
+    const data = await apiClient<RoutineData["days"][number]["exercises"][number]>(`/api/exercises/${exerciseId}`, {
+      method: "PUT",
+      body: JSON.stringify(exerciseData),
+    });
+    return { routineId, dayId, exerciseId, exercise: data };
+  } catch (error) {
+    return rejectWithValue(toThunkError(error, "Error al actualizar ejercicio"));
   }
-);
+});
 
 // Eliminar un ejercicio
 export const deleteExercise = createAsyncThunk<
   { routineId: string; dayId: string; exerciseId: string },
   { routineId: string; dayId: string; exerciseId: string },
   { rejectValue: ThunkError }
->(
-  "routine/deleteExercise",
-  async ({ routineId, dayId, exerciseId }, { rejectWithValue }) => {
-    try {
-      await apiClient<unknown>(`/api/exercises/${exerciseId}`, {
-        method: "DELETE",
-      });
-      return { routineId, dayId, exerciseId };
-    } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error al eliminar ejercicio"));
-    }
+>("routine/deleteExercise", async ({ routineId, dayId, exerciseId }, { rejectWithValue }) => {
+  try {
+    await apiClient<unknown>(`/api/exercises/${exerciseId}`, {
+      method: "DELETE",
+    });
+    return { routineId, dayId, exerciseId };
+  } catch (error) {
+    return rejectWithValue(toThunkError(error, "Error al eliminar ejercicio"));
   }
-);
+});
 
 // Actualizar el estado de completado de un ejercicio
 export const updateExerciseCompleted = createAsyncThunk<
   { routineId: string; dayId: string; exerciseId: string; completed: boolean },
   { routineId: string; dayId: string; exerciseId: string; completed: boolean },
   { rejectValue: ThunkError }
->(
-  "routine/updateExerciseCompleted",
-  async ({ routineId, dayId, exerciseId, completed }, { rejectWithValue }) => {
-    try {
-      const updatedExercise = await apiClient<{ completed: boolean }>(`/api/exercises/${exerciseId}`, {
-        method: "PUT",
-        body: JSON.stringify({ completed }),
-      });
-      return { routineId, dayId, exerciseId, completed: updatedExercise.completed };
-    } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error al actualizar ejercicio"));
-    }
+>("routine/updateExerciseCompleted", async ({ routineId, dayId, exerciseId, completed }, { rejectWithValue }) => {
+  try {
+    const updatedExercise = await apiClient<{ completed: boolean }>(`/api/exercises/${exerciseId}`, {
+      method: "PUT",
+      body: JSON.stringify({ completed }),
+    });
+    return { routineId, dayId, exerciseId, completed: updatedExercise.completed };
+  } catch (error) {
+    return rejectWithValue(toThunkError(error, "Error al actualizar ejercicio"));
   }
-);
+});
 
 //Reset de progreso de un dia
 export const resetDayProgress = createAsyncThunk<
   { routineId: string; dayId: string },
   { routineId: string; dayId: string },
   { rejectValue: ThunkError }
->(
-  "routine/resetDayProgress",
-  async ({ routineId, dayId }, { rejectWithValue }) => {
-    try {
-      await apiClient<unknown>(`/api/days/${dayId}/reset`, {
-        method: "PUT",
-      });
-      return { routineId, dayId };
-    } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error al resetear progreso del día"));
-    }
+>("routine/resetDayProgress", async ({ routineId, dayId }, { rejectWithValue }) => {
+  try {
+    await apiClient<unknown>(`/api/days/${dayId}/reset`, {
+      method: "PUT",
+    });
+    return { routineId, dayId };
+  } catch (error) {
+    return rejectWithValue(toThunkError(error, "Error al resetear progreso del día"));
   }
-);
+});
 
 //Reset de progreso de una rutina
 export const resetRoutineProgress = createAsyncThunk<
   { routineId: string },
   { routineId: string },
   { rejectValue: ThunkError }
->(
-  "routine/resetRoutineProgress",
-  async ({ routineId }, { rejectWithValue }) => {
-    try {
-      await apiClient<unknown>(`/api/routines/${routineId}/reset`, {
-        method: "PUT",
-      });
-      return { routineId };
-    } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error al resetear progreso de la rutina"));
-    }
+>("routine/resetRoutineProgress", async ({ routineId }, { rejectWithValue }) => {
+  try {
+    await apiClient<unknown>(`/api/routines/${routineId}/reset`, {
+      method: "PUT",
+    });
+    return { routineId };
+  } catch (error) {
+    return rejectWithValue(toThunkError(error, "Error al resetear progreso de la rutina"));
   }
-);
+});
 
 // Establecer videos para un ejercicio
 export const setExerciseVideos = createAsyncThunk<
   { routineId: string; dayId: string; exerciseId: string; videos: { _id: string; url: string; isCurrent: boolean }[] },
   { routineId: string; dayId: string; exerciseId: string; videos: { url: string; isCurrent: boolean }[] },
   { rejectValue: ThunkError }
->(
-  "routine/setExerciseVideos",
-  async ({ routineId, dayId, exerciseId, videos }, { rejectWithValue }) => {
-    try {
-      const videoIds: string[] = [];
-      for (const video of videos) {
-        const newVideo = await apiClient<{ _id: string }>("/api/videos", {
-          method: "POST",
-          body: JSON.stringify(video),
-        });
-        videoIds.push(newVideo._id);
-      }
+>("routine/setExerciseVideos", async ({ routineId, dayId, exerciseId, videos }, { rejectWithValue }) => {
+  try {
+    const videoIds: string[] = [];
+    for (const video of videos) {
+      const newVideo = await apiClient<{ _id: string }>("/api/videos", {
+        method: "POST",
+        body: JSON.stringify(video),
+      });
+      videoIds.push(newVideo._id);
+    }
 
-      const updatedExercise = await apiClient<{ videos: { _id: string; url: string; isCurrent: boolean }[] }>(`/api/exercises/${exerciseId}`, {
+    const updatedExercise = await apiClient<{ videos: { _id: string; url: string; isCurrent: boolean }[] }>(
+      `/api/exercises/${exerciseId}`,
+      {
         method: "PUT",
         body: JSON.stringify({ videos: videoIds }),
-      });
-      return { routineId, dayId, exerciseId, videos: updatedExercise.videos };
-    } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error al actualizar videos del ejercicio"));
-    }
+      }
+    );
+    return { routineId, dayId, exerciseId, videos: updatedExercise.videos };
+  } catch (error) {
+    return rejectWithValue(toThunkError(error, "Error al actualizar videos del ejercicio"));
   }
-);
+});
 
 // Generar videos para un ejercicio
 export const generateExerciseVideos = createAsyncThunk<
   { url: string; isCurrent: boolean }[],
   { exerciseName: string },
   { rejectValue: ThunkError }
->(
-  "routine/generateExerciseVideos",
-  async ({ exerciseName }, { rejectWithValue }) => {
-    try {
-      return await apiClient<{ url: string; isCurrent: boolean }[]>(
-        `/api/videos?exerciseName=${encodeURIComponent(exerciseName)}`,
-        {
+>("routine/generateExerciseVideos", async ({ exerciseName }, { rejectWithValue }) => {
+  try {
+    return await apiClient<{ url: string; isCurrent: boolean }[]>(
+      `/api/videos?exerciseName=${encodeURIComponent(exerciseName)}`,
+      {
         method: "GET",
-        }
-      );
-    } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error al obtener videos"));
-    }
+      }
+    );
+  } catch (error) {
+    return rejectWithValue(toThunkError(error, "Error al obtener videos"));
   }
-);
+});
 
 // Generar una rutina
 export const generateRoutine = createAsyncThunk<RoutineData, RoutineInput, { rejectValue: ThunkError }>(
@@ -411,21 +386,20 @@ export type RoutineImportInput = {
   images?: string[];
 };
 
-export const generateRoutineFromImport = createAsyncThunk<
-  RoutineData,
-  RoutineImportInput,
-  { rejectValue: ThunkError }
->("routine/generateRoutineFromImport", async (input, { rejectWithValue }) => {
-  try {
-    return await apiClient<RoutineData>("/api/routines/generate-from-import", {
-      method: "POST",
-      body: JSON.stringify(input),
-      timeoutMs: AI_REQUEST_TIMEOUT_MS,
-    });
-  } catch (error) {
-    return rejectWithValue(toThunkError(error, "Error al importar rutina", true));
+export const generateRoutineFromImport = createAsyncThunk<RoutineData, RoutineImportInput, { rejectValue: ThunkError }>(
+  "routine/generateRoutineFromImport",
+  async (input, { rejectWithValue }) => {
+    try {
+      return await apiClient<RoutineData>("/api/routines/generate-from-import", {
+        method: "POST",
+        body: JSON.stringify(input),
+        timeoutMs: AI_REQUEST_TIMEOUT_MS,
+      });
+    } catch (error) {
+      return rejectWithValue(toThunkError(error, "Error al importar rutina", true));
+    }
   }
-});
+);
 
 const routineSlice = createSlice({
   name: "routine",
@@ -556,25 +530,31 @@ const routineSlice = createSlice({
         state.error = action.payload?.message ?? "Error desconocido";
       })
       // Create Day
-      .addCase(createDay.fulfilled, (state, action: PayloadAction<{ routineId: string; day: RoutineData["days"][number] }>) => {
-        const routine = state.routines.find((r) => toId(r._id) === toId(action.payload.routineId));
-        if (routine) {
-          routine.days.push(action.payload.day);
+      .addCase(
+        createDay.fulfilled,
+        (state, action: PayloadAction<{ routineId: string; day: RoutineData["days"][number] }>) => {
+          const routine = state.routines.find((r) => toId(r._id) === toId(action.payload.routineId));
+          if (routine) {
+            routine.days.push(action.payload.day);
+          }
         }
-      })
+      )
       .addCase(createDay.rejected, (state, action: PayloadAction<ThunkError | undefined>) => {
         state.error = action.payload?.message ?? "Error desconocido";
       })
       // Update Day
-      .addCase(updateDay.fulfilled, (state, action: PayloadAction<{ routineId: string; dayId: string; dayName: string }>) => {
-        const routine = state.routines.find((r) => toId(r._id) === toId(action.payload.routineId));
-        if (routine) {
-          const day = routine.days.find((d) => toId(d._id) === toId(action.payload.dayId));
-          if (day) {
-            day.dayName = action.payload.dayName;
+      .addCase(
+        updateDay.fulfilled,
+        (state, action: PayloadAction<{ routineId: string; dayId: string; dayName: string }>) => {
+          const routine = state.routines.find((r) => toId(r._id) === toId(action.payload.routineId));
+          if (routine) {
+            const day = routine.days.find((d) => toId(d._id) === toId(action.payload.dayId));
+            if (day) {
+              day.dayName = action.payload.dayName;
+            }
           }
         }
-      })
+      )
       .addCase(updateDay.rejected, (state, action: PayloadAction<ThunkError | undefined>) => {
         state.error = action.payload?.message ?? "Error desconocido";
       })
@@ -589,15 +569,25 @@ const routineSlice = createSlice({
         state.error = action.payload?.message ?? "Error desconocido";
       })
       // Create Exercise
-      .addCase(createExercise.fulfilled, (state, action: PayloadAction<{ routineId: string; dayId: string; exercise: RoutineData["days"][number]["exercises"][number] }>) => {
-        const routine = state.routines.find((r) => toId(r._id) === toId(action.payload.routineId));
-        if (routine) {
-          const day = routine.days.find((d) => toId(d._id) === toId(action.payload.dayId));
-          if (day) {
-            day.exercises.push(action.payload.exercise);
+      .addCase(
+        createExercise.fulfilled,
+        (
+          state,
+          action: PayloadAction<{
+            routineId: string;
+            dayId: string;
+            exercise: RoutineData["days"][number]["exercises"][number];
+          }>
+        ) => {
+          const routine = state.routines.find((r) => toId(r._id) === toId(action.payload.routineId));
+          if (routine) {
+            const day = routine.days.find((d) => toId(d._id) === toId(action.payload.dayId));
+            if (day) {
+              day.exercises.push(action.payload.exercise);
+            }
           }
         }
-      })
+      )
       .addCase(createExercise.rejected, (state, action: PayloadAction<ThunkError | undefined>) => {
         state.error = action.payload?.message ?? "Error desconocido";
       })
@@ -606,54 +596,72 @@ const routineSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(updateExercise.fulfilled, (state, action: PayloadAction<{ routineId: string; dayId: string; exerciseId: string; exercise: RoutineData["days"][number]["exercises"][number] }>) => {
-        state.loading = false;
-        const routine = state.routines.find((r) => toId(r._id) === toId(action.payload.routineId));
-        if (routine) {
-          const day = routine.days.find((d) => toId(d._id) === toId(action.payload.dayId));
-          if (day) {
-            const exerciseIndex = day.exercises.findIndex(
-              (e) => toId(e._id) === toId(action.payload.exerciseId)
-            );
-            if (exerciseIndex !== -1) {
-              day.exercises[exerciseIndex] = action.payload.exercise;
+      .addCase(
+        updateExercise.fulfilled,
+        (
+          state,
+          action: PayloadAction<{
+            routineId: string;
+            dayId: string;
+            exerciseId: string;
+            exercise: RoutineData["days"][number]["exercises"][number];
+          }>
+        ) => {
+          state.loading = false;
+          const routine = state.routines.find((r) => toId(r._id) === toId(action.payload.routineId));
+          if (routine) {
+            const day = routine.days.find((d) => toId(d._id) === toId(action.payload.dayId));
+            if (day) {
+              const exerciseIndex = day.exercises.findIndex((e) => toId(e._id) === toId(action.payload.exerciseId));
+              if (exerciseIndex !== -1) {
+                day.exercises[exerciseIndex] = action.payload.exercise;
+              }
             }
           }
         }
-      })
+      )
       .addCase(updateExercise.rejected, (state, action: PayloadAction<ThunkError | undefined>) => {
         state.error = action.payload?.message ?? "Error desconocido";
       })
       // Delete Exercise
-      .addCase(deleteExercise.fulfilled, (state, action: PayloadAction<{ routineId: string; dayId: string; exerciseId: string }>) => {
-        const routine = state.routines.find((r) => toId(r._id) === toId(action.payload.routineId));
-        if (routine) {
-          const day = routine.days.find((d) => toId(d._id) === toId(action.payload.dayId));
-          if (day) {
-            day.exercises = day.exercises.filter(
-              (e) => toId(e._id) !== toId(action.payload.exerciseId)
-            );
-            delete state.loadingVideos[`${action.payload.routineId}-${action.payload.dayId}-${action.payload.exerciseId}`];
+      .addCase(
+        deleteExercise.fulfilled,
+        (state, action: PayloadAction<{ routineId: string; dayId: string; exerciseId: string }>) => {
+          const routine = state.routines.find((r) => toId(r._id) === toId(action.payload.routineId));
+          if (routine) {
+            const day = routine.days.find((d) => toId(d._id) === toId(action.payload.dayId));
+            if (day) {
+              day.exercises = day.exercises.filter((e) => toId(e._id) !== toId(action.payload.exerciseId));
+              delete state.loadingVideos[
+                `${action.payload.routineId}-${action.payload.dayId}-${action.payload.exerciseId}`
+              ];
+            }
           }
         }
-      })
+      )
       .addCase(deleteExercise.rejected, (state, action: PayloadAction<ThunkError | undefined>) => {
         state.error = action.payload?.message ?? "Error desconocido";
       })
       // Update Exercise Completed
-      .addCase(updateExerciseCompleted.fulfilled, (state, action: PayloadAction<{ routineId: string; dayId: string; exerciseId: string; completed: boolean }>) => {
-        const { routineId, dayId, exerciseId, completed } = action.payload;
-        const routine = state.routines.find((r) => toId(r._id) === toId(routineId));
-        if (routine) {
-          const day = routine.days.find((d) => toId(d._id) === toId(dayId));
-          if (day) {
-            const exercise = day.exercises.find((e) => toId(e._id) === toId(exerciseId));
-            if (exercise) {
-              exercise.completed = completed;
+      .addCase(
+        updateExerciseCompleted.fulfilled,
+        (
+          state,
+          action: PayloadAction<{ routineId: string; dayId: string; exerciseId: string; completed: boolean }>
+        ) => {
+          const { routineId, dayId, exerciseId, completed } = action.payload;
+          const routine = state.routines.find((r) => toId(r._id) === toId(routineId));
+          if (routine) {
+            const day = routine.days.find((d) => toId(d._id) === toId(dayId));
+            if (day) {
+              const exercise = day.exercises.find((e) => toId(e._id) === toId(exerciseId));
+              if (exercise) {
+                exercise.completed = completed;
+              }
             }
           }
         }
-      })
+      )
       .addCase(updateExerciseCompleted.rejected, (state, action: PayloadAction<ThunkError | undefined>) => {
         state.error = action.payload?.message ?? "Error desconocido";
       })
@@ -662,20 +670,31 @@ const routineSlice = createSlice({
         const { routineId, dayId, exerciseId } = action.meta.arg;
         state.loadingVideos[`${routineId}-${dayId}-${exerciseId}`] = true;
       })
-      .addCase(setExerciseVideos.fulfilled, (state, action: PayloadAction<{ routineId: string; dayId: string; exerciseId: string; videos: { _id: string; url: string; isCurrent: boolean }[] }>) => {
-        const { routineId, dayId, exerciseId, videos } = action.payload;
-        const routine = state.routines.find((r) => toId(r._id) === toId(routineId));
-        if (routine) {
-          const day = routine.days.find((d) => toId(d._id) === toId(dayId));
-          if (day) {
-            const exercise = day.exercises.find((e) => toId(e._id) === toId(exerciseId));
-            if (exercise) {
-              exercise.videos = videos;
+      .addCase(
+        setExerciseVideos.fulfilled,
+        (
+          state,
+          action: PayloadAction<{
+            routineId: string;
+            dayId: string;
+            exerciseId: string;
+            videos: { _id: string; url: string; isCurrent: boolean }[];
+          }>
+        ) => {
+          const { routineId, dayId, exerciseId, videos } = action.payload;
+          const routine = state.routines.find((r) => toId(r._id) === toId(routineId));
+          if (routine) {
+            const day = routine.days.find((d) => toId(d._id) === toId(dayId));
+            if (day) {
+              const exercise = day.exercises.find((e) => toId(e._id) === toId(exerciseId));
+              if (exercise) {
+                exercise.videos = videos;
+              }
             }
           }
+          state.loadingVideos[`${routineId}-${dayId}-${exerciseId}`] = false;
         }
-        state.loadingVideos[`${routineId}-${dayId}-${exerciseId}`] = false;
-      })
+      )
       .addCase(setExerciseVideos.rejected, (state, action) => {
         const { routineId, dayId, exerciseId } = action.meta.arg;
         state.loadingVideos[`${routineId}-${dayId}-${exerciseId}`] = false;

@@ -41,7 +41,12 @@ const ProgressCard = React.memo(
     const isDeleting = deletingProgress[cardKey] || false;
 
     return (
-      <motion.div layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: index * 0.1 }}>
+      <motion.div
+        layout
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: index * 0.1 }}
+      >
         <div className="bg-[#252525] border border-[#3A3A3A] rounded-lg p-2 sm:p-3 overflow-hidden">
           <div
             className="flex justify-between items-center cursor-pointer hover:bg-[#2D2D2D] transition-colors"
@@ -55,7 +60,11 @@ const ProgressCard = React.memo(
               <p className="text-xs sm:text-sm text-[#B0B0B0]">{new Date(currentEntry.date).toLocaleDateString()}</p>
             </div>
             <span className="text-[#E0E0E0]">
-              {isExpanded ? <ChevronUpIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <ChevronDownIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+              {isExpanded ? (
+                <ChevronUpIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              ) : (
+                <ChevronDownIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              )}
             </span>
           </div>
           {isExpanded && (
@@ -198,4 +207,3 @@ const ProgressCard = React.memo(
 );
 
 export default ProgressCard;
-

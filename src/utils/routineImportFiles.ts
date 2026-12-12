@@ -17,10 +17,7 @@ function readFileAsText(file: File): Promise<string> {
 
 async function loadPdfDocument(file: File) {
   const pdfjs = await import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-    "pdfjs-dist/build/pdf.worker.min.mjs",
-    import.meta.url
-  ).toString();
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
   const data = new Uint8Array(await file.arrayBuffer());
   return pdfjs.getDocument({ data }).promise;
 }
@@ -92,9 +89,7 @@ export async function prepareRoutineImportFiles(files: File[]): Promise<Prepared
   const extractedText = textParts.join("\n\n").trim();
 
   if (!extractedText) {
-    throw new Error(
-      "No se detecto contenido util. Prueba otro PDF o un documento con texto."
-    );
+    throw new Error("No se detecto contenido util. Prueba otro PDF o un documento con texto.");
   }
 
   return { extractedText, fileNames };

@@ -120,8 +120,7 @@ export default function ClientNotesEditor({ client, saving, onSave }: Props) {
           {client.trainingProfile ? (
             <ul className="text-xs text-[#B0B0B0] mt-3 space-y-1 border-t border-[#3A3A3A] pt-3">
               <li>
-                Sesión ~{client.trainingProfile.sessionDurationMin} min ·{" "}
-                {client.trainingProfile.weightKg} kg
+                Sesión ~{client.trainingProfile.sessionDurationMin} min · {client.trainingProfile.weightKg} kg
               </li>
             </ul>
           ) : null}

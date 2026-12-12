@@ -36,9 +36,7 @@ export default function BottomSheet({ open, onClose, title, children }: Props) {
             <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
-        <div className="overflow-y-auto flex-1 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          {children}
-        </div>
+        <div className="overflow-y-auto flex-1 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{children}</div>
       </div>
     </div>
   );

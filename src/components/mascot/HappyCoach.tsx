@@ -1,10 +1,7 @@
 import { useMemo } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import HappyCoachIllustration, { HappyCoachVariant } from "./HappyCoachIllustration";
-import {
-  getHappyCoachMessage,
-  HappyCoachMessageKey,
-} from "./happyCoachCopy";
+import { getHappyCoachMessage, HappyCoachMessageKey } from "./happyCoachCopy";
 
 export type HappyCoachSize = "sm" | "md" | "lg" | "xl" | "fluid";
 
@@ -58,21 +55,10 @@ export default function HappyCoach({
       transition={{ duration: 0.35, ease: "easeOut" }}
     >
       {isFluid ? (
-        <HappyCoachIllustration
-          variant={variant}
-          animated={animated}
-          className="w-full h-auto"
-        />
+        <HappyCoachIllustration variant={variant} animated={animated} className="w-full h-auto" />
       ) : (
-        <div
-          style={{ width: sizePx[size].w, height: sizePx[size].h }}
-          className="flex items-end justify-center"
-        >
-          <HappyCoachIllustration
-            variant={variant}
-            animated={animated}
-            className="w-full h-full max-h-full"
-          />
+        <div style={{ width: sizePx[size].w, height: sizePx[size].h }} className="flex items-end justify-center">
+          <HappyCoachIllustration variant={variant} animated={animated} className="w-full h-full max-h-full" />
         </div>
       )}
     </motion.div>
@@ -88,14 +74,8 @@ export default function HappyCoach({
 
   const body = (
     <div className="min-w-0 flex-1">
-      {showName && (
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#34C759] mb-0.5">
-          Happy
-        </p>
-      )}
-      {text ? (
-        <p className="text-sm text-[#D1D1D1] leading-snug">{text}</p>
-      ) : null}
+      {showName && <p className="text-xs font-semibold uppercase tracking-wide text-[#34C759] mb-0.5">Happy</p>}
+      {text ? <p className="text-sm text-[#D1D1D1] leading-snug">{text}</p> : null}
     </div>
   );
 
@@ -113,11 +93,7 @@ export default function HappyCoach({
   }
 
   return (
-    <div
-      className={`flex items-start gap-3 ${className}`}
-      role="complementary"
-      aria-label="Happy, tu coach"
-    >
+    <div className={`flex items-start gap-3 ${className}`} role="complementary" aria-label="Happy, tu coach">
       {illustration}
       {body}
     </div>

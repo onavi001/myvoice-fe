@@ -1,9 +1,5 @@
 import { apiClient } from "../utils/apiClient";
-import type {
-  AdminFeedbackItem,
-  CreateFeedbackPayload,
-  FeedbackItem,
-} from "../types/feedback";
+import type { AdminFeedbackItem, CreateFeedbackPayload, FeedbackItem } from "../types/feedback";
 
 export async function submitFeedback(payload: CreateFeedbackPayload): Promise<{
   id: string;

@@ -7,8 +7,7 @@ import {
   ArrowDownTrayIcon,
 } from "@heroicons/react/24/outline";
 
-const PLAY_STORE_URL =
-  "https://play.google.com/store/apps/details?id=com.onavi001.myvoicefit";
+const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.onavi001.myvoicefit";
 
 const FEATURES = [
   {
@@ -36,10 +35,7 @@ const FEATURES = [
 export default function Landing() {
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-[#E0E0E0] overflow-x-hidden">
-      <div
-        className="pointer-events-none fixed inset-0 -z-10"
-        aria-hidden
-      >
+      <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden>
         <div className="absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-[#34C759]/15 blur-3xl" />
         <div className="absolute bottom-0 right-0 h-64 w-64 rounded-full bg-[#34C759]/10 blur-3xl" />
       </div>
@@ -115,9 +111,7 @@ export default function Landing() {
 
         <section id="funciones" className="border-t border-[#2D2D2D]/80 bg-[#111111]">
           <div className="mx-auto max-w-5xl px-5 py-12 md:py-14">
-            <h2 className="mb-8 text-center text-xl font-semibold text-white sm:text-2xl">
-              Todo lo que necesitas
-            </h2>
+            <h2 className="mb-8 text-center text-xl font-semibold text-white sm:text-2xl">Todo lo que necesitas</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {FEATURES.map(({ icon: Icon, title, text }) => (
                 <article
@@ -137,24 +131,22 @@ export default function Landing() {
 
         <section id="sobre" className="border-t border-[#2D2D2D]/80">
           <div className="mx-auto max-w-5xl px-5 py-12 md:py-14">
-            <h2 className="mb-4 text-xl font-semibold text-white sm:text-2xl">
-              Qué es My Voice Fit
-            </h2>
+            <h2 className="mb-4 text-xl font-semibold text-white sm:text-2xl">Qué es My Voice Fit</h2>
             <div className="space-y-4 text-sm leading-relaxed text-[#B0B0B0] sm:text-base">
               <p>
                 My Voice Fit es una plataforma de entrenamiento personal que combina planificación de rutinas,
-                seguimiento de progreso y asistencia con inteligencia artificial. Puedes usarla desde el navegador
-                o descargar la app Android en Google Play.
+                seguimiento de progreso y asistencia con inteligencia artificial. Puedes usarla desde el navegador o
+                descargar la app Android en Google Play.
               </p>
               <p>
-                Crea rutinas con ejercicios, series y repeticiones; marca lo completado en cada sesión;
-                consulta estadísticas de constancia y exporta tu plan en PDF. La IA te ayuda a generar
-                propuestas según tu objetivo (fuerza, resistencia, etc.) sin sustituir el criterio de un
-                profesional sanitario o deportivo cuando lo necesites.
+                Crea rutinas con ejercicios, series y repeticiones; marca lo completado en cada sesión; consulta
+                estadísticas de constancia y exporta tu plan en PDF. La IA te ayuda a generar propuestas según tu
+                objetivo (fuerza, resistencia, etc.) sin sustituir el criterio de un profesional sanitario o deportivo
+                cuando lo necesites.
               </p>
               <p>
-                El servicio incluye cuenta de usuario, sincronización con nuestro backend y, en la versión web,
-                espacios publicitarios gestionados por Google AdSense conforme a nuestra{" "}
+                El servicio incluye cuenta de usuario, sincronización con nuestro backend y, en la versión web, espacios
+                publicitarios gestionados por Google AdSense conforme a nuestra{" "}
                 <a href="/privacy-policy.html" className="text-[#34C759] hover:underline">
                   política de privacidad
                 </a>
@@ -166,9 +158,7 @@ export default function Landing() {
 
         <section id="app-android" className="mx-auto max-w-5xl px-5 py-12 md:py-14">
           <div className="rounded-2xl border border-[#34C759]/30 bg-gradient-to-r from-[#1A1A1A] to-[#142016] p-6 text-center sm:p-8">
-            <h2 className="text-lg font-semibold text-white sm:text-xl">
-              ¿Listo para entrenar?
-            </h2>
+            <h2 className="text-lg font-semibold text-white sm:text-xl">¿Listo para entrenar?</h2>
             <p className="mx-auto mt-2 max-w-sm text-sm text-[#B0B0B0]">
               Temporizador, recordatorios y Happy cuando completas una sesión.
             </p>

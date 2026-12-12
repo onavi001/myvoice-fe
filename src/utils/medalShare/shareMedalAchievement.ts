@@ -16,9 +16,7 @@ function slugify(text: string): string {
   );
 }
 
-export async function shareMedalAchievement(
-  achievement: ProgressAchievement
-): Promise<ShareMedalResult> {
+export async function shareMedalAchievement(achievement: ProgressAchievement): Promise<ShareMedalResult> {
   if (!achievement.unlocked) {
     return { ok: false, method: "error", message: "Solo puedes compartir medallas desbloqueadas." };
   }

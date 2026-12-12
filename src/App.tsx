@@ -107,8 +107,7 @@ const AppInitializer = memo(function AppInitializer({ children }: AppInitializer
 
   useEffect(() => {
     if (isInitialLoad) return;
-    const isPublicPath =
-      PUBLIC_PATHS.includes(location.pathname) || location.pathname.startsWith("/join-coach/");
+    const isPublicPath = PUBLIC_PATHS.includes(location.pathname) || location.pathname.startsWith("/join-coach/");
     if (!token && !isPublicPath) {
       navigate("/login", { replace: true });
     } else if (token && location.pathname === "/login") {
@@ -218,8 +217,7 @@ function RouteSeo() {
   const seoByPath: Record<string, { title: string; description: string }> = {
     "/": {
       title: "My Voice Fit | Rutinas y progreso",
-      description:
-        "Organiza tu gym con rutinas, progreso e IA. App gratis en Android y acceso web.",
+      description: "Organiza tu gym con rutinas, progreso e IA. App gratis en Android y acceso web.",
     },
     "/login": {
       title: "Iniciar Sesion | My Voice",
@@ -267,14 +265,14 @@ function RouteSeo() {
           description: "Edita una rutina existente en My Voice.",
         }
       : location.pathname.startsWith("/coach")
-      ? {
-          title: "Coach | My Voice",
-          description: "Gestion de clientes y rutinas para coaches.",
-        }
-      : {
-          title: "My Voice",
-          description: "Plataforma de entrenamiento y seguimiento.",
-        });
+        ? {
+            title: "Coach | My Voice",
+            description: "Gestion de clientes y rutinas para coaches.",
+          }
+        : {
+            title: "My Voice",
+            description: "Plataforma de entrenamiento y seguimiento.",
+          });
 
   return (
     <Helmet>

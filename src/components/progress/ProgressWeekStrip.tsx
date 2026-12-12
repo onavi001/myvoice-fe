@@ -23,9 +23,7 @@ export default function ProgressWeekStrip({ days, trainedCount }: Props) {
             <span className="text-[10px] text-[#666]">{day.shortLabel}</span>
             <div
               className={`w-full max-w-[22px] aspect-square rounded-full border-2 transition-colors ${
-                day.trained
-                  ? "bg-[#34C759] border-[#34C759]"
-                  : "bg-transparent border-[#4A4A4A]"
+                day.trained ? "bg-[#34C759] border-[#34C759]" : "bg-transparent border-[#4A4A4A]"
               } ${day.isToday ? "ring-2 ring-[#34C759]/40 ring-offset-1 ring-offset-[#252525]" : ""}`}
               title={day.dateKey}
               aria-label={`${day.shortLabel} ${day.trained ? "con entreno" : "sin entreno"}`}
@@ -33,9 +31,7 @@ export default function ProgressWeekStrip({ days, trainedCount }: Props) {
           </div>
         ))}
       </div>
-      <p className="text-[10px] text-[#666] mt-2 text-center">
-        Verde = día con ejercicios registrados
-      </p>
+      <p className="text-[10px] text-[#666] mt-2 text-center">Verde = día con ejercicios registrados</p>
     </section>
   );
 }

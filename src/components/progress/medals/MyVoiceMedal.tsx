@@ -10,13 +10,7 @@ type Props = {
   selected?: boolean;
 };
 
-export default function MyVoiceMedal({
-  achievementId,
-  tier,
-  unlocked,
-  size = "md",
-  selected = false,
-}: Props) {
+export default function MyVoiceMedal({ achievementId, tier, unlocked, size = "md", selected = false }: Props) {
   const palette = MEDAL_PALETTES[tier];
 
   const px = size === "xs" ? 44 : size === "sm" ? 64 : 76;

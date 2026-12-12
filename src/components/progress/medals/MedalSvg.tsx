@@ -1,11 +1,5 @@
 import type { AchievementTier } from "../../../utils/progressAchievements";
-import {
-  glyphForAchievementId,
-  MEDAL_PALETTES,
-  shieldPaths,
-  type MedalGlyph,
-  type MedalPalette,
-} from "./medalArt";
+import { glyphForAchievementId, MEDAL_PALETTES, shieldPaths, type MedalGlyph, type MedalPalette } from "./medalArt";
 
 export type MedalSvgProps = {
   achievementId: string;
@@ -17,15 +11,7 @@ export type MedalSvgProps = {
   idSuffix?: string;
 };
 
-function CenterGlyph({
-  kind,
-  palette,
-  dimmed,
-}: {
-  kind: MedalGlyph;
-  palette: MedalPalette;
-  dimmed: boolean;
-}) {
+function CenterGlyph({ kind, palette, dimmed }: { kind: MedalGlyph; palette: MedalPalette; dimmed: boolean }) {
   const fill = dimmed ? "#4A4A4A" : palette.core;
   const accent = dimmed ? "#555" : palette.circuit;
   const stroke = dimmed ? "#333" : "#0D0D0D";
@@ -35,35 +21,20 @@ function CenterGlyph({
       return (
         <g transform="translate(40, 38)">
           <circle r="10" fill={accent} opacity={dimmed ? 0.3 : 0.35} />
-          <path
-            d="M0 -14 L3 -4 L13 0 L3 4 L0 14 L-3 4 L-13 0 L-3 -4 Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth="1.5"
-          />
+          <path d="M0 -14 L3 -4 L13 0 L3 4 L0 14 L-3 4 L-13 0 L-3 -4 Z" fill={fill} stroke={stroke} strokeWidth="1.5" />
         </g>
       );
     case "routine-plus":
       return (
         <g transform="translate(40, 38)">
           <circle r="11" fill={accent} opacity={dimmed ? 0.2 : 0.25} />
-          <path
-            d="M0 -8 V8 M-8 0 H8"
-            stroke={fill}
-            strokeWidth="3.5"
-            strokeLinecap="round"
-          />
+          <path d="M0 -8 V8 M-8 0 H8" stroke={fill} strokeWidth="3.5" strokeLinecap="round" />
         </g>
       );
     case "ai-sparkles":
       return (
         <g transform="translate(40, 38)">
-          <path
-            d="M0 -10 L2 -3 L9 0 L2 3 L0 10 L-2 3 L-9 0 L-2 -3 Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth="1.2"
-          />
+          <path d="M0 -10 L2 -3 L9 0 L2 3 L0 10 L-2 3 L-9 0 L-2 -3 Z" fill={fill} stroke={stroke} strokeWidth="1.2" />
           <circle cx="10" cy="-8" r="2" fill={accent} />
           <circle cx="-9" cy="7" r="1.5" fill={accent} opacity={0.85} />
         </g>
@@ -85,19 +56,8 @@ function CenterGlyph({
     case "streak":
       return (
         <g transform="translate(40, 40)">
-          <path
-            d="M0 -12 C6 -8 8 0 0 10 C-8 0 -6 -8 0 -12Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth="1.5"
-          />
-          <path
-            d="M0 -6 L0 2 M-4 0 L4 0"
-            stroke={accent}
-            strokeWidth="2"
-            strokeLinecap="round"
-            opacity={0.9}
-          />
+          <path d="M0 -12 C6 -8 8 0 0 10 C-8 0 -6 -8 0 -12Z" fill={fill} stroke={stroke} strokeWidth="1.5" />
+          <path d="M0 -6 L0 2 M-4 0 L4 0" stroke={accent} strokeWidth="2" strokeLinecap="round" opacity={0.9} />
         </g>
       );
     case "streak-long":
@@ -110,12 +70,7 @@ function CenterGlyph({
             strokeWidth="1.5"
             strokeLinejoin="round"
           />
-          <path
-            d="M-14 10 L14 10"
-            stroke={accent}
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
+          <path d="M-14 10 L14 10" stroke={accent} strokeWidth="2" strokeLinecap="round" />
         </g>
       );
     case "day-chain":
@@ -132,13 +87,7 @@ function CenterGlyph({
               strokeWidth="1"
             />
           ))}
-          <path
-            d="M-12 -2 L-4 4 L4 -2 L12 4"
-            fill="none"
-            stroke={accent}
-            strokeWidth="1.5"
-            opacity={0.7}
-          />
+          <path d="M-12 -2 L-4 4 L4 -2 L12 4" fill="none" stroke={accent} strokeWidth="1.5" opacity={0.7} />
         </g>
       );
     case "milestone":
@@ -157,23 +106,9 @@ function CenterGlyph({
     case "plan-shield":
       return (
         <g transform="translate(40, 38)">
-          <path
-            d="M0 -12 L10 -4 L10 8 L0 14 L-10 8 L-10 -4 Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth="1.5"
-          />
+          <path d="M0 -12 L10 -4 L10 8 L0 14 L-10 8 L-10 -4 Z" fill={fill} stroke={stroke} strokeWidth="1.5" />
           {[-6, -2, 2, 6].map((x) => (
-            <line
-              key={x}
-              x1={x}
-              y1="-2"
-              x2={x}
-              y2="6"
-              stroke={accent}
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
+            <line key={x} x1={x} y1="-2" x2={x} y2="6" stroke={accent} strokeWidth="2" strokeLinecap="round" />
           ))}
         </g>
       );
@@ -209,13 +144,7 @@ export default function MedalSvg({
   const glowId = `glow-${achievementId}-${tier}-${idSuffix}`;
 
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 80 96"
-      width={width}
-      height={height}
-      aria-hidden
-    >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 96" width={width} height={height} aria-hidden>
       <defs>
         <linearGradient id={gradId} x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor={dimmed ? "#3A3A3A" : palette.shieldTop} />
@@ -223,11 +152,7 @@ export default function MedalSvg({
           <stop offset="100%" stopColor={dimmed ? "#1A1A1A" : palette.shieldBottom} />
         </linearGradient>
         <radialGradient id={glowId} cx="50%" cy="35%" r="55%">
-          <stop
-            offset="0%"
-            stopColor={unlocked ? palette.core : "#444"}
-            stopOpacity={unlocked ? 0.35 : 0.1}
-          />
+          <stop offset="0%" stopColor={unlocked ? palette.core : "#444"} stopOpacity={unlocked ? 0.35 : 0.1} />
           <stop offset="100%" stopColor="transparent" stopOpacity={0} />
         </radialGradient>
       </defs>
@@ -238,13 +163,7 @@ export default function MedalSvg({
         stroke={dimmed ? "#444" : "#0D0D0D"}
         strokeWidth="1"
       />
-      <path
-        d="M28 76 L40 84 L52 76"
-        fill="none"
-        stroke={dimmed ? "#555" : palette.rim}
-        strokeWidth="1"
-        opacity="0.6"
-      />
+      <path d="M28 76 L40 84 L52 76" fill="none" stroke={dimmed ? "#555" : palette.rim} strokeWidth="1" opacity="0.6" />
 
       <path d={outer} fill={`url(#${gradId})`} stroke={dimmed ? "#444" : palette.rim} strokeWidth="2" />
       <path
@@ -278,12 +197,7 @@ export default function MedalSvg({
       {dimmed && (
         <g opacity="0.5">
           <rect x="26" y="30" width="28" height="22" rx="4" fill="#1A1A1A" opacity="0.6" />
-          <path
-            d="M40 34 L40 46 M34 40 L46 40"
-            stroke="#666"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
+          <path d="M40 34 L40 46 M34 40 L46 40" stroke="#666" strokeWidth="2" strokeLinecap="round" />
         </g>
       )}
     </svg>

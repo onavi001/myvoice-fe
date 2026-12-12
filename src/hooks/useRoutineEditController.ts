@@ -7,10 +7,7 @@ import { IExercise } from "../models/Exercise";
 import { IDay } from "../models/Day";
 import { RoutineData } from "../models/Routine";
 import { ExerciseFormData } from "../components/routine/RoutineExerciseForm";
-import {
-  normalizeDayListFields,
-  parseListFieldInput,
-} from "../utils/listFieldInput";
+import { normalizeDayListFields, parseListFieldInput } from "../utils/listFieldInput";
 
 export interface DayFormData extends IDay {
   isOpen: boolean;
@@ -37,13 +34,9 @@ export function useRoutineEditController() {
   const deleteInFlightRef = useRef(false);
   const isDeletingRef = useRef(false);
 
-  const isCoachRestricted: boolean =
-    Boolean(
-      initialRoutine?.couchId &&
-        user?._id &&
-        String(initialRoutine.userId) === String(user._id) &&
-        user.role !== "coach"
-    );
+  const isCoachRestricted: boolean = Boolean(
+    initialRoutine?.couchId && user?._id && String(initialRoutine.userId) === String(user._id) && user.role !== "coach"
+  );
 
   useEffect(() => {
     if (!token) {
@@ -100,78 +93,93 @@ export function useRoutineEditController() {
     setAddingDay(false);
   }, [isCoachRestricted]);
 
-  const handleAddExercise = useCallback((dayIndex: number) => {
-    if (isCoachRestricted) return;
-    setDays((prev) => {
-      const updatedDays = [...prev];
-      updatedDays[dayIndex].exercises = [
-        ...updatedDays[dayIndex].exercises,
-        {
-          _id: `temp-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-          isOpen: true,
-          name: "",
-          sets: 3,
-          reps: 10,
-          muscleGroup: [],
-          repsUnit: "count",
-          weightUnit: "kg",
-          weight: 0,
-          tips: [],
-          videos: [],
-          completed: false,
-          rest: "60",
-          circuitId: "",
-        },
-      ];
-      return updatedDays;
-    });
-  }, [isCoachRestricted]);
+  const handleAddExercise = useCallback(
+    (dayIndex: number) => {
+      if (isCoachRestricted) return;
+      setDays((prev) => {
+        const updatedDays = [...prev];
+        updatedDays[dayIndex].exercises = [
+          ...updatedDays[dayIndex].exercises,
+          {
+            _id: `temp-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+            isOpen: true,
+            name: "",
+            sets: 3,
+            reps: 10,
+            muscleGroup: [],
+            repsUnit: "count",
+            weightUnit: "kg",
+            weight: 0,
+            tips: [],
+            videos: [],
+            completed: false,
+            rest: "60",
+            circuitId: "",
+          },
+        ];
+        return updatedDays;
+      });
+    },
+    [isCoachRestricted]
+  );
 
-  const handleDeleteExercise = useCallback((dayIndex: number, exerciseId: string) => {
-    if (isCoachRestricted) return;
-    setDays((prev) => {
-      const updatedDays = [...prev];
-      updatedDays[dayIndex].exercises = updatedDays[dayIndex].exercises.filter((ex) => ex._id !== exerciseId);
-      return updatedDays;
-    });
-  }, [isCoachRestricted]);
+  const handleDeleteExercise = useCallback(
+    (dayIndex: number, exerciseId: string) => {
+      if (isCoachRestricted) return;
+      setDays((prev) => {
+        const updatedDays = [...prev];
+        updatedDays[dayIndex].exercises = updatedDays[dayIndex].exercises.filter((ex) => ex._id !== exerciseId);
+        return updatedDays;
+      });
+    },
+    [isCoachRestricted]
+  );
 
-  const handleDeleteDay = useCallback((dayIndex: number) => {
-    if (isCoachRestricted) return;
-    setDays((prev) => prev.filter((_, index) => index !== dayIndex));
-  }, [isCoachRestricted]);
+  const handleDeleteDay = useCallback(
+    (dayIndex: number) => {
+      if (isCoachRestricted) return;
+      setDays((prev) => prev.filter((_, index) => index !== dayIndex));
+    },
+    [isCoachRestricted]
+  );
 
-  const handleDayChange = useCallback((dayIndex: number, field: string, value: string) => {
-    if (isCoachRestricted) return;
-    setDays((prev) => {
-      const updatedDays = [...prev];
-      if (field === "musclesWorked" || field === "warmupOptions") {
-        updatedDays[dayIndex][field] = parseListFieldInput(value);
-      } else {
-        updatedDays[dayIndex] = { ...updatedDays[dayIndex], [field]: value };
-      }
-      return updatedDays;
-    });
-  }, [isCoachRestricted]);
-
-  const handleExerciseChange = useCallback((dayIndex: number, exerciseId: string, field: string, value: string | number) => {
-    if (isCoachRestricted) return;
-    setDays((prev) => {
-      const updatedDays = structuredClone(prev);
-      const exerciseIndex = updatedDays[dayIndex].exercises.findIndex((ex) => ex._id === exerciseId);
-      if (exerciseIndex !== -1) {
-        if (typeof value === "string" && (field === "muscleGroup" || field === "tips")) {
-          updatedDays[dayIndex].exercises[exerciseIndex][field] = parseListFieldInput(value);
+  const handleDayChange = useCallback(
+    (dayIndex: number, field: string, value: string) => {
+      if (isCoachRestricted) return;
+      setDays((prev) => {
+        const updatedDays = [...prev];
+        if (field === "musclesWorked" || field === "warmupOptions") {
+          updatedDays[dayIndex][field] = parseListFieldInput(value);
         } else {
-          updatedDays[dayIndex].exercises[exerciseIndex] = {
-            ...updatedDays[dayIndex].exercises[exerciseIndex],
-            [field]: value,
-          };
+          updatedDays[dayIndex] = { ...updatedDays[dayIndex], [field]: value };
         }
-      }
-      return updatedDays;
-    });
-  }, [isCoachRestricted]);
+        return updatedDays;
+      });
+    },
+    [isCoachRestricted]
+  );
+
+  const handleExerciseChange = useCallback(
+    (dayIndex: number, exerciseId: string, field: string, value: string | number) => {
+      if (isCoachRestricted) return;
+      setDays((prev) => {
+        const updatedDays = structuredClone(prev);
+        const exerciseIndex = updatedDays[dayIndex].exercises.findIndex((ex) => ex._id === exerciseId);
+        if (exerciseIndex !== -1) {
+          if (typeof value === "string" && (field === "muscleGroup" || field === "tips")) {
+            updatedDays[dayIndex].exercises[exerciseIndex][field] = parseListFieldInput(value);
+          } else {
+            updatedDays[dayIndex].exercises[exerciseIndex] = {
+              ...updatedDays[dayIndex].exercises[exerciseIndex],
+              [field]: value,
+            };
+          }
+        }
+        return updatedDays;
+      });
+    },
+    [isCoachRestricted]
+  );
 
   const toggleDay = useCallback((dayIndex: number) => {
     setDays((prev) => {
@@ -209,13 +217,16 @@ export function useRoutineEditController() {
     });
   }, []);
 
-  const getCircuitIdsForDay = useCallback((dayIndex: number) => {
-    const circuitIds = new Set<string>();
-    days[dayIndex]?.exercises.forEach((ex) => {
-      if (ex.circuitId) circuitIds.add(ex.circuitId);
-    });
-    return Array.from(circuitIds);
-  }, [days]);
+  const getCircuitIdsForDay = useCallback(
+    (dayIndex: number) => {
+      const circuitIds = new Set<string>();
+      days[dayIndex]?.exercises.forEach((ex) => {
+        if (ex.circuitId) circuitIds.add(ex.circuitId);
+      });
+      return Array.from(circuitIds);
+    },
+    [days]
+  );
 
   const groupExercisesByCircuit = useCallback((exercises: ExerciseFormData[]) => {
     const circuits: { [key: string]: ExerciseFormData[] } = {};
@@ -231,55 +242,59 @@ export function useRoutineEditController() {
     return { circuits, standalone };
   }, []);
 
-  const handleSubmit = useCallback(async (e: FormEvent) => {
-    e.preventDefault();
-    if (isCoachRestricted) return;
-    const newErrors: { routineName?: string; days?: string[] } = {};
-    if (!routineName) newErrors.routineName = "El nombre de la rutina es obligatorio";
-    const dayErrors = days
-      .map((day, i) => {
-        if (!day.dayName) return `El nombre del Día ${i + 1} es obligatorio`;
-        if (day.exercises.some((ex) => !ex.name)) return `Todos los ejercicios del Día ${i + 1} deben tener un nombre`;
-        return "";
-      })
-      .filter(Boolean);
-    if (dayErrors.length) newErrors.days = dayErrors;
+  const handleSubmit = useCallback(
+    async (e: FormEvent) => {
+      e.preventDefault();
+      if (isCoachRestricted) return;
+      const newErrors: { routineName?: string; days?: string[] } = {};
+      if (!routineName) newErrors.routineName = "El nombre de la rutina es obligatorio";
+      const dayErrors = days
+        .map((day, i) => {
+          if (!day.dayName) return `El nombre del Día ${i + 1} es obligatorio`;
+          if (day.exercises.some((ex) => !ex.name))
+            return `Todos los ejercicios del Día ${i + 1} deben tener un nombre`;
+          return "";
+        })
+        .filter(Boolean);
+      if (dayErrors.length) newErrors.days = dayErrors;
 
-    if (Object.keys(newErrors).length) {
-      setErrors(newErrors);
-      return;
-    }
-
-    setSavingRoutine(true);
-    setErrors({});
-
-    const cleanedDays = days.map((day: Partial<IDay>) => {
-      const dayRest = { ...day };
-      if (dayRest._id?.startsWith("temp")) delete dayRest._id;
-      return normalizeDayListFields({
-        ...dayRest,
-        exercises: (day.exercises || []).map((exercise: Partial<IExercise>) => {
-          const exerciseRest = { ...exercise };
-          if (exerciseRest._id?.startsWith("temp")) delete exerciseRest._id;
-          return exerciseRest;
-        }),
-      });
-    });
-
-    try {
-      await dispatch(updateRoutine({ name: routineName, _id: routineId, days: cleanedDays } as RoutineData)).unwrap();
-      navigate("/routine");
-    } catch (err) {
-      const error = err as { message: string; status?: number };
-      if (error.message === "Unauthorized" && error.status === 401) {
-        navigate("/login");
-      } else {
-        setErrors({ routineName: "Error al guardar la rutina" });
+      if (Object.keys(newErrors).length) {
+        setErrors(newErrors);
+        return;
       }
-    } finally {
-      setSavingRoutine(false);
-    }
-  }, [isCoachRestricted, routineName, days, dispatch, routineId, navigate]);
+
+      setSavingRoutine(true);
+      setErrors({});
+
+      const cleanedDays = days.map((day: Partial<IDay>) => {
+        const dayRest = { ...day };
+        if (dayRest._id?.startsWith("temp")) delete dayRest._id;
+        return normalizeDayListFields({
+          ...dayRest,
+          exercises: (day.exercises || []).map((exercise: Partial<IExercise>) => {
+            const exerciseRest = { ...exercise };
+            if (exerciseRest._id?.startsWith("temp")) delete exerciseRest._id;
+            return exerciseRest;
+          }),
+        });
+      });
+
+      try {
+        await dispatch(updateRoutine({ name: routineName, _id: routineId, days: cleanedDays } as RoutineData)).unwrap();
+        navigate("/routine");
+      } catch (err) {
+        const error = err as { message: string; status?: number };
+        if (error.message === "Unauthorized" && error.status === 401) {
+          navigate("/login");
+        } else {
+          setErrors({ routineName: "Error al guardar la rutina" });
+        }
+      } finally {
+        setSavingRoutine(false);
+      }
+    },
+    [isCoachRestricted, routineName, days, dispatch, routineId, navigate]
+  );
 
   const handleDelete = useCallback(async () => {
     if (isCoachRestricted || deleteInFlightRef.current) return;
@@ -338,4 +353,3 @@ export function useRoutineEditController() {
     navigate,
   };
 }
-

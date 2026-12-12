@@ -70,18 +70,22 @@ export const fetchMyCoachOverview = createAsyncThunk<
   MyCoachOverview,
   void,
   { rejectValue: ThunkError; state: RootState }
->("coach/fetchMyCoachOverview", async (_, { rejectWithValue }) => {
-  try {
-    return await apiClient<MyCoachOverview>("/api/coaches/my-coach", { method: "GET" });
-  } catch (error) {
-    return rejectWithValue(toThunkError(error, "Error al cargar tu coach"));
-  }
-}, {
-  condition: (_, { getState }) => {
-    const { loading, myCoachOverview } = getState().coach;
-    return !loading && myCoachOverview == null;
+>(
+  "coach/fetchMyCoachOverview",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await apiClient<MyCoachOverview>("/api/coaches/my-coach", { method: "GET" });
+    } catch (error) {
+      return rejectWithValue(toThunkError(error, "Error al cargar tu coach"));
+    }
   },
-});
+  {
+    condition: (_, { getState }) => {
+      const { loading, myCoachOverview } = getState().coach;
+      return !loading && myCoachOverview == null;
+    },
+  }
+);
 
 export const fetchClients = createAsyncThunk<CoachClientSummary[], void, { rejectValue: ThunkError }>(
   "coach/fetchClients",
@@ -238,19 +242,20 @@ export const markAssignmentSeen = createAsyncThunk<string, string, { rejectValue
   }
 );
 
-export const updateClientData = createAsyncThunk<IUser, { clientId: string; goals?: string; notes?: string }, { rejectValue: ThunkError }>(
-  "coach/updateClientData",
-  async ({ clientId, goals, notes }, { rejectWithValue }) => {
-    try {
-      return await apiClient<IUser>(`/api/clients/${clientId}`, {
-        method: "PUT",
-        body: JSON.stringify({ goals, notes }),
-      });
-    } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error updating client"));
-    }
+export const updateClientData = createAsyncThunk<
+  IUser,
+  { clientId: string; goals?: string; notes?: string },
+  { rejectValue: ThunkError }
+>("coach/updateClientData", async ({ clientId, goals, notes }, { rejectWithValue }) => {
+  try {
+    return await apiClient<IUser>(`/api/clients/${clientId}`, {
+      method: "PUT",
+      body: JSON.stringify({ goals, notes }),
+    });
+  } catch (error) {
+    return rejectWithValue(toThunkError(error, "Error updating client"));
   }
-);
+});
 
 export const fetchCoaches = createAsyncThunk<IUser[], void, { rejectValue: ThunkError }>(
   "coach/fetchCoaches",
@@ -271,7 +276,7 @@ export const requestCoach = createAsyncThunk<void, string, { rejectValue: ThunkE
     try {
       await apiClient<unknown>(`/api/coaches/requests`, {
         method: "POST",
-        body: JSON.stringify({ id:coachId }),
+        body: JSON.stringify({ id: coachId }),
       });
     } catch (error) {
       return rejectWithValue(toThunkError(error, "Error requesting coach"));
@@ -321,15 +326,9 @@ export const rejectCoachRequest = createAsyncThunk<ICoachRequest, string, { reje
 );
 const selectCoachState = (state: RootState) => state.coach;
 
-export const selectSelectedClient = createSelector(
-  [selectCoachState],
-  (coach) => coach.selectedClient
-);
+export const selectSelectedClient = createSelector([selectCoachState], (coach) => coach.selectedClient);
 
-export const selectClientRoutines = createSelector(
-  [selectCoachState],
-  (coach) => coach.clientRoutines
-);
+export const selectClientRoutines = createSelector([selectCoachState], (coach) => coach.clientRoutines);
 
 const coachSlice = createSlice({
   name: "coach",

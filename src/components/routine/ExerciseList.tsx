@@ -98,7 +98,7 @@ export default function ExerciseList({
           </ul>
         </div>
       )}
-      
+
       {Object.entries(circuits).map(([circuitId, exercises]) => (
         <div key={`circuit-${circuitId}`} className="mb-4">
           <h3 className="text-sm font-semibold text-[#34C759] mb-2">Circuito: {circuitId}</h3>

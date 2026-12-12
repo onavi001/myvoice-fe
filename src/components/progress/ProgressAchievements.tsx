@@ -1,10 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { ProgressAchievement } from "../../utils/progressAchievements";
-import {
-  achievementActionLabel,
-  navigateForAchievement,
-} from "../../utils/achievementNavigation";
+import { achievementActionLabel, navigateForAchievement } from "../../utils/achievementNavigation";
 import { useFeaturedMedalOptional } from "../../contexts/FeaturedMedalContext";
 import { MEDAL_PALETTES } from "./medals/medalArt";
 import MedalShareButton from "./MedalShareButton";
@@ -49,9 +46,7 @@ export default function ProgressAchievements({ achievements }: Props) {
       />
 
       <div className="relative flex items-baseline justify-between gap-2 mb-3">
-        <h3 className="text-xs font-semibold uppercase tracking-widest text-[#34C759]">
-          Medallas MyVoice
-        </h3>
+        <h3 className="text-xs font-semibold uppercase tracking-widest text-[#34C759]">Medallas MyVoice</h3>
         <span className="rounded-full border border-[#34C759]/30 bg-[#34C759]/10 px-2 py-0.5 text-xs font-semibold text-[#34C759] tabular-nums">
           {unlockedCount}/{achievements.length}
         </span>
@@ -108,17 +103,10 @@ export default function ProgressAchievements({ achievements }: Props) {
             />
           )}
           <div className="relative flex items-start gap-3">
-            <MyVoiceMedal
-              achievementId={selected.id}
-              tier={selected.tier}
-              unlocked={selected.unlocked}
-              size="sm"
-            />
+            <MyVoiceMedal achievementId={selected.id} tier={selected.tier} unlocked={selected.unlocked} size="sm" />
             <div className="min-w-0 flex-1">
               <p className="font-bold text-[#E0E0E0] tracking-tight">{selected.title}</p>
-              <p
-                className={`text-xs mt-1 ${selected.unlocked ? "text-[#B0B0B0]" : "text-[#666]"}`}
-              >
+              <p className={`text-xs mt-1 ${selected.unlocked ? "text-[#B0B0B0]" : "text-[#666]"}`}>
                 {selected.description}
               </p>
               {!selected.unlocked && selected.action?.kind === "navigate" && actionLabel && (
@@ -180,9 +168,7 @@ export default function ProgressAchievements({ achievements }: Props) {
                   {actionLabel}
                 </button>
               )}
-              {selected.unlocked && (
-                <MedalShareButton achievement={selected} className="mt-3" />
-              )}
+              {selected.unlocked && <MedalShareButton achievement={selected} className="mt-3" />}
               {selected.unlocked && featuredCtx && !selected.action && (
                 <button
                   type="button"

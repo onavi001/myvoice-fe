@@ -33,10 +33,7 @@ export const HAPPY_TAIL_LAYOUT: Record<
 };
 
 /** Clip polygons over flex arms (celebrate PNG). */
-export const HAPPY_ARM_FLEX_CLIPS: Record<
-  "left" | "right",
-  { clipPath: string; origin: string }
-> = {
+export const HAPPY_ARM_FLEX_CLIPS: Record<"left" | "right", { clipPath: string; origin: string }> = {
   left: {
     clipPath: "polygon(24% 18%, 39% 18%, 39% 42%, 24% 42%)",
     origin: "31% 40%",

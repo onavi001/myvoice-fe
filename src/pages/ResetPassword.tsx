@@ -16,7 +16,7 @@ export default function ResetPassword() {
   useEffect(() => {
     if (!token) {
       setError("Token no proporcionado");
-    }else{
+    } else {
       setError("");
     }
   }, [token]);
@@ -73,10 +73,7 @@ export default function ResetPassword() {
               className="mt-1 p-2 w-full border rounded"
             />
           </div>
-          <Button
-            type="submit"
-            disabled={!token}
-          >
+          <Button type="submit" disabled={!token}>
             Restablecer contraseña
           </Button>
         </form>

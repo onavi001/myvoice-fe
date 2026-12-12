@@ -37,10 +37,7 @@ function ProgressMiniBar({ value, label }: { value: number; label: string }) {
         <span className="text-2xl font-bold text-white tabular-nums">{pct}%</span>
       </div>
       <div className="h-2.5 w-full rounded-full bg-[#4A4A4A] overflow-hidden">
-        <div
-          className="h-full rounded-full bg-[#34C759] transition-all duration-300"
-          style={{ width: `${pct}%` }}
-        />
+        <div className="h-full rounded-full bg-[#34C759] transition-all duration-300" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -61,10 +58,7 @@ export default function RoutineProgressSummary({ routine, day, dayId }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routine, routineId, allProgress, progressKey]);
   const activityStreaks = useMemo(() => {
-    const trainingDays = trainingDateKeysFromProgress(
-      filterProgressForRoutine(allProgress, routineId),
-      routineId
-    );
+    const trainingDays = trainingDateKeysFromProgress(filterProgressForRoutine(allProgress, routineId), routineId);
     return computeActivityStreaks(streakState.completionLog, new Date(), trainingDays);
   }, [streakState.completionLog, allProgress, routineId]);
   const weekSessions = useMemo(
@@ -99,15 +93,13 @@ export default function RoutineProgressSummary({ routine, day, dayId }: Props) {
           <span className="text-sm font-semibold text-[#34C759]">Tu progreso</span>
           {!expanded && (
             <p className="text-xs text-[#888] mt-0.5 tabular-nums">
-              {activityStreaks.dayStreak}d · {activityStreaks.weekStreak}sem · plan{" "}
-              {streakState.streak} · Hoy {Math.round(dayPct)}%
+              {activityStreaks.dayStreak}d · {activityStreaks.weekStreak}sem · plan {streakState.streak} · Hoy{" "}
+              {Math.round(dayPct)}%
             </p>
           )}
         </div>
         <ChevronDownIcon
-          className={`w-5 h-5 shrink-0 text-[#888] transition-transform duration-200 ${
-            expanded ? "rotate-180" : ""
-          }`}
+          className={`w-5 h-5 shrink-0 text-[#888] transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
           aria-hidden
         />
       </button>
@@ -117,9 +109,7 @@ export default function RoutineProgressSummary({ routine, day, dayId }: Props) {
           <div className="pt-3 mb-4 p-3 rounded-xl bg-[#1A1A1A] border border-[#3C3C3C]">
             <HappyCoach
               variant={
-                activityStreaks.dayStreak > 0 ||
-                activityStreaks.weekStreak > 0 ||
-                streakState.streak > 0
+                activityStreaks.dayStreak > 0 || activityStreaks.weekStreak > 0 || streakState.streak > 0
                   ? "celebrate"
                   : "idle"
               }
@@ -130,11 +120,7 @@ export default function RoutineProgressSummary({ routine, day, dayId }: Props) {
                   ? `${activityStreaks.dayStreak} ${activityStreaks.dayStreak === 1 ? "día" : "días"} y ${activityStreaks.weekStreak} ${activityStreaks.weekStreak === 1 ? "semana" : "semanas"} seguidas.`
                   : undefined
               }
-              messageKey={
-                activityStreaks.dayStreak === 0 && activityStreaks.weekStreak === 0
-                  ? "streak"
-                  : undefined
-              }
+              messageKey={activityStreaks.dayStreak === 0 && activityStreaks.weekStreak === 0 ? "streak" : undefined}
               messageParams={{ streak: streakState.streak }}
             />
             <div className="grid grid-cols-3 gap-2 mt-3">
@@ -152,12 +138,12 @@ export default function RoutineProgressSummary({ routine, day, dayId }: Props) {
               </div>
             </div>
             <p className="text-xs text-[#666] mt-2">
-              {activityStreaks.totalTrainingDays} días y {activityStreaks.totalTrainingWeeks} semanas con sesión
-              · próxima: {getNextPlannedDayLabel(routine)}
+              {activityStreaks.totalTrainingDays} días y {activityStreaks.totalTrainingWeeks} semanas con sesión ·
+              próxima: {getNextPlannedDayLabel(routine)}
             </p>
             <p className="text-xs text-[#666] mt-1">
-              Esta semana: {weekSessions.done}/{weekSessions.total} (máx. {weekSessions.total}/semana) · 1
-              gracia/semana en el plan
+              Esta semana: {weekSessions.done}/{weekSessions.total} (máx. {weekSessions.total}/semana) · 1 gracia/semana
+              en el plan
             </p>
           </div>
 
@@ -201,11 +187,7 @@ export default function RoutineProgressSummary({ routine, day, dayId }: Props) {
           {hasProgress ? (
             <div className="flex flex-col sm:flex-row gap-2 pt-3 border-t border-[#3C3C3C]">
               {dayPct > 0 && (
-                <Button
-                  variant="outline"
-                  onClick={handleResetDay}
-                  className="w-full min-h-11 text-xs rounded-xl"
-                >
+                <Button variant="outline" onClick={handleResetDay} className="w-full min-h-11 text-xs rounded-xl">
                   Reiniciar día actual
                 </Button>
               )}

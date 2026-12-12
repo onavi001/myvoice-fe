@@ -13,9 +13,7 @@ export function normalizeListField(items: string[] | undefined | null): string[]
   return (items ?? []).map((item) => item.trim()).filter((item) => item.length > 0);
 }
 
-export function normalizeExerciseListFields<
-  T extends { muscleGroup?: string[]; tips?: string[] },
->(exercise: T): T {
+export function normalizeExerciseListFields<T extends { muscleGroup?: string[]; tips?: string[] }>(exercise: T): T {
   return {
     ...exercise,
     muscleGroup: normalizeListField(exercise.muscleGroup),

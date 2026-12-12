@@ -4,12 +4,7 @@
 import { Capacitor } from "@capacitor/core";
 
 export type TimerCue =
-  | "work-countdown"
-  | "rest-countdown"
-  | "prep-countdown"
-  | "set-complete"
-  | "rest-complete"
-  | "workout-complete";
+  "work-countdown" | "rest-countdown" | "prep-countdown" | "set-complete" | "rest-complete" | "workout-complete";
 
 /** Ganancia global del bus Web Audio (>1 amplifica; pitidos cortos toleran clip suave). */
 const WEB_MASTER_GAIN = 4.2;
@@ -23,8 +18,7 @@ const nativeAudioPool = new Map<TimerCue, HTMLAudioElement>();
 function getAudioContext(): AudioContext | null {
   try {
     const Ctx =
-      window.AudioContext ||
-      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctx) return null;
     if (!audioCtx) {
       audioCtx = new Ctx({ latencyHint: "interactive" });
@@ -202,9 +196,7 @@ function encodeWavDataUrl(
     const attack = Math.max(8, Math.floor(sampleRate * 0.004));
     for (let i = 0; i < len && start + i < totalSamples; i++) {
       const t = i / sampleRate;
-      const env =
-        Math.min(1, i / attack) *
-        Math.exp(-t * (seg.durationMs < 120 ? 28 : 12));
+      const env = Math.min(1, i / attack) * Math.exp(-t * (seg.durationMs < 120 ? 28 : 12));
       const fundamental = Math.sin(2 * Math.PI * seg.freq * t);
       const harmonic = Math.sin(2 * Math.PI * seg.freq * 2 * t) * 0.35;
       samples[start + i] += (fundamental + harmonic) * gain * env;

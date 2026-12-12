@@ -21,8 +21,11 @@ export default function JoinCoach() {
   const navigate = useNavigate();
   const { token, user } = useSelector((state: RootState) => state.user);
   const { coachCodePreview, loading, error } = useSelector((state: RootState) => state.coach);
-  const { profile: trainingProfile, loaded: trainingProfileLoaded, loading: trainingProfileLoading } =
-    useSelector((state: RootState) => state.trainingProfile);
+  const {
+    profile: trainingProfile,
+    loaded: trainingProfileLoaded,
+    loading: trainingProfileLoading,
+  } = useSelector((state: RootState) => state.trainingProfile);
   const [manualCode, setManualCode] = useState(routeCode ?? "");
   const [profileSheetOpen, setProfileSheetOpen] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -30,10 +33,7 @@ export default function JoinCoach() {
   const { submitCoachRequest, submitting } = useSubmitCoachRequest();
 
   const profileInitial = useMemo(
-    () =>
-      user
-        ? buildCoachRequestProfileForm(user, trainingProfile)
-        : emptyCoachRequestProfileForm(),
+    () => (user ? buildCoachRequestProfileForm(user, trainingProfile) : emptyCoachRequestProfileForm()),
     [user, trainingProfile]
   );
 
@@ -136,9 +136,7 @@ export default function JoinCoach() {
             <p className="text-xs text-[#666] mt-3">Código: {coachCodePreview.coachCode}</p>
 
             {success ? (
-              <p className="text-sm text-[#34C759] mt-4 text-center">
-                Solicitud enviada. Tu coach debe aceptarla.
-              </p>
+              <p className="text-sm text-[#34C759] mt-4 text-center">Solicitud enviada. Tu coach debe aceptarla.</p>
             ) : (
               <Button
                 type="button"

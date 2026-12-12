@@ -9,7 +9,11 @@ import { SmallLoader } from "../components/Loader";
 import { UserPlusIcon } from "@heroicons/react/20/solid";
 import CoachRequestProfileSheet from "../components/coach/CoachRequestProfileSheet";
 import { useSubmitCoachRequest } from "../hooks/useSubmitCoachRequest";
-import { buildCoachRequestProfileForm, emptyCoachRequestProfileForm, type CoachRequestProfileForm } from "../utils/coachRequestProfile";
+import {
+  buildCoachRequestProfileForm,
+  emptyCoachRequestProfileForm,
+  type CoachRequestProfileForm,
+} from "../utils/coachRequestProfile";
 import { fetchTrainingProfile } from "../store/trainingProfileSlice";
 
 type PendingCoach = { id: string; username: string };
@@ -19,8 +23,11 @@ export default function CoachesDashboard() {
   const navigate = useNavigate();
   const { token, user, loading: userLoading } = useSelector((state: RootState) => state.user);
   const { coaches, loading: coachLoading, error } = useSelector((state: RootState) => state.coach);
-  const { profile: trainingProfile, loaded: trainingProfileLoaded, loading: trainingProfileLoading } =
-    useSelector((state: RootState) => state.trainingProfile);
+  const {
+    profile: trainingProfile,
+    loaded: trainingProfileLoaded,
+    loading: trainingProfileLoading,
+  } = useSelector((state: RootState) => state.trainingProfile);
   const [pendingCoach, setPendingCoach] = useState<PendingCoach | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notification, setNotification] = useState<{ message: string; type: "success" | "error" } | null>(null);
@@ -28,10 +35,7 @@ export default function CoachesDashboard() {
   const { role } = user || {};
 
   const profileInitial = useMemo(
-    () =>
-      user
-        ? buildCoachRequestProfileForm(user, trainingProfile)
-        : emptyCoachRequestProfileForm(),
+    () => (user ? buildCoachRequestProfileForm(user, trainingProfile) : emptyCoachRequestProfileForm()),
     [user, trainingProfile]
   );
 
@@ -109,9 +113,7 @@ export default function CoachesDashboard() {
         {notification && (
           <Card
             className={`p-4 mb-8 rounded-lg shadow-md border-2 ${
-              notification.type === "success"
-                ? "bg-[#34C759]/10 border-[#34C759]"
-                : "bg-[#EF5350]/10 border-[#EF5350]"
+              notification.type === "success" ? "bg-[#34C759]/10 border-[#34C759]" : "bg-[#EF5350]/10 border-[#EF5350]"
             }`}
           >
             <p
@@ -138,9 +140,7 @@ export default function CoachesDashboard() {
                   <div>
                     <h2 className="text-lg font-semibold text-[#E0E0E0]">{coach.username}</h2>
                     {coach.specialties && coach.specialties.length > 0 && (
-                      <p className="text-sm text-[#CCCCCC] mt-1">
-                        Especialidades: {coach.specialties.join(", ")}
-                      </p>
+                      <p className="text-sm text-[#CCCCCC] mt-1">Especialidades: {coach.specialties.join(", ")}</p>
                     )}
                     {coach.bio && <p className="text-sm text-[#CCCCCC] mt-1">{coach.bio}</p>}
                   </div>

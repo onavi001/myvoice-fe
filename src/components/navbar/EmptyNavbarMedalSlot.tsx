@@ -8,11 +8,7 @@ export default function EmptyNavbarMedalSlot({ compact = false }: Props) {
   const h = compact ? 44 : 54;
 
   return (
-    <div
-      className="relative shrink-0 flex items-center justify-center"
-      style={{ width: w, height: h }}
-      aria-hidden
-    >
+    <div className="relative shrink-0 flex items-center justify-center" style={{ width: w, height: h }} aria-hidden>
       <div className="absolute inset-0 rounded-full bg-[#34C759]/20 blur-md animate-pulse" />
       <div
         className="absolute inset-0 rounded-full border border-[#5DD4F7]/30 animate-ping opacity-40"
@@ -46,23 +42,10 @@ export default function EmptyNavbarMedalSlot({ compact = false }: Props) {
         />
         <path d="M12 20 L20 26 M68 20 L60 26" stroke="#5DD4F7" strokeWidth="1" opacity="0.35" strokeLinecap="round" />
         <path d="M40 4 L40 14 M40 62 L40 72" stroke="#34C759" strokeWidth="1" opacity="0.35" strokeLinecap="round" />
-        <text
-          x="40"
-          y="42"
-          textAnchor="middle"
-          fill="#5DD4F7"
-          fontSize="18"
-          fontWeight="bold"
-          opacity="0.85"
-        >
+        <text x="40" y="42" textAnchor="middle" fill="#5DD4F7" fontSize="18" fontWeight="bold" opacity="0.85">
           ?
         </text>
-        <path
-          d="M22 76 L40 88 L58 76 L58 82 L40 94 L22 82 Z"
-          fill="#2D2D2D"
-          stroke="#4A4A4A"
-          strokeWidth="1"
-        />
+        <path d="M22 76 L40 88 L58 76 L58 82 L40 94 L22 82 Z" fill="#2D2D2D" stroke="#4A4A4A" strokeWidth="1" />
       </svg>
     </div>
   );

@@ -20,19 +20,13 @@ export function normalizeId(id: string | { toString(): string } | undefined): st
   return typeof id === "string" ? id : id.toString();
 }
 
-export function filterProgressForRoutine(
-  progress: ProgressData[],
-  routineId: string
-): ProgressData[] {
+export function filterProgressForRoutine(progress: ProgressData[], routineId: string): ProgressData[] {
   const rid = normalizeId(routineId);
   return progress.filter((e) => normalizeId(e.routineId) === rid);
 }
 
 /** Días de calendario con al menos un ejercicio registrado (historial del servidor). */
-export function trainingDateKeysFromProgress(
-  progress: ProgressData[],
-  routineId: string
-): string[] {
+export function trainingDateKeysFromProgress(progress: ProgressData[], routineId: string): string[] {
   const keys = new Set<string>();
   for (const entry of filterProgressForRoutine(progress, routineId)) {
     if (!entry.completed) continue;
@@ -51,10 +45,7 @@ export function inferSessionEventsFromProgress(
   routine: RoutineData
 ): SessionCompletionEvent[] {
   const routineId = routine._id.toString();
-  const groups = new Map<
-    string,
-    { dayId: string; exerciseIds: Set<string>; latestAt: Date }
-  >();
+  const groups = new Map<string, { dayId: string; exerciseIds: Set<string>; latestAt: Date }>();
 
   for (const entry of filterProgressForRoutine(progress, routineId)) {
     if (!entry.completed) continue;
@@ -105,10 +96,7 @@ export function inferSessionEventsFromProgressOrHistory(
     return inferSessionEventsFromProgress(progress, routine);
   }
 
-  const groups = new Map<
-    string,
-    { dayId: string; exerciseIds: Set<string>; latestAt: Date }
-  >();
+  const groups = new Map<string, { dayId: string; exerciseIds: Set<string>; latestAt: Date }>();
 
   for (const entry of progress) {
     if (!entry.completed) continue;
@@ -151,10 +139,7 @@ export function inferSessionEventsFromProgressOrHistory(
   return events.sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
 }
 
-export function buildGlobalSessionLog(
-  allProgress: ProgressData[],
-  routines: RoutineData[]
-): SessionCompletionEvent[] {
+export function buildGlobalSessionLog(allProgress: ProgressData[], routines: RoutineData[]): SessionCompletionEvent[] {
   const routineById = new Map(routines.map((r) => [r._id.toString(), r]));
   const routineIds = new Set<string>();
   for (const entry of allProgress) {
@@ -165,9 +150,7 @@ export function buildGlobalSessionLog(
   const events: SessionCompletionEvent[] = [];
   for (const rid of routineIds) {
     const scoped = filterProgressForRoutine(allProgress, rid);
-    events.push(
-      ...inferSessionEventsFromProgressOrHistory(scoped, routineById.get(rid))
-    );
+    events.push(...inferSessionEventsFromProgressOrHistory(scoped, routineById.get(rid)));
   }
 
   return events.sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
@@ -232,10 +215,7 @@ function applySessionToPlanStreakState(
   state.countedDayIds.push(dayId);
 }
 
-function replayPlanStreakFromLog(
-  routine: RoutineData,
-  log: SessionCompletionEvent[]
-): PlanStreakState {
+function replayPlanStreakFromLog(routine: RoutineData, log: SessionCompletionEvent[]): PlanStreakState {
   const state: PlanStreakState = {
     streak: 0,
     nextDayIndex: 0,
@@ -260,10 +240,7 @@ function replayPlanStreakFromLog(
  * Combina historial del servidor con localStorage y persiste el log unificado.
  * Recalcula la racha del plan si estaba en 0 pero hay sesiones en el historial.
  */
-export function syncPlanStreakWithProgress(
-  routine: RoutineData,
-  progress: ProgressData[]
-): PlanStreakState {
+export function syncPlanStreakWithProgress(routine: RoutineData, progress: ProgressData[]): PlanStreakState {
   const routineId = routine._id.toString();
   const current = loadPlanStreakState(routineId);
   const inferred = inferSessionEventsFromProgress(progress, routine);
@@ -300,11 +277,7 @@ function historicalExerciseTotal(dayId: string, entries: ProgressData[]): number
   return ids.size;
 }
 
-function exerciseTotalForDay(
-  dayId: string,
-  entries: ProgressData[],
-  routine?: RoutineData
-): number {
+function exerciseTotalForDay(dayId: string, entries: ProgressData[], routine?: RoutineData): number {
   if (routine) {
     const day = routine.days.find((d) => normalizeId(d._id) === dayId);
     if (day && day.exercises.length > 0) return day.exercises.length;
@@ -333,10 +306,7 @@ function planDayIdsForRoutine(entries: ProgressData[], routine?: RoutineData): s
  * Semanas perfectas de una rutina según historial (≥80% ejercicios por día, unión semanal).
  * No requiere que la rutina siga existiendo si `entries` tiene el historial guardado.
  */
-export function countPerfectPlanWeeksForRoutineEntries(
-  entries: ProgressData[],
-  routine?: RoutineData
-): number {
+export function countPerfectPlanWeeksForRoutineEntries(entries: ProgressData[], routine?: RoutineData): number {
   const planDayIds = planDayIdsForRoutine(entries, routine);
   if (planDayIds.length === 0) return 0;
 
@@ -365,9 +335,7 @@ export function countPerfectPlanWeeksForRoutineEntries(
       if (routine) {
         const day = routine.days.find((d) => normalizeId(d._id) === dayId);
         if (day && day.exercises.length > 0) {
-          const routineExIds = new Set(
-            day.exercises.map((ex) => normalizeId(ex._id)).filter(Boolean)
-          );
+          const routineExIds = new Set(day.exercises.map((ex) => normalizeId(ex._id)).filter(Boolean));
           matched = 0;
           for (const id of completedIds) {
             if (routineExIds.has(id)) matched += 1;
@@ -386,20 +354,14 @@ export function countPerfectPlanWeeksForRoutineEntries(
   return perfectWeeks;
 }
 
-export function countPerfectPlanWeeksFromProgress(
-  routine: RoutineData,
-  progress: ProgressData[]
-): number {
+export function countPerfectPlanWeeksFromProgress(routine: RoutineData, progress: ProgressData[]): number {
   const routineId = routine._id.toString();
   const scoped = filterProgressForRoutine(progress, routineId);
   return countPerfectPlanWeeksForRoutineEntries(scoped, routine);
 }
 
 /** Cuenta semanas perfectas en todo el historial (todas las rutinas, aunque estén borradas). */
-export function countPerfectPlanWeeksGlobal(
-  allProgress: ProgressData[],
-  routines: RoutineData[] = []
-): number {
+export function countPerfectPlanWeeksGlobal(allProgress: ProgressData[], routines: RoutineData[] = []): number {
   const routineById = new Map(routines.map((r) => [r._id.toString(), r]));
   const byRoutine = new Map<string, ProgressData[]>();
 
@@ -425,17 +387,12 @@ export function countWeeklyPlanSessionsFromLog(
   const total = routine.days.length;
   if (total === 0) return { done: 0, total: 0 };
   const week = isoWeekKey();
-  const doneIds = new Set(
-    log.filter((e) => isoWeekKey(new Date(e.at)) === week).map((e) => e.dayId)
-  );
+  const doneIds = new Set(log.filter((e) => isoWeekKey(new Date(e.at)) === week).map((e) => e.dayId));
   return { done: doneIds.size, total };
 }
 
 /** Racha del plan inferida solo desde historial (sin localStorage). */
-export function computePlanStreakFromProgress(
-  routine: RoutineData,
-  progress: ProgressData[]
-): number {
+export function computePlanStreakFromProgress(routine: RoutineData, progress: ProgressData[]): number {
   const scoped = filterProgressForRoutine(progress, routine._id.toString());
   const inferred = inferSessionEventsFromProgress(scoped, routine);
   return replayPlanStreakFromLog(routine, inferred).streak;

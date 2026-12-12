@@ -15,8 +15,7 @@ import { loadPlanStreakState } from "./planStreak";
 export type AchievementTier = "starter" | "bronze" | "silver" | "gold" | "platinum";
 
 export type AchievementAction =
-  | { kind: "navigate"; path: "/routine-AI" | "/routine-form" }
-  | { kind: "progress-medals" };
+  { kind: "navigate"; path: "/routine-AI" | "/routine-form" } | { kind: "progress-medals" };
 
 export type AchievementStats = {
   totalTrainingDays: number;
@@ -159,9 +158,7 @@ function weeksWithActivityFromLog(log: SessionCompletionEvent[]): { weekKey: str
     const prev = map.get(wk);
     map.set(wk, prev == null ? monday : Math.min(prev, monday));
   }
-  return [...map.entries()]
-    .map(([weekKey, monday]) => ({ weekKey, monday }))
-    .sort((a, b) => a.monday - b.monday);
+  return [...map.entries()].map(([weekKey, monday]) => ({ weekKey, monday })).sort((a, b) => a.monday - b.monday);
 }
 
 /** Mayor racha histórica de semanas consecutivas con actividad. */
@@ -185,9 +182,7 @@ export function computeMaxCalendarWeekStreak(log: SessionCompletionEvent[]): num
 /** Mayor racha histórica de días consecutivos con actividad. */
 export function computeMaxCalendarDayStreak(dayKeys: string[]): number {
   if (dayKeys.length === 0) return 0;
-  const sorted = [...new Set(dayKeys)]
-    .map((k) => new Date(`${k}T12:00:00`).getTime())
-    .sort((a, b) => a - b);
+  const sorted = [...new Set(dayKeys)].map((k) => new Date(`${k}T12:00:00`).getTime()).sort((a, b) => a - b);
   let max = 1;
   let current = 1;
   for (let i = 1; i < sorted.length; i++) {
@@ -202,10 +197,7 @@ export function computeMaxCalendarDayStreak(dayKeys: string[]): number {
   return max;
 }
 
-export function countPerfectPlanWeeks(
-  routine: RoutineData,
-  log: SessionCompletionEvent[]
-): number {
+export function countPerfectPlanWeeks(routine: RoutineData, log: SessionCompletionEvent[]): number {
   const sessionsPerWeek = routine.days.length;
   if (sessionsPerWeek === 0) return 0;
 

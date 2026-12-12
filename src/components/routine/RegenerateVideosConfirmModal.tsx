@@ -34,8 +34,8 @@ export default function RegenerateVideosConfirmModal({
       <div className="pt-1 pr-8 text-[#E0E0E0]">
         <h2 className="text-lg font-semibold text-[#42A5F5] mb-2">Buscar videos</h2>
         <p className="text-sm text-[#B0B0B0] mb-4 leading-relaxed">
-          ¿El nombre del ejercicio es correcto para YouTube? Si no, edita la búsqueda abajo. Solo
-          cambia esta búsqueda, no el nombre guardado en la rutina.
+          ¿El nombre del ejercicio es correcto para YouTube? Si no, edita la búsqueda abajo. Solo cambia esta búsqueda,
+          no el nombre guardado en la rutina.
         </p>
 
         <label htmlFor="video-search-query" className="block text-sm font-medium text-[#E0E0E0] mb-2">

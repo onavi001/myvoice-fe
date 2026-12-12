@@ -18,14 +18,7 @@ interface TimerProps {
   isActive: boolean;
 }
 
-export default function Timer({
-  sets,
-  restTime,
-  setDurationSeconds,
-  onComplete,
-  onStop,
-  isActive,
-}: TimerProps) {
+export default function Timer({ sets, restTime, setDurationSeconds, onComplete, onStop, isActive }: TimerProps) {
   const [timer, setTimer] = useState<number | null>(null);
   const [totalTime, setTotalTime] = useState<number | null>(null);
   const [phase, setPhase] = useState<"prep" | "work" | "rest" | null>(null);
@@ -35,8 +28,7 @@ export default function Timer({
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const mountedRef = useRef(true);
 
-  const perSetSeconds =
-    setDurationSeconds != null && setDurationSeconds > 0 ? setDurationSeconds : 30;
+  const perSetSeconds = setDurationSeconds != null && setDurationSeconds > 0 ? setDurationSeconds : 30;
 
   const clearTick = () => {
     if (intervalRef.current) {
@@ -96,12 +88,7 @@ export default function Timer({
     }, 1000);
   };
 
-  const startRestPhase = (
-    nextSetNumber: number,
-    totalSets: number,
-    rest: number,
-    workSeconds: number
-  ) => {
+  const startRestPhase = (nextSetNumber: number, totalSets: number, rest: number, workSeconds: number) => {
     let restTimeLeft = rest;
     setPhase("rest");
     setCurrentSet(nextSetNumber);
@@ -196,8 +183,7 @@ export default function Timer({
           ? `Descanso · siguiente: serie ${currentSet} de ${sets}`
           : "";
 
-  const phaseColor =
-    phase === "prep" ? "#FF9800" : phase === "work" ? "#FFD700" : "#34C759";
+  const phaseColor = phase === "prep" ? "#FF9800" : phase === "work" ? "#FFD700" : "#34C759";
 
   const overlay = (
     <div
@@ -223,14 +209,7 @@ export default function Timer({
                 transform="rotate(-90 60 60)"
                 className="transition-all duration-1000 ease-linear"
               />
-              <text
-                x="50%"
-                y="50%"
-                textAnchor="middle"
-                dy=".3em"
-                className="text-2xl font-semibold"
-                fill="white"
-              >
+              <text x="50%" y="50%" textAnchor="middle" dy=".3em" className="text-2xl font-semibold" fill="white">
                 {timer} s
               </text>
             </svg>
@@ -240,9 +219,7 @@ export default function Timer({
           </div>
         )}
         {alertMessage && (
-          <div className="text-[#FFD700] bg-[#2D2D2D] p-4 rounded-xl mt-4 text-lg font-medium">
-            {alertMessage}
-          </div>
+          <div className="text-[#FFD700] bg-[#2D2D2D] p-4 rounded-xl mt-4 text-lg font-medium">{alertMessage}</div>
         )}
         {showCongrats && (
           <div className="bg-[#2D2D2D] p-4 rounded-xl mt-4">

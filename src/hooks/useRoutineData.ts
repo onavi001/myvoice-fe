@@ -22,7 +22,9 @@ export default function useRoutineData() {
   const [selectedDay, setSelectedDay] = useState<RoutineData["days"][number] | undefined>(
     selectedRoutine?.days.find((d) => d._id === storedDayId) || selectedRoutine?.days[0]
   );
-  const [selectedDayId, setSelectedDayId] = useState<string | null>(storedDayId || selectedRoutine?.days[0]?._id?.toString() || null);
+  const [selectedDayId, setSelectedDayId] = useState<string | null>(
+    storedDayId || selectedRoutine?.days[0]?._id?.toString() || null
+  );
   const emptyRefetchAttempted = useRef(false);
 
   useEffect(() => {

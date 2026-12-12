@@ -33,28 +33,34 @@ export default function CoachInviteCard({ profile, loading }: Props) {
   };
 
   if (loading && !profile) {
-    return (
-      <section className="rounded-xl border border-[#3A3A3A] bg-[#252525] p-4 mb-5 animate-pulse h-28" />
-    );
+    return <section className="rounded-xl border border-[#3A3A3A] bg-[#252525] p-4 mb-5 animate-pulse h-28" />;
   }
 
   if (!profile) return null;
 
   return (
     <section className="rounded-xl border border-[#5DD4F7]/25 bg-[#252525] p-4 mb-5">
-      <p className="text-xs font-semibold uppercase tracking-wide text-[#5DD4F7] mb-1">
-        Invitar clientes
-      </p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-[#5DD4F7] mb-1">Invitar clientes</p>
       <p className="text-2xl font-bold text-[#E0E0E0] tracking-wider tabular-nums">{profile.coachCode}</p>
       <p className="text-xs text-[#888] mt-1 mb-3">
         Comparte el código o enlace para que te encuentren sin buscar en la lista.
       </p>
       <div className="flex gap-2 mb-3">
-        <Button type="button" variant="outline" onClick={() => void copyCode()} className="flex-1 min-h-10 text-xs rounded-lg">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => void copyCode()}
+          className="flex-1 min-h-10 text-xs rounded-lg"
+        >
           <ClipboardDocumentIcon className="w-4 h-4 inline mr-1" aria-hidden />
           Copiar código
         </Button>
-        <Button type="button" variant="outline" onClick={() => void copyLink()} className="flex-1 min-h-10 text-xs rounded-lg">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => void copyLink()}
+          className="flex-1 min-h-10 text-xs rounded-lg"
+        >
           <LinkIcon className="w-4 h-4 inline mr-1" aria-hidden />
           Copiar enlace
         </Button>

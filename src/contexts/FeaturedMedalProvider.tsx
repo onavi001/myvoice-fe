@@ -1,19 +1,9 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useSelector } from "react-redux";
-import {
-  selectProgressEntries,
-  selectRoutines,
-} from "../store/selectors";
-import {
-  buildAchievementStats,
-  buildProgressAchievements,
-} from "../utils/progressAchievements";
+import { selectProgressEntries, selectRoutines } from "../store/selectors";
+import { buildAchievementStats, buildProgressAchievements } from "../utils/progressAchievements";
 import { pickDefaultRoutineId, PROGRESS_ROUTINE_STORAGE_KEY } from "../utils/progressOverview";
-import {
-  loadFeaturedMedal,
-  saveFeaturedMedal,
-  syncUnlockTimestamps,
-} from "../utils/featuredMedalStorage";
+import { loadFeaturedMedal, saveFeaturedMedal, syncUnlockTimestamps } from "../utils/featuredMedalStorage";
 import { resolveFeaturedAchievement } from "../utils/featuredMedalResolve";
 import { FeaturedMedalContext } from "./FeaturedMedalContext";
 
@@ -24,10 +14,7 @@ export function FeaturedMedalProvider({ children }: { children: ReactNode }) {
 
   const routineId = useMemo(() => {
     const fromProgressPage = localStorage.getItem(PROGRESS_ROUTINE_STORAGE_KEY);
-    if (
-      fromProgressPage &&
-      routines.some((r) => r._id.toString() === fromProgressPage)
-    ) {
+    if (fromProgressPage && routines.some((r) => r._id.toString() === fromProgressPage)) {
       return fromProgressPage;
     }
     const saved = loadFeaturedMedal();
@@ -39,9 +26,7 @@ export function FeaturedMedalProvider({ children }: { children: ReactNode }) {
 
   const achievements = useMemo(() => {
     if (progress.length === 0 && routines.length === 0) return [];
-    const selectedRoutine = routineId
-      ? routines.find((r) => r._id.toString() === routineId)
-      : undefined;
+    const selectedRoutine = routineId ? routines.find((r) => r._id.toString() === routineId) : undefined;
     const stats = buildAchievementStats(progress, routines, {
       totalRoutines: routines.length,
       selectedRoutine,
@@ -57,12 +42,7 @@ export function FeaturedMedalProvider({ children }: { children: ReactNode }) {
 
   const featuredMedal = useMemo(() => {
     if (!routineId || achievements.length === 0) return null;
-    return resolveFeaturedAchievement(
-      achievements,
-      unlockMeta,
-      loadFeaturedMedal(),
-      routineId
-    );
+    return resolveFeaturedAchievement(achievements, unlockMeta, loadFeaturedMedal(), routineId);
     // featuredRevision invalida la lectura de localStorage tras guardar una medalla.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routineId, achievements, unlockMeta, featuredRevision]);
@@ -83,10 +63,7 @@ export function FeaturedMedalProvider({ children }: { children: ReactNode }) {
     [featuredMedal]
   );
 
-  const unlockedAchievements = useMemo(
-    () => achievements.filter((a) => a.unlocked),
-    [achievements]
-  );
+  const unlockedAchievements = useMemo(() => achievements.filter((a) => a.unlocked), [achievements]);
 
   const value = useMemo(
     () => ({
@@ -97,17 +74,8 @@ export function FeaturedMedalProvider({ children }: { children: ReactNode }) {
       setFeaturedMedalId,
       isFeaturedInNavbar,
     }),
-    [
-      routineId,
-      achievements,
-      unlockedAchievements,
-      featuredMedal,
-      setFeaturedMedalId,
-      isFeaturedInNavbar,
-    ]
+    [routineId, achievements, unlockedAchievements, featuredMedal, setFeaturedMedalId, isFeaturedInNavbar]
   );
 
-  return (
-    <FeaturedMedalContext.Provider value={value}>{children}</FeaturedMedalContext.Provider>
-  );
+  return <FeaturedMedalContext.Provider value={value}>{children}</FeaturedMedalContext.Provider>;
 }

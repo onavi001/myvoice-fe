@@ -1,30 +1,12 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { RootState } from "../store";
-import {
-  isRoutineAiOnboardingDone,
-  markRoutineAiOnboardingDone,
-} from "../utils/onboarding";
+import { isRoutineAiOnboardingDone, markRoutineAiOnboardingDone } from "../utils/onboarding";
 import RoutineAiOnboardingOverlay from "../components/onboarding/RoutineAiOnboardingOverlay";
-import {
-  RoutineAiOnboardingContext,
-  type RoutineAiOnboardingStep,
-} from "./RoutineAiOnboardingContext";
+import { RoutineAiOnboardingContext, type RoutineAiOnboardingStep } from "./RoutineAiOnboardingContext";
 
-const STEP_ORDER: RoutineAiOnboardingStep[] = [
-  "welcome",
-  "go-ai",
-  "fill-form",
-  "generate",
-  "save",
-];
+const STEP_ORDER: RoutineAiOnboardingStep[] = ["welcome", "go-ai", "fill-form", "generate", "save"];
 
 function nextStep(current: RoutineAiOnboardingStep): RoutineAiOnboardingStep | null {
   const idx = STEP_ORDER.indexOf(current);
@@ -44,10 +26,7 @@ export function RoutineAiOnboardingProvider({ children }: { children: ReactNode 
   const userId = user?._id;
 
   const eligible =
-    Boolean(token && userId) &&
-    !dismissed &&
-    !isRoutineAiOnboardingDone(userId) &&
-    routines.length === 0;
+    Boolean(token && userId) && !dismissed && !isRoutineAiOnboardingDone(userId) && routines.length === 0;
 
   const isActive = eligible && step !== null;
 
@@ -122,9 +101,7 @@ export function RoutineAiOnboardingProvider({ children }: { children: ReactNode 
   return (
     <RoutineAiOnboardingContext.Provider value={value}>
       {children}
-      {isActive && step && (
-        <RoutineAiOnboardingOverlay step={step} pathname={location.pathname} />
-      )}
+      {isActive && step && <RoutineAiOnboardingOverlay step={step} pathname={location.pathname} />}
     </RoutineAiOnboardingContext.Provider>
   );
 }

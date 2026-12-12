@@ -27,18 +27,13 @@ function formatLastSession(iso: string | null): string {
   const date = new Date(iso);
   const now = new Date();
   const sameDay =
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate();
+    date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
   if (sameDay) return "Hoy";
   return date.toLocaleDateString("es-ES", { day: "numeric", month: "short" });
 }
 
 export default function ClientProgressDashboard({ progress, routines, loading }: Props) {
-  const dashboard = useMemo(
-    () => buildCoachClientDashboard(progress, routines),
-    [progress, routines]
-  );
+  const dashboard = useMemo(() => buildCoachClientDashboard(progress, routines), [progress, routines]);
 
   if (loading) {
     return (
@@ -51,28 +46,18 @@ export default function ClientProgressDashboard({ progress, routines, loading }:
     );
   }
 
-  const hasData =
-    dashboard.lastSessionAt != null ||
-    dashboard.weekProgressPct > 0 ||
-    dashboard.unlockedMedalCount > 0;
+  const hasData = dashboard.lastSessionAt != null || dashboard.weekProgressPct > 0 || dashboard.unlockedMedalCount > 0;
 
   return (
-    <section
-      className="rounded-xl border border-[#3A3A3A] bg-[#252525] p-4 mb-4"
-      aria-label="Progreso del cliente"
-    >
+    <section className="rounded-xl border border-[#3A3A3A] bg-[#252525] p-4 mb-4" aria-label="Progreso del cliente">
       <div className="flex items-center gap-2 mb-3">
         <ChartBarIcon className="w-5 h-5 text-[#34C759]" aria-hidden />
         <h2 className="text-sm font-semibold text-[#E0E0E0]">Progreso</h2>
-        <span className="ml-auto text-xs text-[#888]">
-          Última sesión: {formatLastSession(dashboard.lastSessionAt)}
-        </span>
+        <span className="ml-auto text-xs text-[#888]">Última sesión: {formatLastSession(dashboard.lastSessionAt)}</span>
       </div>
 
       {!hasData ? (
-        <p className="text-sm text-[#888] text-center py-4">
-          Aún no hay entrenamientos registrados.
-        </p>
+        <p className="text-sm text-[#888] text-center py-4">Aún no hay entrenamientos registrados.</p>
       ) : (
         <>
           <div className="grid grid-cols-3 gap-2 mb-4 p-3 rounded-lg bg-[#1A1A1A] border border-[#3A3A3A]">
@@ -84,9 +69,7 @@ export default function ClientProgressDashboard({ progress, routines, loading }:
                   ? `${dashboard.weekSessionsDone}/${dashboard.weekSessionsTotal}`
                   : dashboard.weekProgressPct
               }
-              label={
-                dashboard.weekSessionsTotal > 0 ? "sesiones semana" : "% rutina"
-              }
+              label={dashboard.weekSessionsTotal > 0 ? "sesiones semana" : "% rutina"}
             />
           </div>
 
@@ -94,9 +77,7 @@ export default function ClientProgressDashboard({ progress, routines, loading }:
             <div className="mb-4">
               <div className="flex items-baseline justify-between gap-2 mb-1">
                 <span className="text-xs text-[#888]">Progreso rutina</span>
-                <span className="text-lg font-bold text-[#34C759] tabular-nums">
-                  {dashboard.weekProgressPct}%
-                </span>
+                <span className="text-lg font-bold text-[#34C759] tabular-nums">{dashboard.weekProgressPct}%</span>
               </div>
               <div className="h-2 w-full rounded-full bg-[#4A4A4A] overflow-hidden">
                 <div
@@ -109,22 +90,11 @@ export default function ClientProgressDashboard({ progress, routines, loading }:
 
           {dashboard.recentMedals.length > 0 && (
             <div>
-              <p className="text-xs text-[#888] mb-2">
-                Medallas ({dashboard.unlockedMedalCount} desbloqueadas)
-              </p>
+              <p className="text-xs text-[#888] mb-2">Medallas ({dashboard.unlockedMedalCount} desbloqueadas)</p>
               <ul className="flex gap-2 overflow-x-auto pb-1">
                 {dashboard.recentMedals.map((medal) => (
-                  <li
-                    key={medal.id}
-                    className="shrink-0 flex flex-col items-center gap-1 w-16"
-                    title={medal.title}
-                  >
-                    <MyVoiceMedal
-                      achievementId={medal.id}
-                      tier={medal.tier}
-                      size="sm"
-                      unlocked
-                    />
+                  <li key={medal.id} className="shrink-0 flex flex-col items-center gap-1 w-16" title={medal.title}>
+                    <MyVoiceMedal achievementId={medal.id} tier={medal.tier} size="sm" unlocked />
                     <span
                       className="text-[10px] text-center leading-tight truncate w-full"
                       style={{ color: MEDAL_PALETTES[medal.tier]?.rim ?? "#888" }}

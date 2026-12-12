@@ -115,137 +115,127 @@ const Navbar: React.FC<NavbarProps> = ({
                   aria-label="Cerrar menú"
                   onClick={() => setIsMenuOpen(false)}
                 />
-                <div
-                  className="fixed left-3 right-3 top-[calc(3.25rem+env(safe-area-inset-top,0px))] sm:absolute sm:left-auto sm:right-4 sm:top-full sm:mt-1 sm:w-56 max-h-[min(70vh,24rem)] overflow-y-auto bg-[#2D2D2D] rounded-xl shadow-xl p-2 space-y-0.5 z-[60]"
-                >
-                <button
-                  type="button"
-                  onClick={() => {
-                    onGenerateRoutine();
-                    setIsMenuOpen(false);
-                  }}
-                  className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm font-semibold text-[#5DD4F7] hover:bg-[#4A4A4A] rounded-lg transition-colors md:hidden touch-manipulation min-h-11"
-                >
-                  <SparklesIcon className="w-5 h-5 shrink-0" />
-                  <span>
-                    Crear rutina con IA
-                    <span className="block text-[10px] font-normal text-[#888] mt-0.5">
-                      Genera un plan con inteligencia artificial
-                    </span>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigateToProgressMedals(navigate);
-                    setIsMenuOpen(false);
-                  }}
-                  className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
-                >
-                  <ChartBarIcon className="w-4 h-4 shrink-0" /> Mis medallas
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate("/profile/edit")}
-                  className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
-                >
-                  <UserCircleIcon className="w-4 h-4" /> Editar Perfil
-                </button>
-                <button
-                  type="button"
-                  onClick={onMyRoutine}
-                  className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
-                >
-                  <CalendarIcon className="w-4 h-4" /> Mi Rutina
-                </button>
-                <button
-                  type="button"
-                  onClick={onNewRoutine}
-                  className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
-                >
-                  <PlusIcon className="w-4 h-4" /> Nueva Rutina
-                </button>
-                <button
-                  type="button"
-                  onClick={onProgress}
-                  className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
-                >
-                  <ChartBarIcon className="w-4 h-4 shrink-0" /> Progreso
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigate("/tu-opinion");
-                    setIsMenuOpen(false);
-                  }}
-                  className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#5DD4F7] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
-                >
-                  <ChatBubbleLeftRightIcon className="w-4 h-4 shrink-0" />
-                  <span>
-                    Tu opinión
-                    <span className="block text-[10px] font-normal text-[#888] mt-0.5">
-                      Ideas y ayuda con la app
-                    </span>
-                  </span>
-                </button>
-                {user?.role === "admin" && (
-                  <button
-                  type="button"
-                  onClick={onAdmin}
-                  className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
-                >
-                  <ShieldCheckIcon className="w-4 h-4" /> Admin
-                </button>
-                    
-                      
-                )}
-                {hasSelectedRoutine && onEditRoutine && (
-                  <button
-                    type="button"
-                    onClick={onEditRoutine}
-                    className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
-                  >
-                    <PencilIcon className="w-4 h-4" /> Editar Rutina
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handleCoachNavigation}
-                  className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
-                >
-                  <UserIcon className="w-4 h-4" />
-                  {user?.role === "coach"
-                    ? "Mis clientes"
-                    : user?.coachId
-                      ? "Mi coach"
-                      : "Buscar coach"}
-                </button>
-                {user?.role === "user" && (
+                <div className="fixed left-3 right-3 top-[calc(3.25rem+env(safe-area-inset-top,0px))] sm:absolute sm:left-auto sm:right-4 sm:top-full sm:mt-1 sm:w-56 max-h-[min(70vh,24rem)] overflow-y-auto bg-[#2D2D2D] rounded-xl shadow-xl p-2 space-y-0.5 z-[60]">
                   <button
                     type="button"
                     onClick={() => {
-                      navigate("/become-coach");
+                      onGenerateRoutine();
+                      setIsMenuOpen(false);
+                    }}
+                    className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm font-semibold text-[#5DD4F7] hover:bg-[#4A4A4A] rounded-lg transition-colors md:hidden touch-manipulation min-h-11"
+                  >
+                    <SparklesIcon className="w-5 h-5 shrink-0" />
+                    <span>
+                      Crear rutina con IA
+                      <span className="block text-[10px] font-normal text-[#888] mt-0.5">
+                        Genera un plan con inteligencia artificial
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigateToProgressMedals(navigate);
+                      setIsMenuOpen(false);
+                    }}
+                    className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
+                  >
+                    <ChartBarIcon className="w-4 h-4 shrink-0" /> Mis medallas
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/profile/edit")}
+                    className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
+                  >
+                    <UserCircleIcon className="w-4 h-4" /> Editar Perfil
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onMyRoutine}
+                    className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
+                  >
+                    <CalendarIcon className="w-4 h-4" /> Mi Rutina
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onNewRoutine}
+                    className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
+                  >
+                    <PlusIcon className="w-4 h-4" /> Nueva Rutina
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onProgress}
+                    className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
+                  >
+                    <ChartBarIcon className="w-4 h-4 shrink-0" /> Progreso
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigate("/tu-opinion");
                       setIsMenuOpen(false);
                     }}
                     className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#5DD4F7] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
                   >
-                    <AcademicCapIcon className="w-4 h-4 shrink-0" />
+                    <ChatBubbleLeftRightIcon className="w-4 h-4 shrink-0" />
                     <span>
-                      Ser coach
-                      <span className="block text-[10px] font-normal text-[#888] mt-0.5">
-                        Solicitud para entrenar a otros
-                      </span>
+                      Tu opinión
+                      <span className="block text-[10px] font-normal text-[#888] mt-0.5">Ideas y ayuda con la app</span>
                     </span>
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={onLogout}
-                  className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#EF5350] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
-                >
-                  <ArrowLeftOnRectangleIcon className="w-4 h-4 shrink-0" /> Cerrar Sesión
-                </button>
-              </div>
+                  {user?.role === "admin" && (
+                    <button
+                      type="button"
+                      onClick={onAdmin}
+                      className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
+                    >
+                      <ShieldCheckIcon className="w-4 h-4" /> Admin
+                    </button>
+                  )}
+                  {hasSelectedRoutine && onEditRoutine && (
+                    <button
+                      type="button"
+                      onClick={onEditRoutine}
+                      className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
+                    >
+                      <PencilIcon className="w-4 h-4" /> Editar Rutina
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleCoachNavigation}
+                    className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
+                  >
+                    <UserIcon className="w-4 h-4" />
+                    {user?.role === "coach" ? "Mis clientes" : user?.coachId ? "Mi coach" : "Buscar coach"}
+                  </button>
+                  {user?.role === "user" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigate("/become-coach");
+                        setIsMenuOpen(false);
+                      }}
+                      className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#5DD4F7] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
+                    >
+                      <AcademicCapIcon className="w-4 h-4 shrink-0" />
+                      <span>
+                        Ser coach
+                        <span className="block text-[10px] font-normal text-[#888] mt-0.5">
+                          Solicitud para entrenar a otros
+                        </span>
+                      </span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onLogout}
+                    className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#EF5350] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
+                  >
+                    <ArrowLeftOnRectangleIcon className="w-4 h-4 shrink-0" /> Cerrar Sesión
+                  </button>
+                </div>
               </>
             )}
           </>

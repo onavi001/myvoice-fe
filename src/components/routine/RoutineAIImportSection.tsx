@@ -69,8 +69,8 @@ export default function RoutineAIImportSection({ disabled, onImport }: Props) {
   return (
     <div className="space-y-5">
       <p className="text-sm text-[#B0B0B0] leading-relaxed">
-        Sube un PDF o TXT de tu rutina. La IA leera el contenido y creara la rutina en
-        My Voice para que la revises antes de guardar.
+        Sube un PDF o TXT de tu rutina. La IA leera el contenido y creara la rutina en My Voice para que la revises
+        antes de guardar.
       </p>
 
       <label className="block text-[#E0E0E0] text-sm font-medium mb-2">Archivos</label>
