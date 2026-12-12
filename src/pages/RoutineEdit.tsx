@@ -47,9 +47,6 @@ const RoutineEdit: React.FC = () => {
     navigate,
   } = useRoutineEditController();
 
-  // Brighter circuit colors for better contrast
-  const circuitColors = ["#4CAF50", "#AB47BC", "#42A5F5", "#FFCA28", "#EF5350"];
-
   if (userLoading || routinesLoading || fetchingRoutine) {
     return (
       <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col items-center justify-center space-y-4">
@@ -128,7 +125,6 @@ const RoutineEdit: React.FC = () => {
                   routineId={routineId!}
                   isCoachRestricted={isCoachRestricted}
                   errors={errors.days}
-                  circuitColors={circuitColors}
                   toggleDay={toggleDay}
                   handleDayChange={handleDayChange}
                   handleExerciseChange={handleExerciseChange}

@@ -47,7 +47,7 @@ const RoutineExerciseForm = memo(
         transition={{ duration: 0.3 }}
       >
         <Card
-          className={`p-3 bg-${exerciseIndex % 2 === 0 ? "[#252525]" : "[#282828]"} border border-[#4A4A4A] rounded-lg transition-all duration-300 ${exercise.isOpen ? "shadow-md" : "shadow-sm"}`}
+          className={`p-3 ${exerciseIndex % 2 === 0 ? "bg-[#252525]" : "bg-[#282828]"} border border-[#4A4A4A] rounded-lg transition-all duration-300 ${exercise.isOpen ? "shadow-md" : "shadow-sm"}`}
         >
           <motion.div
             className="flex justify-between items-center cursor-pointer mb-2"

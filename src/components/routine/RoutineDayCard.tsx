@@ -4,7 +4,7 @@ import Card from "../Card";
 import Input from "../Input";
 import Button from "../Button";
 import RoutineExerciseForm, { ExerciseFormData } from "./RoutineExerciseForm";
-import { ROUTINE_ACTION_BTN, ROUTINE_ACTION_ROW } from "./routineFormUi";
+import { circuitCardStyle, ROUTINE_ACTION_BTN, ROUTINE_ACTION_ROW } from "./routineFormUi";
 import { formatListField } from "../../utils/listFieldInput";
 
 interface DayLike {
@@ -24,7 +24,6 @@ interface Props {
   routineId?: string;
   isCoachRestricted?: boolean;
   errors?: string[];
-  circuitColors: string[];
   toggleDay: (dayIndex: number) => void;
   handleDayChange: (dayIndex: number, field: string, value: string) => void;
   handleExerciseChange: (dayIndex: number, exerciseId: string, field: string, value: string | number) => void;
@@ -47,7 +46,6 @@ export default function RoutineDayCard(props: Props) {
     routineId,
     isCoachRestricted = false,
     errors,
-    circuitColors,
     toggleDay,
     handleDayChange,
     handleExerciseChange,
@@ -174,7 +172,8 @@ export default function RoutineDayCard(props: Props) {
             {Object.entries(circuits).map(([circuitId, exercises], circuitIndex) => (
               <Card
                 key={circuitId}
-                className={`p-3 bg-[${circuitColors[circuitIndex % circuitColors.length]}] border-2 border-[${circuitColors[circuitIndex % circuitColors.length]}] rounded-lg shadow-sm`}
+                className="p-3 border-2 rounded-lg shadow-sm"
+                style={circuitCardStyle(circuitIndex)}
               >
                 <h3 className="text-sm font-semibold text-[#FFD700] mb-3">Circuito: {circuitId}</h3>
                 <div className="space-y-3 divide-y divide-[#4A4A4A]">

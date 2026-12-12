@@ -14,8 +14,6 @@ import {
 } from "../components/routine/routineFormUi";
 import { useRoutineFormController } from "../hooks/useRoutineFormController";
 
-const CIRCUIT_COLORS = ["#4CAF50", "#AB47BC", "#42A5F5", "#FFCA28", "#EF5350"];
-
 const RoutineForm: React.FC = () => {
   const {
     routineName,
@@ -80,7 +78,6 @@ const RoutineForm: React.FC = () => {
                 day={day}
                 dayIndex={dayIndex}
                 errors={errors.days}
-                circuitColors={CIRCUIT_COLORS}
                 toggleDay={toggleDay}
                 handleDayChange={handleDayChange}
                 handleExerciseChange={handleExerciseChange}
