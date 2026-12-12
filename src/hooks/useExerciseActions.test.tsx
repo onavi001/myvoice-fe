@@ -118,13 +118,23 @@ describe("useExerciseActions", () => {
   describe("handleSave", () => {
     it("rechaza series o repeticiones inválidas sin llamar al API", async () => {
       const { result } = setup();
-      await expect(result.current.handleSave("r1", "d1", "e2", { sets: -1 })).rejects.toThrow(
-        "Series debe ser un número válido"
-      );
-      await expect(result.current.handleSave("r1", "d1", "e2", { sets: Number("x"), reps: -2 })).rejects.toThrow(
-        "Series debe ser un número válido, Repeticiones debe ser un número válido"
-      );
+      const save = (data: Record<string, unknown>) => result.current.handleSave("r1", "d1", "e2", data);
+      await expect(save({ sets: -1 })).rejects.toThrow("Las series no pueden ser negativas");
+      await expect(save({ sets: Number("x") })).rejects.toThrow("Las series no pueden ser negativas");
+      await expect(save({ sets: 2.5 })).rejects.toThrow("Las series deben ser un número entero");
+      await expect(save({ reps: -2 })).rejects.toThrow("Las repeticiones no pueden ser negativas");
+      await expect(save({ reps: 7.5 })).rejects.toThrow("Las repeticiones deben ser un número entero");
+      await expect(save({ weight: -1 })).rejects.toThrow("El peso no puede ser negativo");
       expect(apiClient).not.toHaveBeenCalled();
+    });
+
+    it("manda peso numérico y descanso en texto aunque el formulario los dé con otro tipo", async () => {
+      const { result } = setup();
+      await act(() =>
+        result.current.handleSave("r1", "d1", "e2", { weight: "62.5", rest: 120 } as unknown as Record<string, never>)
+      );
+      expect(bodyOf("/api/exercises/e2", "PUT")).toMatchObject({ weight: 62.5, rest: "120" });
+      expect(bodyOf("/api/progress", "POST")).toMatchObject({ weight: 62.5 });
     });
 
     it("guarda el ejercicio combinando los cambios y registra el progreso", async () => {

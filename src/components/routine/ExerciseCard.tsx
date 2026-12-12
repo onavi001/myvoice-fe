@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useId, useState, useRef } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store";
 import { IExercise } from "../../models/Exercise";
@@ -33,6 +33,9 @@ export default function ExerciseCard({
   const [isExpanded, setIsExpanded] = useState(false);
   const [editData, setEditData] = useState<Partial<IExercise>>({});
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const baseId = useId();
+  const fieldId = (name: string) => `${baseId}-${name}`;
   const [isToggling, setIsToggling] = useState(false);
   const [isTimerActive, setIsTimerActive] = useState(false);
   const { loadingVideos, handleSave, handleToggleCompleted, handleFetchVideos } = useExerciseActions();
@@ -74,11 +77,13 @@ export default function ExerciseCard({
 
   const onSave = async () => {
     setIsSaving(true);
+    setSaveError(null);
     try {
       await handleSave(routineId, dayId, exerciseId, editData);
       setEditData({});
     } catch (err) {
-      console.error("Error saving:", err);
+      // Los errores del servidor ya los muestra la página; aquí, los de validación (no llegaron a enviarse).
+      if (err instanceof Error) setSaveError(err.message);
     } finally {
       setIsSaving(false);
     }
@@ -228,27 +233,36 @@ export default function ExerciseCard({
             )}
             <div className="grid grid-cols-3 gap-1">
               <div>
-                <label className="text-[#B0B0B0]">Series:</label>
+                <label htmlFor={fieldId("sets")} className="text-[#B0B0B0]">
+                  Series:
+                </label>
                 <Input
                   name="sets"
+                  id={fieldId("sets")}
                   type="number"
                   value={currentExercise.sets || ""}
                   onChange={(e) => handleInputChange("sets", Number(e.target.value))}
                 />
               </div>
               <div>
-                <label className="text-[#B0B0B0]">Reps:</label>
+                <label htmlFor={fieldId("reps")} className="text-[#B0B0B0]">
+                  Reps:
+                </label>
                 <Input
                   name="reps"
+                  id={fieldId("reps")}
                   type="number"
                   value={currentExercise.reps || ""}
                   onChange={(e) => handleInputChange("reps", Number(e.target.value))}
                 />
               </div>
               <div>
-                <label className="text-[#B0B0B0]">Unidad Reps:</label>
+                <label htmlFor={fieldId("repsUnit")} className="text-[#B0B0B0]">
+                  Unidad Reps:
+                </label>
                 <select
                   name="repsUnit"
+                  id={fieldId("repsUnit")}
                   value={currentExercise.repsUnit || "count"}
                   onChange={(e) => handleInputChange("repsUnit", e.target.value)}
                   className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-white p-2 rounded-md text-xs"
@@ -260,25 +274,35 @@ export default function ExerciseCard({
             </div>
             <div className="grid grid-cols-3 gap-1">
               <div>
-                <label className="text-[#B0B0B0]">Descanso:</label>
+                <label htmlFor={fieldId("rest")} className="text-[#B0B0B0]">
+                  Descanso:
+                </label>
                 <Input
                   name="rest"
+                  id={fieldId("rest")}
                   value={currentExercise.rest || ""}
-                  onChange={(e) => handleInputChange("rest", Number(e.target.value))}
+                  onChange={(e) => handleInputChange("rest", e.target.value)}
                 />
               </div>
               <div>
-                <label className="text-[#B0B0B0]">Peso:</label>
+                <label htmlFor={fieldId("weight")} className="text-[#B0B0B0]">
+                  Peso:
+                </label>
                 <Input
                   name="weight"
+                  id={fieldId("weight")}
+                  type="number"
                   value={currentExercise.weight || ""}
-                  onChange={(e) => handleInputChange("weight", e.target.value)}
+                  onChange={(e) => handleInputChange("weight", Number(e.target.value))}
                 />
               </div>
               <div>
-                <label className="text-[#B0B0B0]">Unidad:</label>
+                <label htmlFor={fieldId("weightUnit")} className="text-[#B0B0B0]">
+                  Unidad:
+                </label>
                 <select
                   name="weightUnit"
+                  id={fieldId("weightUnit")}
                   value={currentExercise.weightUnit || "kg"}
                   onChange={(e) => handleInputChange("weightUnit", e.target.value)}
                   className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-white p-2 rounded-md text-xs"
@@ -289,14 +313,22 @@ export default function ExerciseCard({
               </div>
             </div>
             <div>
-              <label className="text-[#B0B0B0]">Notas:</label>
+              <label htmlFor={fieldId("notes")} className="text-[#B0B0B0]">
+                Notas:
+              </label>
               <Textarea
                 name="notes"
+                id={fieldId("notes")}
                 value={currentExercise.notes || ""}
                 onChange={(e) => handleInputChange("notes", e.target.value)}
                 className="h-8 resize-none"
               />
             </div>
+            {saveError && (
+              <p role="alert" className="text-xs text-[#FF8A80]">
+                {saveError}
+              </p>
+            )}
             <Button
               onClick={onSave}
               className="w-full disabled:opacity-50"

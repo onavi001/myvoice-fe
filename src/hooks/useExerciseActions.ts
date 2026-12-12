@@ -49,21 +49,19 @@ export default function useExerciseActions() {
     const currentExercise = day.exercises.find((e) => e._id === exerciseId);
     if (!currentExercise) return;
 
-    const validateEditData = (data: Partial<IExercise>) => {
-      const errors: string[] = [];
-      if (data.sets !== undefined && (isNaN(Number(data.sets)) || Number(data.sets) < 0)) {
-        errors.push("Series debe ser un número válido");
-      }
-      if (data.reps !== undefined && (isNaN(Number(data.reps)) || Number(data.reps) < 0)) {
-        errors.push("Repeticiones debe ser un número válido");
-      }
-      return errors;
-    };
+    // Los campos llegan como texto o número según el formulario; el servidor exige series y reps enteras, peso
+    // numérico y descanso en texto. Antes el peso o el descanso de la tarjeta se mandaban con el tipo equivocado
+    // y el servidor rechazaba el cambio.
+    const sets = Number(editData.sets ?? currentExercise.sets);
+    const reps = Number(editData.reps ?? currentExercise.reps);
+    const weight = Number(editData.weight ?? currentExercise.weight ?? 0);
+    const rest = String(editData.rest ?? currentExercise.rest ?? "");
 
-    const errors = validateEditData(editData);
-    if (errors.length > 0) {
-      throw new Error(errors.join(", "));
-    }
+    if (!Number.isFinite(sets) || sets < 0) throw new Error("Las series no pueden ser negativas");
+    if (!Number.isInteger(sets)) throw new Error("Las series deben ser un número entero");
+    if (!Number.isFinite(reps) || reps < 0) throw new Error("Las repeticiones no pueden ser negativas");
+    if (!Number.isInteger(reps)) throw new Error("Las repeticiones deben ser un número entero");
+    if (!Number.isFinite(weight) || weight < 0) throw new Error("El peso no puede ser negativo");
 
     try {
       await dispatch(
@@ -72,12 +70,12 @@ export default function useExerciseActions() {
           dayId,
           exerciseId,
           exerciseData: {
-            sets: Number(editData.sets ?? currentExercise.sets),
-            reps: Number(editData.reps ?? currentExercise.reps),
+            sets,
+            reps,
             repsUnit: editData.repsUnit ?? currentExercise.repsUnit,
-            rest: editData.rest ?? currentExercise.rest,
+            rest,
             weightUnit: editData.weightUnit ?? currentExercise.weightUnit,
-            weight: editData.weight ?? currentExercise.weight,
+            weight,
             notes: editData.notes ?? currentExercise.notes,
           },
         })
@@ -87,11 +85,11 @@ export default function useExerciseActions() {
       if (validProgress.length > 0) {
         await dispatch(
           addProgress({
-            sets: Number(editData.sets ?? currentExercise.sets),
-            reps: Number(editData.reps ?? currentExercise.reps),
+            sets,
+            reps,
             repsUnit: editData.repsUnit ?? currentExercise.repsUnit,
             weightUnit: editData.weightUnit ?? currentExercise.weightUnit,
-            weight: editData.weight ?? currentExercise.weight ?? "",
+            weight,
             notes: editData.notes ?? currentExercise.notes ?? "",
             date: new Date(),
             completed: true,
