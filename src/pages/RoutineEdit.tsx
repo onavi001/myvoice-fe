@@ -1,11 +1,12 @@
 import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import Button from "../components/Button";
 import Input from "../components/Input";
 import Card from "../components/Card";
 import Loader, { SmallLoader } from "../components/Loader";
 import { PlusIcon, ChevronUpIcon, ChevronDownIcon, ExclamationCircleIcon } from "@heroicons/react/20/solid";
 import RoutineDayCard from "../components/routine/RoutineDayCard";
+import RoutineDayChips from "../components/routine/RoutineDayChips";
 import {
   ROUTINE_ACTION_BTN,
   ROUTINE_FORM_FOOTER,
@@ -20,7 +21,6 @@ const RoutineEdit: React.FC = () => {
     setRoutineName,
     savingRoutine,
     deletingRoutine,
-    addingDay,
     days,
     errors,
     allExpanded,
@@ -46,9 +46,6 @@ const RoutineEdit: React.FC = () => {
     handleDelete,
     navigate,
   } = useRoutineEditController();
-
-  // Brighter circuit colors for better contrast
-  const circuitColors = ["#4CAF50", "#AB47BC", "#42A5F5", "#FFCA28", "#EF5350"];
 
   if (userLoading || routinesLoading || fetchingRoutine) {
     return (
@@ -116,31 +113,7 @@ const RoutineEdit: React.FC = () => {
             )}
           </Card>
 
-          <motion.div
-            className="flex flex-wrap gap-2 mb-6"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.3 }}
-          >
-            {days.map((day, index) => (
-              <motion.div
-                key={day._id}
-                className={`text-sm font-semibold px-3 py-2 rounded-full cursor-pointer transition-all duration-200 border ${
-                  day.isOpen
-                    ? "bg-[#34C759] text-black border-[#34C759]"
-                    : "bg-[#4A4A4A] text-[#E0E0E0] border-[#5A5A5A] hover:ring-2 hover:ring-[#34C759]"
-                }`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleDay(index);
-                }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                {day.dayName || `Día ${index + 1}`} ({day.exercises.length} ej.)
-              </motion.div>
-            ))}
-          </motion.div>
+          <RoutineDayChips days={days} onToggleDay={toggleDay} />
 
           <AnimatePresence>
             {days.map((day, dayIndex) => {
@@ -152,7 +125,6 @@ const RoutineEdit: React.FC = () => {
                   routineId={routineId!}
                   isCoachRestricted={isCoachRestricted}
                   errors={errors.days}
-                  circuitColors={circuitColors}
                   toggleDay={toggleDay}
                   handleDayChange={handleDayChange}
                   handleExerciseChange={handleExerciseChange}
@@ -172,16 +144,10 @@ const RoutineEdit: React.FC = () => {
             variant="secondary"
             type="button"
             onClick={handleAddDay}
-            disabled={addingDay || isCoachRestricted}
+            disabled={isCoachRestricted}
             className={`${ROUTINE_ACTION_BTN} bg-[#42A5F5] text-black hover:bg-[#1E88E5] border border-[#1E88E5] flex items-center justify-center gap-1.5 disabled:opacity-75`}
           >
-            {addingDay ? (
-              <SmallLoader />
-            ) : (
-              <>
-                <PlusIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" /> Agregar día
-              </>
-            )}
+            <PlusIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" /> Agregar día
           </Button>
 
           <div className={ROUTINE_FORM_FOOTER}>

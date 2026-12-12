@@ -6,12 +6,11 @@ import Button from "../Button";
 import Card from "../Card";
 import Input from "../Input";
 import Textarea from "../Textarea";
-import { IExercise } from "../../models/Exercise";
 import { formatListField } from "../../utils/listFieldInput";
 
-export interface ExerciseFormData extends IExercise {
-  isOpen: boolean;
-}
+import type { ExerciseFormData } from "../../utils/routineFormData";
+
+export type { ExerciseFormData };
 
 interface RoutineExerciseFormProps {
   dayIndex: number;
@@ -21,8 +20,9 @@ interface RoutineExerciseFormProps {
   onChange: (dayIndex: number, exerciseId: string, field: string, value: string | number) => void;
   onDelete: (dayIndex: number, exerciseId: string) => void;
   onToggle: () => void;
-  routineId: string;
-  isCoachRestricted: boolean;
+  /** Solo en rutinas guardadas: habilita el botón de videos. */
+  routineId?: string;
+  isCoachRestricted?: boolean;
 }
 
 const RoutineExerciseForm = memo(
@@ -35,7 +35,7 @@ const RoutineExerciseForm = memo(
     onDelete,
     onToggle,
     routineId,
-    isCoachRestricted,
+    isCoachRestricted = false,
   }: RoutineExerciseFormProps) => {
     const navigate = useNavigate();
 
@@ -47,7 +47,7 @@ const RoutineExerciseForm = memo(
         transition={{ duration: 0.3 }}
       >
         <Card
-          className={`p-3 bg-${exerciseIndex % 2 === 0 ? "[#252525]" : "[#282828]"} border border-[#4A4A4A] rounded-lg transition-all duration-300 ${exercise.isOpen ? "shadow-md" : "shadow-sm"}`}
+          className={`p-3 ${exerciseIndex % 2 === 0 ? "bg-[#252525]" : "bg-[#282828]"} border border-[#4A4A4A] rounded-lg transition-all duration-300 ${exercise.isOpen ? "shadow-md" : "shadow-sm"}`}
         >
           <motion.div
             className="flex justify-between items-center cursor-pointer mb-2"
@@ -193,14 +193,16 @@ const RoutineExerciseForm = memo(
                 >
                   Eliminar
                 </Button>
-                <Button
-                  type="button"
-                  onClick={() => navigate(`/routine-edit/${routineId}/videos/${dayIndex}/${exerciseIndex}`)}
-                  disabled={isCoachRestricted}
-                  className="w-full bg-[#42A5F5] text-black hover:bg-[#1E88E5] rounded-lg py-1.5 px-3 text-xs sm:text-sm font-semibold border border-[#1E88E5] shadow-md disabled:bg-[#1E88E5]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-10 sm:min-h-11"
-                >
-                  Videos
-                </Button>
+                {routineId && (
+                  <Button
+                    type="button"
+                    onClick={() => navigate(`/routine-edit/${routineId}/videos/${dayIndex}/${exerciseIndex}`)}
+                    disabled={isCoachRestricted}
+                    className="w-full bg-[#42A5F5] text-black hover:bg-[#1E88E5] rounded-lg py-1.5 px-3 text-xs sm:text-sm font-semibold border border-[#1E88E5] shadow-md disabled:bg-[#1E88E5]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-10 sm:min-h-11"
+                  >
+                    Videos
+                  </Button>
+                )}
               </div>
             </motion.div>
           )}

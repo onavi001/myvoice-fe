@@ -1,0 +1,102 @@
+import { configureStore } from "@reduxjs/toolkit";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Provider } from "react-redux";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { RoutineData } from "../models/Routine";
+
+const apiClient = vi.fn();
+vi.mock("../utils/apiClient", () => ({ apiClient: (...args: unknown[]) => apiClient(...args) }));
+
+const { default: routineReducer } = await import("../store/routineSlice");
+const { default: userReducer } = await import("../store/userSlice");
+const { default: RoutineEdit } = await import("./RoutineEdit");
+
+const routine = (overrides: Partial<RoutineData> = {}): RoutineData =>
+  ({
+    _id: "r1",
+    userId: "u1",
+    name: "Fuerza",
+    days: [
+      {
+        _id: "d1",
+        dayName: "Lunes",
+        musclesWorked: ["pecho"],
+        warmupOptions: [],
+        explanation: "",
+        exercises: [
+          {
+            _id: "e1",
+            name: "Press banca",
+            muscleGroup: ["pecho"],
+            sets: 4,
+            reps: 8,
+            repsUnit: "count",
+            weightUnit: "kg",
+            weight: 60,
+            rest: "90",
+            tips: [],
+            completed: false,
+            videos: [],
+          },
+        ],
+      },
+    ],
+    createdAt: "",
+    updatedAt: "",
+    ...overrides,
+  }) as RoutineData;
+
+function renderPage(r: RoutineData) {
+  const store = configureStore({ reducer: { routine: routineReducer, user: userReducer } });
+  store.dispatch({ type: "user/setUser", payload: { user: { _id: "u1", role: "user" }, token: "t" } });
+  store.dispatch({ type: "routine/fetchRoutines/fulfilled", payload: [r] });
+  render(
+    <Provider store={store}>
+      <MemoryRouter initialEntries={["/routine-edit/r1"]}>
+        <Routes>
+          <Route path="/routine-edit/:routineId" element={<RoutineEdit />} />
+          <Route path="/routine" element={<p>Pantalla de rutinas</p>} />
+        </Routes>
+      </MemoryRouter>
+    </Provider>
+  );
+}
+
+describe("RoutineEdit", () => {
+  beforeEach(() => {
+    apiClient.mockReset();
+    localStorage.clear();
+  });
+  afterEach(cleanup);
+
+  it("precarga la rutina y guarda los cambios con PUT", async () => {
+    apiClient.mockResolvedValue(routine({ name: "Fuerza 2" }));
+    const user = userEvent.setup();
+    renderPage(routine());
+
+    const nameInput = screen.getByDisplayValue("Fuerza");
+    await user.clear(nameInput);
+    await user.type(nameInput, "Fuerza 2");
+    await user.click(screen.getByRole("button", { name: "Guardar rutina" }));
+
+    await screen.findByText("Pantalla de rutinas");
+    const [url, options] = apiClient.mock.calls[0] as [string, { method: string; body: string }];
+    expect(url).toBe("/api/routines/r1");
+    expect(options.method).toBe("PUT");
+    const { routineData } = JSON.parse(options.body);
+    expect(routineData.name).toBe("Fuerza 2");
+    expect(routineData.days[0]).toMatchObject({ _id: "d1", dayName: "Lunes" });
+    expect(routineData.days[0].exercises[0]).toMatchObject({ _id: "e1", name: "Press banca" });
+    expect(routineData.days[0]).not.toHaveProperty("isOpen");
+  });
+
+  it("bloquea la edición si la rutina la asignó un coach", () => {
+    renderPage(routine({ couchId: "coach1" }));
+    expect(screen.getByText("Esta rutina solo puede ser editada por el coach asignado.")).toBeTruthy();
+    expect((screen.getByDisplayValue("Fuerza") as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Guardar rutina" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: /Agregar día/ }) as HTMLButtonElement).disabled).toBe(true);
+  });
+});
