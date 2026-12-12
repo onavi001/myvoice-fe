@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Solo se buscan clases en src/: README, docs y scripts no deben generar CSS. */
+@import "tailwindcss" source(".");
 
 :root {
   --bg-app: #1a1a1a;
