@@ -10,6 +10,9 @@ import { SmallLoader } from "../components/Loader";
 import { fetchMyFeedback, submitFeedback } from "../services/feedbackApi";
 import { CATEGORY_LABEL, FEEDBACK_CATEGORIES, type FeedbackCategory, type FeedbackItem } from "../types/feedback";
 
+/** Mismo máximo que valida el backend. */
+const MAX_MESSAGE = 2000;
+
 function formatDate(iso: string) {
   try {
     return new Date(iso).toLocaleDateString("es-ES", {
@@ -156,6 +159,7 @@ export default function YourVoice() {
                     key={opt.id}
                     type="button"
                     onClick={() => setCategory(opt.id)}
+                    aria-pressed={category === opt.id}
                     className={`min-h-10 px-3 py-2 rounded-full text-sm font-medium touch-manipulation transition-colors border ${
                       category === opt.id
                         ? "bg-[#34C759]/20 border-[#34C759] text-[#34C759]"
@@ -172,20 +176,27 @@ export default function YourVoice() {
             </fieldset>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-[#888] mb-2 block">Tu mensaje</label>
+              <label
+                htmlFor="feedback-message"
+                className="text-xs font-semibold uppercase tracking-wide text-[#888] mb-2 block"
+              >
+                Tu mensaje
+              </label>
               <Textarea
                 name="message"
+                id="feedback-message"
                 value={message}
                 onChange={(e) => {
-                  if (e.target.value.length <= 2000) {
-                    setMessage(e.target.value);
-                    setError(null);
-                  }
+                  // Recorta en vez de ignorar: pegar un texto largo no debe quedar sin efecto.
+                  setMessage(e.target.value.slice(0, MAX_MESSAGE));
+                  setError(null);
                 }}
                 placeholder="Ej.: Me gustaría ver un resumen semanal más claro, o la app se cierra al abrir el timer..."
                 className="min-h-[120px] resize-y"
               />
-              <p className="text-[10px] text-[#666] mt-1 text-right tabular-nums">{message.trim().length}/2000</p>
+              <p className="text-[10px] text-[#666] mt-1 text-right tabular-nums">
+                {message.trim().length}/{MAX_MESSAGE}
+              </p>
             </div>
 
             <fieldset>
@@ -205,6 +216,7 @@ export default function YourVoice() {
                         : "bg-[#252525] border-[#4A4A4A] text-[#888]"
                     }`}
                     aria-label={`${n} de 5`}
+                    aria-pressed={rating === n}
                   >
                     {n}
                   </button>
