@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, memo } from "react";
+import { useState, useEffect, useCallback, memo, lazy, Suspense } from "react";
 import { Provider, useDispatch, useSelector } from "react-redux";
 import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation, Navigate, Outlet } from "react-router-dom";
 import { store, RootState, AppDispatch } from "./store";
@@ -7,32 +7,35 @@ import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "./components/Navbar";
 import Loader from "./components/Loader";
 import Layout from "./components/layout";
-import Home from "./pages/Home";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import Routine from "./pages/Routine";
-import RoutineAI from "./pages/RoutineAI";
-import RoutineForm from "./pages/RoutineForm";
-import Progress from "./pages/Progress";
-import RoutineEdit from "./pages/RoutineEdit";
 import { Helmet, HelmetProvider } from "react-helmet-async";
-import ExerciseVideos from "./pages/ExerciseVideos";
 import OfflineNotice from "./components/OfflineNotice";
-import CoachesDashboard from "./pages/CoachesDashboard";
-import CoachDashboard from "./pages/CoachDashboard";
-import ClientProfile from "./pages/ClientProfile";
-import MyCoach from "./pages/MyCoach";
-import JoinCoach from "./pages/JoinCoach";
-import BecomeCoach from "./pages/BecomeCoach";
-import EditProfile from "./pages/EditProfile";
-import YourVoice from "./pages/YourVoice";
-import Admin from "./pages/Admin";
 import { RoutineAiOnboardingProvider } from "./contexts/RoutineAiOnboardingProvider";
 import { FeaturedMedalProvider } from "./contexts/FeaturedMedalProvider";
 import AppUpdateGate from "./components/AppUpdateGate";
 import { useAppDataBootstrap } from "./hooks/useAppDataBootstrap";
+
+// Páginas con carga diferida: cada una se descarga solo al visitarla.
+// Landing y Login quedan en el bundle principal porque son la primera pantalla.
+const Home = lazy(() => import("./pages/Home"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Routine = lazy(() => import("./pages/Routine"));
+const RoutineAI = lazy(() => import("./pages/RoutineAI"));
+const RoutineForm = lazy(() => import("./pages/RoutineForm"));
+const Progress = lazy(() => import("./pages/Progress"));
+const RoutineEdit = lazy(() => import("./pages/RoutineEdit"));
+const ExerciseVideos = lazy(() => import("./pages/ExerciseVideos"));
+const CoachesDashboard = lazy(() => import("./pages/CoachesDashboard"));
+const CoachDashboard = lazy(() => import("./pages/CoachDashboard"));
+const ClientProfile = lazy(() => import("./pages/ClientProfile"));
+const MyCoach = lazy(() => import("./pages/MyCoach"));
+const JoinCoach = lazy(() => import("./pages/JoinCoach"));
+const BecomeCoach = lazy(() => import("./pages/BecomeCoach"));
+const EditProfile = lazy(() => import("./pages/EditProfile"));
+const YourVoice = lazy(() => import("./pages/YourVoice"));
+const Admin = lazy(() => import("./pages/Admin"));
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -56,6 +59,14 @@ const PUBLIC_PATHS = [
   "/auth/reset-password",
   "/join-coach",
 ];
+
+function PageLoader() {
+  return (
+    <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col items-center justify-center">
+      <Loader />
+    </div>
+  );
+}
 
 const ProtectedAdminRoute: React.FC = () => {
   const { user, token } = useSelector((state: RootState) => state.user);
@@ -301,18 +312,20 @@ function App() {
         <Router>
           <RouteSeo />
           <AppInitializer>
-            <Routes>
-              {routes.map(({ path, element, protected: isProtected }, index) => (
-                <Route
-                  key={index}
-                  path={path}
-                  element={isProtected ? <ProtectedRoute>{element}</ProtectedRoute> : element}
-                />
-              ))}
-              <Route element={<ProtectedAdminRoute />}>
-                <Route path="/admin" element={<Admin />} />
-              </Route>
-            </Routes>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                {routes.map(({ path, element, protected: isProtected }, index) => (
+                  <Route
+                    key={index}
+                    path={path}
+                    element={isProtected ? <ProtectedRoute>{element}</ProtectedRoute> : element}
+                  />
+                ))}
+                <Route element={<ProtectedAdminRoute />}>
+                  <Route path="/admin" element={<Admin />} />
+                </Route>
+              </Routes>
+            </Suspense>
           </AppInitializer>
         </Router>
       </Provider>
