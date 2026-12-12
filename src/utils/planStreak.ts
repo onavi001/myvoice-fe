@@ -15,10 +15,49 @@ export type PlanStreakState = {
   nextDayIndex: number;
   /** Semana ISO en la que ya se usó el día de gracia */
   graceWeekKey: string | null;
-  /** IDs de días ya contados en la racha actual (evita doble conteo) */
-  countedDayIds: string[];
   completionLog: SessionCompletionEvent[];
 };
+
+/** Parte del estado que decide la racha del plan (sin el historial). */
+export type PlanStreakCursor = Pick<PlanStreakState, "streak" | "nextDayIndex" | "graceWeekKey">;
+
+/**
+ * Regla única de la racha del plan. Muta `cursor` y dice si la sesión contó.
+ *
+ * - Completar el día que toca (`nextDayIndex`) suma 1, también al empezar otra vuelta a la rutina.
+ * - Repetir el último día contado no suma (p. ej. desmarcar y volver a marcar ejercicios).
+ * - Saltarse días se perdona una vez por semana ISO; la segunda vez la racha vuelve a 1.
+ *
+ * La deduplicación de la misma sesión en la misma fecha la hace quien llama.
+ */
+export function applyPlanSession(
+  cursor: PlanStreakCursor,
+  dayCount: number,
+  dayIndex: number,
+  weekKey: string
+): { advanced: boolean; usedGrace: boolean } {
+  if (dayCount === 0) return { advanced: false, usedGrace: false };
+
+  const lastCountedIndex = (cursor.nextDayIndex - 1 + dayCount) % dayCount;
+  if (cursor.streak > 0 && dayCount > 1 && dayIndex === lastCountedIndex) {
+    return { advanced: false, usedGrace: false };
+  }
+
+  let usedGrace = false;
+  if (dayIndex === cursor.nextDayIndex) {
+    cursor.streak += 1;
+    cursor.graceWeekKey = null;
+  } else if (cursor.graceWeekKey !== weekKey) {
+    cursor.streak += 1;
+    cursor.graceWeekKey = weekKey;
+    usedGrace = true;
+  } else {
+    cursor.streak = 1;
+    cursor.graceWeekKey = null;
+  }
+  cursor.nextDayIndex = (dayIndex + 1) % dayCount;
+  return { advanced: true, usedGrace };
+}
 
 const storageKey = (routineId: string) => `mv_plan_streak_${routineId}`;
 
@@ -48,12 +87,12 @@ export function loadPlanStreakState(routineId: string): PlanStreakState {
   try {
     const raw = localStorage.getItem(storageKey(routineId));
     if (!raw) {
-      return { streak: 0, nextDayIndex: 0, graceWeekKey: null, countedDayIds: [], completionLog: [] };
+      return { streak: 0, nextDayIndex: 0, graceWeekKey: null, completionLog: [] };
     }
     const parsed = JSON.parse(raw) as PlanStreakState;
     return { ...parsed, completionLog: parsed.completionLog ?? [] };
   } catch {
-    return { streak: 0, nextDayIndex: 0, graceWeekKey: null, countedDayIds: [], completionLog: [] };
+    return { streak: 0, nextDayIndex: 0, graceWeekKey: null, completionLog: [] };
   }
 }
 
@@ -193,42 +232,14 @@ export function updatePlanStreakOnSessionComplete(
   }
 
   const state = loadPlanStreakState(routineId);
-  recordPlanSession(state, dayId, dayIndex);
-
-  if (state.countedDayIds.includes(dayId)) {
-    savePlanStreakState(routineId, state);
+  const isNewSession = recordPlanSession(state, dayId, dayIndex);
+  if (!isNewSession) {
     return { streak: state.streak, advanced: false, usedGrace: false };
   }
 
-  const n = routine.days.length;
-  const weekKey = isoWeekKey();
-  let usedGrace = false;
-
-  if (dayIndex === state.nextDayIndex) {
-    state.streak += 1;
-    state.nextDayIndex = (dayIndex + 1) % n;
-    state.graceWeekKey = null;
-  } else {
-    const behind = (dayIndex - state.nextDayIndex + n) % n;
-    if (behind > 0 && state.graceWeekKey !== weekKey) {
-      state.graceWeekKey = weekKey;
-      usedGrace = true;
-      state.streak += 1;
-      state.nextDayIndex = (dayIndex + 1) % n;
-    } else if (behind > 0) {
-      state.streak = 1;
-      state.nextDayIndex = (dayIndex + 1) % n;
-      state.graceWeekKey = null;
-    } else {
-      state.countedDayIds.push(dayId);
-      savePlanStreakState(routineId, state);
-      return { streak: state.streak, advanced: false, usedGrace: false };
-    }
-  }
-
-  state.countedDayIds.push(dayId);
+  const result = applyPlanSession(state, routine.days.length, dayIndex, isoWeekKey());
   savePlanStreakState(routineId, state);
-  return { streak: state.streak, advanced: true, usedGrace };
+  return { streak: state.streak, ...result };
 }
 
 export function getNextPlannedDayLabel(routine: RoutineData): string {
