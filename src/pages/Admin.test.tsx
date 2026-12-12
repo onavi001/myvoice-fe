@@ -28,6 +28,8 @@ const user = (id: string, username: string, role: Role = "user"): User => ({
 const ANA = user("u1", "Ana");
 const JOSE = user("u2", "José Núñez");
 const LEO = user("u3", "Leo", "coach");
+/** La cuenta con la sesión abierta en las pruebas (renderPage usa _id "admin"). */
+const ME = user("admin", "Admin Principal", "admin");
 
 const request = (id: string, who: User | null, status = "pending"): Request => ({
   _id: id,
@@ -114,11 +116,14 @@ describe("Admin", () => {
   beforeEach(() => {
     apiClient.mockReset();
   });
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
 
-  it("sin sesión o sin rol admin lleva al login sin pedir datos", async () => {
+  it("sin sesión lleva al login y sin rol admin al inicio, sin pedir datos", async () => {
     renderPage({}, { role: "user" });
-    expect(await screen.findByText("Página /login")).toBeTruthy();
+    expect(await screen.findByText("Página /home")).toBeTruthy();
     cleanup();
     renderPage({}, { token: null });
     expect(await screen.findByText("Página /login")).toBeTruthy();
@@ -268,5 +273,61 @@ describe("Admin", () => {
     cleanup();
     renderPage({ feedbackError: { status: 403, message: "Acceso denegado" } });
     expect(await screen.findByText("Página /login")).toBeTruthy();
+  });
+
+  describe("quitarse el rol de admin", () => {
+    const WARNING = /Vas a quitarte el rol de administrador/;
+
+    it("pide confirmación y, si se cancela, no guarda ni pierde lo editado", async () => {
+      const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+      renderPage({ users: [ME, ANA] });
+      await userEvent.selectOptions(await screen.findByRole("combobox", { name: "Rol de Admin Principal" }), "user");
+      await userEvent.click(saveButton("Admin Principal"));
+
+      expect(confirm).toHaveBeenCalledWith(expect.stringMatching(WARNING));
+      expect(calls("PUT", "/api/admin/users/admin")).toHaveLength(0);
+      expect(screen.getByRole("combobox", { name: "Rol de Admin Principal" })).toHaveProperty("value", "user");
+      expect(saveButton("Admin Principal")).toHaveProperty("disabled", false);
+    });
+
+    it("al confirmar guarda, actualiza la sesión y sale de la administración", async () => {
+      vi.spyOn(window, "confirm").mockReturnValue(true);
+      const store = renderPage({ users: [ME, ANA] });
+      await userEvent.selectOptions(await screen.findByRole("combobox", { name: "Rol de Admin Principal" }), "coach");
+      await userEvent.click(saveButton("Admin Principal"));
+
+      expect(await screen.findByText("Página /home")).toBeTruthy();
+      expect(calls("PUT", "/api/admin/users/admin")).toEqual([
+        { name: "Admin Principal", email: "admin.principal@correo.com", role: "coach" },
+      ]);
+      expect(store.getState().user.user?.role).toBe("coach");
+      expect(store.getState().user.token).toBe("t");
+    });
+
+    it("si el servidor rechaza el cambio, sigue siendo admin y se queda en la pantalla", async () => {
+      vi.spyOn(window, "confirm").mockReturnValue(true);
+      const store = renderPage({ users: [ME], updateError: "Error al actualizar usuario" });
+      await userEvent.selectOptions(await screen.findByRole("combobox", { name: "Rol de Admin Principal" }), "user");
+      await userEvent.click(saveButton("Admin Principal"));
+      expect(await screen.findByText("Error al actualizar usuario")).toBeTruthy();
+      expect(store.getState().user.user?.role).toBe("admin");
+    });
+
+    it("no pregunta al cambiar el rol de otro usuario ni al editar solo el propio nombre", async () => {
+      const confirm = vi.spyOn(window, "confirm");
+      renderPage({ users: [ME, ANA] });
+      await userEvent.selectOptions(await screen.findByRole("combobox", { name: "Rol de Ana" }), "admin");
+      await userEvent.click(saveButton("Ana"));
+      await screen.findByText("Usuario actualizado correctamente");
+
+      await userEvent.type(screen.getByRole("textbox", { name: "Nombre de Admin Principal" }), " 2");
+      await userEvent.click(saveButton("Admin Principal"));
+      expect(await screen.findByDisplayValue("Admin Principal 2")).toBeTruthy();
+      await screen.findAllByText("Usuario actualizado correctamente");
+      expect(calls("PUT", "/api/admin/users/admin")).toEqual([
+        { name: "Admin Principal 2", email: "admin.principal@correo.com", role: "admin" },
+      ]);
+      expect(confirm).not.toHaveBeenCalled();
+    });
   });
 });
