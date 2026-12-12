@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import Button from "../Button";
 import Input from "../Input";
@@ -17,6 +18,7 @@ export default function ProgressPagination({
   onItemsPerPageChange,
   onCurrentPageChange,
 }: ProgressPaginationProps) {
+  const pageId = useId();
   if (totalPages <= 1) return null;
 
   return (
@@ -26,7 +28,7 @@ export default function ProgressPagination({
           value={itemsPerPage}
           onChange={(e) => onItemsPerPageChange(Number(e.target.value))}
           className="bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
-          aria-label="Items per page"
+          aria-label="Días por página"
         >
           <option value="5">5</option>
           <option value="10">10</option>
@@ -39,12 +41,16 @@ export default function ProgressPagination({
           onClick={() => onCurrentPageChange(Math.max(currentPage - 1, 1))}
           disabled={currentPage === 1}
           className="p-1.5 sm:p-2 bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg disabled:opacity-50 text-xs sm:text-sm min-h-10 sm:min-h-12 transition-colors flex items-center justify-center gap-2"
-          aria-label="Previous page"
+          aria-label="Página anterior"
         >
           <ChevronLeftIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
         </Button>
+        <label htmlFor={pageId} className="sr-only">
+          Ir a la página
+        </label>
         <Input
           name="page"
+          id={pageId}
           type="number"
           value={currentPage}
           onChange={(e) => {
@@ -52,14 +58,13 @@ export default function ProgressPagination({
             if (page >= 1 && page <= totalPages) onCurrentPageChange(page);
           }}
           className="w-16 bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm text-center h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
-          aria-label="Jump to page"
         />
         <span className="text-xs sm:text-sm text-[#B0B0B0]">de {totalPages}</span>
         <Button
           onClick={() => onCurrentPageChange(Math.min(currentPage + 1, totalPages))}
           disabled={currentPage === totalPages}
           className="p-1.5 sm:p-2 bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg disabled:opacity-50 text-xs sm:text-sm min-h-10 sm:min-h-12 transition-colors flex items-center justify-center gap-2"
-          aria-label="Next page"
+          aria-label="Página siguiente"
         >
           <ChevronRightIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
         </Button>
