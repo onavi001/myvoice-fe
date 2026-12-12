@@ -6,6 +6,8 @@ import coachReducer from "./coachSlice";
 import userManagementReducer from "./userManagementSlice";
 import trainingProfileReducer from "./trainingProfileSlice";
 import { sessionPersistence } from "./sessionPersistence";
+import { setUnauthorizedHandler } from "../utils/apiClient";
+import { logout } from "./userSlice";
 
 const rootReducer = combineReducers({
   routine: routineReducer,
@@ -26,5 +28,10 @@ export const setupStore = (preloadedState?: Partial<RootState>) =>
   });
 
 export const store = setupStore();
+
+// Un 401 con token significa que la sesión ya no vale: se cierra y las rutas protegidas llevan al login.
+setUnauthorizedHandler(() => {
+  if (store.getState().user.token) store.dispatch(logout());
+});
 
 export type AppDispatch = typeof store.dispatch;

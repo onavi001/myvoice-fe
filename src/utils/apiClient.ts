@@ -35,6 +35,16 @@ const resolveApiUrl = (url: string) => {
   return url;
 };
 
+let onUnauthorized: (() => void) | null = null;
+
+/**
+ * Registra qué hacer cuando una petición autenticada recibe 401 (token expirado o sesión
+ * cerrada al cambiar la contraseña). Lo registra el store para no importar Redux aquí.
+ */
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  onUnauthorized = handler;
+}
+
 export async function apiClient<T>(url: string, options: RequestOptions = {}): Promise<T> {
   const { auth = true, headers, timeoutMs, ...rest } = options;
   const token = readAuthToken();
@@ -81,6 +91,7 @@ export async function apiClient<T>(url: string, options: RequestOptions = {}): P
       typeof payload === "object" && payload && "error" in payload && typeof payload.error === "string"
         ? payload.error
         : undefined;
+    if (response.status === 401 && auth && token) onUnauthorized?.();
     throw { message, status: response.status, code } as ApiError;
   }
 

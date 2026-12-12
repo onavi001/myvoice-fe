@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const apiClient = vi.fn();
-vi.mock("../utils/apiClient", () => ({ apiClient: (...args: unknown[]) => apiClient(...args) }));
+vi.mock("../utils/apiClient", () => ({
+  apiClient: (...args: unknown[]) => apiClient(...args),
+  setUnauthorizedHandler: vi.fn(),
+}));
 
 const { loginUser, logout, verifyUser, clearUserCoachLink } = await import("./userSlice");
 const { setupStore } = await import("./index");
