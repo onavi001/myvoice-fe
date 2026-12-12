@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store";
 import { fetchProgress } from "../store/progressSlice";
 import { fetchRoutines } from "../store/routineSlice";
+import { syncAiUsageFromServer } from "../services/aiUsageApi";
 
 /**
  * Carga rutinas y progreso al iniciar sesión (status === "idle").
@@ -23,4 +24,8 @@ export function useAppDataBootstrap() {
       void dispatch(fetchProgress());
     }
   }, [token, routineStatus, progressStatus, dispatch]);
+
+  useEffect(() => {
+    if (token) void syncAiUsageFromServer();
+  }, [token]);
 }

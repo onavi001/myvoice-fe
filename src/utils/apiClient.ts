@@ -3,6 +3,8 @@ import { readAuthToken } from "./tokenStorage";
 export interface ApiError {
   message: string;
   status?: number;
+  /** Código de error del backend cuando viene como string (p. ej. "AI_QUOTA_EXCEEDED"). */
+  code?: string;
 }
 
 type ApiEnvelope<T> = {
@@ -75,7 +77,11 @@ export async function apiClient<T>(url: string, options: RequestOptions = {}): P
       (typeof payload === "object" && payload && "error" in payload && String(payload.error)) ||
       response.statusText ||
       "Request failed";
-    throw { message, status: response.status } as ApiError;
+    const code =
+      typeof payload === "object" && payload && "error" in payload && typeof payload.error === "string"
+        ? payload.error
+        : undefined;
+    throw { message, status: response.status, code } as ApiError;
   }
 
   if (typeof payload === "object" && payload !== null && "data" in (payload as ApiEnvelope<T>)) {

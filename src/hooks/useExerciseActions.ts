@@ -18,7 +18,13 @@ import { normalizeApiErrorMessage } from "../utils/apiErrors";
 import { calculateDayProgress, isDayFullyComplete } from "../utils/calculateProgress";
 import { useRoutineDayCompleteNotify } from "../contexts/RoutineDayCompleteContext";
 import { SESSION_COMPLETE_THRESHOLD, updatePlanStreakOnSessionComplete } from "../utils/planStreak";
-import { canUseFeature, recordFeatureUsage, isProUser } from "../utils/freemium";
+import {
+  AI_QUOTA_EXCEEDED,
+  canUseFeature,
+  isProUser,
+  markFeatureExhausted,
+  recordFeatureUsage,
+} from "../utils/freemium";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { showRegenerateVideosInterstitial } from "../services/ads/admob";
@@ -198,6 +204,7 @@ export default function useExerciseActions() {
     } catch (err) {
       const error = err as ApiError;
       if (error.status === 401) navigate("/login");
+      if (error.code === AI_QUOTA_EXCEEDED) markFeatureExhausted("aiRegenerateExercise");
       throw {
         message: normalizeApiErrorMessage(err, "Error al generar alternativas", { aiLongRunning: true }),
         status: error.status,

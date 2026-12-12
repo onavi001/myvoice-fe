@@ -7,6 +7,11 @@ const LIMITS: Record<UsageFeature, number> = {
 };
 
 const PRO_KEY = "mv_pro_enabled";
+/** El backend marca a los admins como ilimitados (ver GET /api/profile/ai-usage). */
+const SERVER_UNLIMITED_KEY = "mv_ai_unlimited";
+
+/** Código que devuelve el backend (429) al pasar el límite mensual. */
+export const AI_QUOTA_EXCEEDED = "AI_QUOTA_EXCEEDED";
 
 type UsageMonth = Partial<Record<UsageFeature, number>>;
 
@@ -33,7 +38,7 @@ function writeUsage(usage: UsageMonth) {
 }
 
 export function isProUser(): boolean {
-  return localStorage.getItem(PRO_KEY) === "true";
+  return localStorage.getItem(PRO_KEY) === "true" || localStorage.getItem(SERVER_UNLIMITED_KEY) === "true";
 }
 
 /** Solo desarrollo / pruebas — activar Pro sin pago */
@@ -74,4 +79,31 @@ export function freemiumBlockedMessage(feature: UsageFeature): string {
 export function usageSummary(): string {
   if (isProUser()) return "My Voice Pro activo";
   return `IA este mes: ${getUsageCount("aiGenerate")}/${LIMITS.aiGenerate} generar · ${getUsageCount("aiImport")}/${LIMITS.aiImport} importar`;
+}
+
+export type ServerAiUsage = {
+  unlimited: boolean;
+  counts: Partial<Record<UsageFeature, number>>;
+};
+
+/**
+ * El servidor es la fuente de verdad: reemplaza el contador local del mes con el del backend.
+ * El contador local se mantiene para mostrar el modal sin esperar a la red.
+ */
+export function applyServerAiUsage(usage: ServerAiUsage): void {
+  if (usage.unlimited) localStorage.setItem(SERVER_UNLIMITED_KEY, "true");
+  else localStorage.removeItem(SERVER_UNLIMITED_KEY);
+
+  const next: UsageMonth = {};
+  for (const feature of Object.keys(LIMITS) as UsageFeature[]) {
+    next[feature] = usage.counts[feature] ?? 0;
+  }
+  writeUsage(next);
+}
+
+/** El servidor rechazó la petición por límite: marcar la función como agotada este mes. */
+export function markFeatureExhausted(feature: UsageFeature): void {
+  const usage = readUsage();
+  usage[feature] = LIMITS[feature];
+  writeUsage(usage);
 }
