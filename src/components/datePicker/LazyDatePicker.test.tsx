@@ -1,28 +1,36 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import LazyDatePicker from "./LazyDatePicker";
 
-describe("LazyDatePicker", () => {
-  it("muestra un campo provisional y luego el selector real con la fecha", async () => {
-    render(
+function Labeled() {
+  return (
+    <>
+      <label htmlFor="fecha">Fecha</label>
       <LazyDatePicker
+        id="fecha"
         selected={new Date(2026, 11, 12)}
         onChange={vi.fn()}
         dateFormat="yyyy-MM-dd"
         className="campo"
-        aria-label="Fecha"
       />
-    );
+    </>
+  );
+}
+
+describe("LazyDatePicker", () => {
+  it("queda asociado a su etiqueta mientras carga y una vez cargado", async () => {
+    render(<Labeled />);
 
     const placeholder = screen.getByLabelText("Fecha") as HTMLInputElement;
     expect(placeholder.disabled).toBe(true);
     expect(placeholder.className).toBe("campo");
 
-    // react-datepicker no reenvía aria-label al input; se identifica por su valor.
     // La importación dinámica puede tardar más de 1 s con toda la suite en paralelo.
-    const real = (await screen.findByDisplayValue("2026-12-12", {}, { timeout: 10_000 })) as HTMLInputElement;
-    expect(real.disabled).toBe(false);
+    await waitFor(() => expect((screen.getByLabelText("Fecha") as HTMLInputElement).disabled).toBe(false), {
+      timeout: 10_000,
+    });
+    const real = screen.getByLabelText("Fecha") as HTMLInputElement;
+    expect(real.value).toBe("2026-12-12");
     expect(real.className).toContain("campo");
-    expect(screen.queryByLabelText("Fecha")).toBeNull();
   });
 });
