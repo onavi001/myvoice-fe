@@ -1,5 +1,6 @@
 import { ProgressData } from "../models/Progress";
 import { RoutineData } from "../models/Routine";
+import type { DaySessionGroup } from "./progressInsights";
 
 export type ProgressFormData = Omit<ProgressData, "_id" | "userId">;
 export type ProgressFormErrors = Partial<Record<keyof ProgressFormData, string>>;
@@ -43,19 +44,17 @@ export function filterEntriesInRange(entries: ProgressData[], start?: Date, end?
   });
 }
 
-/** Aplica búsqueda, fechas y músculo (según las rutinas) y ordena; no modifica `entries`. */
-export function filterAndSortProgress(
+/** Aplica búsqueda, fechas y músculo (según las rutinas); no modifica `entries`. */
+export function filterProgressEntries(
   entries: ProgressData[],
   options: {
     search: string;
     dateFilter: { start?: Date; end?: Date };
     muscleFilter: string;
     routines: RoutineData[];
-    sortBy: ProgressSortBy;
-    sortOrder: ProgressSortOrder;
   }
 ): ProgressData[] {
-  const { search, dateFilter, muscleFilter, routines, sortBy, sortOrder } = options;
+  const { search, dateFilter, muscleFilter, routines } = options;
   let result = [...entries];
   if (search) result = result.filter((entry) => entry.exerciseName.toLowerCase().includes(search.toLowerCase()));
   if (dateFilter.start) result = result.filter((entry) => new Date(entry.date) >= dateFilter.start!);
@@ -69,12 +68,32 @@ export function filterAndSortProgress(
       )
     );
   }
-  result.sort((a, b) => {
-    const aValue = sortBy === "date" ? new Date(a.date).getTime() : a[sortBy];
-    const bValue = sortBy === "date" ? new Date(b.date).getTime() : b[sortBy];
-    return sortOrder === "asc" ? (aValue < bValue ? -1 : 1) : bValue < aValue ? -1 : 1;
-  });
   return result;
+}
+
+const entryTime = (entry: ProgressData) => new Date(entry.date).getTime();
+
+/**
+ * Orden del historial agrupado por día.
+ * - Fecha: ordena los días (y los ejercicios de cada día) por fecha en el sentido elegido.
+ * - Peso / Reps: los días siguen del más reciente al más antiguo y se ordenan los ejercicios de cada día.
+ */
+export function sortSessionGroups(
+  groups: DaySessionGroup[],
+  sortBy: ProgressSortBy,
+  sortOrder: ProgressSortOrder
+): DaySessionGroup[] {
+  const dir = sortOrder === "asc" ? 1 : -1;
+  const dayDir = sortBy === "date" ? dir : -1;
+  return [...groups]
+    .sort((a, b) => dayDir * (a.date.getTime() - b.date.getTime()))
+    .map((group) => ({
+      ...group,
+      entries: [...group.entries].sort((a, b) => {
+        if (sortBy === "date") return dir * (entryTime(a) - entryTime(b));
+        return dir * (a[sortBy] - b[sortBy]) || entryTime(b) - entryTime(a);
+      }),
+    }));
 }
 
 export function buildProgressChartData(entries: ProgressData[], metric: ProgressChartMetric, exercise: string) {

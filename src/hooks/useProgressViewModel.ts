@@ -29,8 +29,9 @@ import {
   buildProgressChartData,
   buildProgressChartOptions,
   buildProgressCsv,
-  filterAndSortProgress,
+  filterProgressEntries,
   filterEntriesInRange,
+  sortSessionGroups,
   type ProgressChartMetric,
   type ProgressSortBy,
   type ProgressSortOrder,
@@ -52,8 +53,8 @@ export function useProgressViewModel() {
   const [dateFilter, setDateFilter] = useState<{ start?: Date; end?: Date }>(() => periodToDateRange("30d"));
   const [selectedRoutineId, setSelectedRoutineId] = useState<string | null>(null);
   const [muscleFilter, setMuscleFilter] = useState<string>("");
-  const [sortBy, setSortBy] = useState<ProgressSortBy>("date");
-  const [sortOrder, setSortOrder] = useState<ProgressSortOrder>("desc");
+  const [sortBy, setSortByState] = useState<ProgressSortBy>("date");
+  const [sortOrder, setSortOrderState] = useState<ProgressSortOrder>("desc");
 
   const debouncedSearch = useDebounce(searchQuery, 300);
 
@@ -67,6 +68,16 @@ export function useProgressViewModel() {
   const handlePeriodChange = useCallback((preset: PeriodPreset) => {
     setPeriodPreset(preset);
     setDateFilter(periodToDateRange(preset));
+    setCurrentPage(1);
+  }, []);
+
+  const setSortBy = useCallback((value: ProgressSortBy) => {
+    setSortByState(value);
+    setCurrentPage(1);
+  }, []);
+
+  const setSortOrder = useCallback((value: ProgressSortOrder) => {
+    setSortOrderState(value);
     setCurrentPage(1);
   }, []);
 
@@ -164,20 +175,24 @@ export function useProgressViewModel() {
 
   const filteredProgress = useMemo(
     () =>
-      filterAndSortProgress(routineScopedProgress, {
+      filterProgressEntries(routineScopedProgress, {
         search: debouncedSearch,
         dateFilter,
         muscleFilter,
         routines,
-        sortBy,
-        sortOrder,
       }),
-    [routineScopedProgress, debouncedSearch, dateFilter, muscleFilter, sortBy, sortOrder, routines]
+    [routineScopedProgress, debouncedSearch, dateFilter, muscleFilter, routines]
   );
 
-  const sessionGroups = useMemo(() => groupProgressByDay(filteredProgress), [filteredProgress]);
+  /** Días del más reciente al más antiguo; "Últimas sesiones" no depende del orden elegido. */
+  const groupsByDate = useMemo(() => groupProgressByDay(filteredProgress), [filteredProgress]);
 
-  const recentSessions = useMemo(() => sessionGroups.slice(0, 5), [sessionGroups]);
+  const recentSessions = useMemo(() => groupsByDate.slice(0, 5), [groupsByDate]);
+
+  const sessionGroups = useMemo(
+    () => sortSessionGroups(groupsByDate, sortBy, sortOrder),
+    [groupsByDate, sortBy, sortOrder]
+  );
 
   const chartData = useMemo(
     () => buildProgressChartData(filteredProgress, chartMetric, chartExercise),
