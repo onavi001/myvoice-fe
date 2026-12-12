@@ -41,6 +41,8 @@ type LoadingState = {
 
 type CreateMode = "generate" | "import";
 
+type TrainingProfileFields = Pick<RoutineAIFormData, "biologicalSex" | "heightCm" | "weightKg" | "sessionDurationMin">;
+
 export default function RoutineAI() {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
@@ -50,7 +52,8 @@ export default function RoutineAI() {
     (state: RootState) => state.trainingProfile
   );
   const profileHydratedRef = useRef(false);
-  const skipProfileSaveRef = useRef(true);
+  /** Últimos valores de perfil leídos o enviados: solo se guarda lo que el usuario cambia. */
+  const lastSyncedProfileRef = useRef<TrainingProfileFields | null>(null);
 
   useEffect(() => {
     void preloadRoutineInterstitial();
@@ -79,31 +82,37 @@ export default function RoutineAI() {
   useEffect(() => {
     if (!trainingProfileLoaded || profileHydratedRef.current) return;
     const merged = mergeTrainingProfile(savedTrainingProfile);
-    setFormData((prev) => ({
-      ...prev,
+    const hydrated: TrainingProfileFields = {
       biologicalSex: merged.biologicalSex,
       heightCm: merged.heightCm,
       weightKg: merged.weightKg,
       sessionDurationMin: merged.sessionDurationMin,
-    }));
+    };
+    setFormData((prev) => ({ ...prev, ...hydrated }));
+    lastSyncedProfileRef.current = hydrated;
     profileHydratedRef.current = true;
-    const unlockSave = window.setTimeout(() => {
-      skipProfileSaveRef.current = false;
-    }, 0);
-    return () => window.clearTimeout(unlockSave);
   }, [trainingProfileLoaded, savedTrainingProfile]);
 
   useEffect(() => {
-    if (!profileHydratedRef.current || skipProfileSaveRef.current) return;
+    const last = lastSyncedProfileRef.current;
+    if (!profileHydratedRef.current || !last) return;
+    const current: TrainingProfileFields = {
+      biologicalSex: formData.biologicalSex,
+      heightCm: formData.heightCm,
+      weightKg: formData.weightKg,
+      sessionDurationMin: formData.sessionDurationMin,
+    };
+    if (
+      current.biologicalSex === last.biologicalSex &&
+      current.heightCm === last.heightCm &&
+      current.weightKg === last.weightKg &&
+      current.sessionDurationMin === last.sessionDurationMin
+    ) {
+      return;
+    }
     const timer = window.setTimeout(() => {
-      void dispatch(
-        saveTrainingProfile({
-          biologicalSex: formData.biologicalSex,
-          heightCm: formData.heightCm,
-          weightKg: formData.weightKg,
-          sessionDurationMin: formData.sessionDurationMin,
-        })
-      );
+      lastSyncedProfileRef.current = current;
+      void dispatch(saveTrainingProfile(current));
     }, 700);
     return () => window.clearTimeout(timer);
   }, [dispatch, formData.biologicalSex, formData.heightCm, formData.weightKg, formData.sessionDurationMin]);

@@ -1,0 +1,313 @@
+import { configureStore } from "@reduxjs/toolkit";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Provider } from "react-redux";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { RoutineData } from "../models/Routine";
+import { RoutineAiOnboardingContext } from "../contexts/RoutineAiOnboardingContext";
+
+const apiClient = vi.fn();
+vi.mock("../utils/apiClient", () => ({ apiClient: (...args: unknown[]) => apiClient(...args) }));
+
+const showInterstitial = vi.fn();
+vi.mock("../services/ads/admob", () => ({
+  preloadRoutineInterstitial: vi.fn(),
+  showRoutineGeneratedInterstitial: () => showInterstitial(),
+}));
+vi.mock("../services/ads/admobConfig", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../services/ads/admobConfig")>()),
+  isWebPlatform: () => false,
+}));
+
+const { default: routineReducer } = await import("../store/routineSlice");
+const { default: userReducer } = await import("../store/userSlice");
+const { default: trainingProfileReducer } = await import("../store/trainingProfileSlice");
+const { default: RoutineAI } = await import("./RoutineAI");
+const { getUsageCount } = await import("../utils/freemium");
+
+const generated: RoutineData = {
+  _id: "draft",
+  userId: "u1",
+  name: "Rutina IA",
+  days: [
+    {
+      _id: "d1",
+      dayName: "  Empuje ",
+      musclesWorked: ["pecho"],
+      warmupOptions: [],
+      explanation: "",
+      exercises: [
+        {
+          _id: "e1",
+          name: " Press banca ",
+          muscleGroup: ["pecho", ""],
+          sets: 0,
+          reps: 10,
+          repsUnit: "count",
+          weightUnit: "kg",
+          weight: -5,
+          rest: "90",
+          tips: ["Codos a 45°", " "],
+          completed: false,
+          videos: [],
+        },
+      ],
+    },
+    { _id: "d2", dayName: "", musclesWorked: [], warmupOptions: [], explanation: "", exercises: [] },
+  ],
+  createdAt: "",
+  updatedAt: "",
+};
+
+type Responder = (url: string, init?: { method?: string; body?: string }) => unknown;
+let respond: Responder;
+const onboarding = { complete: vi.fn(), setDraftReady: vi.fn() };
+
+function renderPage() {
+  const store = configureStore({
+    reducer: { routine: routineReducer, user: userReducer, trainingProfile: trainingProfileReducer },
+  });
+  store.dispatch({ type: "user/setUser", payload: { user: { _id: "u1", role: "user" }, token: "t" } });
+  render(
+    <Provider store={store}>
+      <RoutineAiOnboardingContext.Provider
+        value={{ isActive: false, step: null, advance: vi.fn(), skip: vi.fn(), ...onboarding }}
+      >
+        <MemoryRouter initialEntries={["/routine-ai"]}>
+          <Routes>
+            <Route path="/routine-ai" element={<RoutineAI />} />
+            <Route path="/routine" element={<p>Mis rutinas</p>} />
+            <Route path="/login" element={<p>Pantalla de login</p>} />
+          </Routes>
+        </MemoryRouter>
+      </RoutineAiOnboardingContext.Provider>
+    </Provider>
+  );
+  return store;
+}
+
+const callsTo = (url: string, method = "POST") =>
+  apiClient.mock.calls.filter(([u, init]) => u === url && (init?.method ?? "GET") === method);
+
+async function generateDraft() {
+  await userEvent.click(await screen.findByRole("button", { name: "Generar Rutina" }));
+  await screen.findByRole("button", { name: "Guardar rutina" });
+}
+
+describe("RoutineAI", () => {
+  beforeEach(() => {
+    apiClient.mockReset();
+    showInterstitial.mockReset();
+    onboarding.complete.mockReset();
+    onboarding.setDraftReady.mockReset();
+    localStorage.clear();
+    respond = (url, init) => {
+      if (url === "/api/profile/training" && !init?.method) {
+        return { biologicalSex: "femenino", heightCm: 162, weightKg: 58, sessionDurationMin: 45 };
+      }
+      if (url === "/api/routines/generate") return structuredClone(generated);
+      return {};
+    };
+    apiClient.mockImplementation(async (url: string, init?: { method?: string; body?: string }) => respond(url, init));
+  });
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  it("rellena el formulario con el perfil guardado y genera con esos datos", async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getByLabelText("Altura (cm)")).toHaveProperty("value", "162"));
+    await generateDraft();
+
+    const [, init] = callsTo("/api/routines/generate")[0];
+    expect(JSON.parse(init.body)).toEqual({
+      biologicalSex: "femenino",
+      heightCm: 162,
+      weightKg: 58,
+      sessionDurationMin: 45,
+      level: "intermedio",
+      goal: "hipertrofia",
+      days: 3,
+      equipment: "gym",
+      name: "Rutina de Volumen",
+      notes: "",
+    });
+    expect(onboarding.setDraftReady).toHaveBeenLastCalledWith(true);
+    expect(showInterstitial).toHaveBeenCalledTimes(1);
+    expect(getUsageCount("aiGenerate")).toBe(1);
+  });
+
+  it("no reescribe el perfil al abrir la página", async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getByLabelText("Altura (cm)")).toHaveProperty("value", "162"));
+    await act(() => new Promise((r) => setTimeout(r, 1000)));
+    expect(callsTo("/api/profile/training", "PUT")).toHaveLength(0);
+  });
+
+  it("guarda el perfil de entrenamiento cuando el usuario lo cambia", async () => {
+    renderPage();
+    const height = await screen.findByLabelText("Altura (cm)");
+    await waitFor(() => expect(height).toHaveProperty("value", "162"));
+    fireEvent.focus(height);
+    fireEvent.change(height, { target: { value: "175" } });
+    fireEvent.blur(height);
+    await waitFor(() => expect(callsTo("/api/profile/training", "PUT")).toHaveLength(1), { timeout: 2000 });
+    expect(JSON.parse(callsTo("/api/profile/training", "PUT")[0][1].body)).toEqual({
+      biologicalSex: "femenino",
+      heightCm: 175,
+      weightKg: 58,
+      sessionDurationMin: 45,
+    });
+    await act(() => new Promise((r) => setTimeout(r, 1000)));
+    expect(callsTo("/api/profile/training", "PUT")).toHaveLength(1);
+  });
+
+  it("muestra el límite del plan gratis cuando la IA responde sin cuota", async () => {
+    respond = (url, init) => {
+      if (url === "/api/routines/generate") throw { message: "Sin cuota", status: 403, code: "AI_QUOTA_EXCEEDED" };
+      return url === "/api/profile/training" && !init?.method ? null : {};
+    };
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Generar Rutina" }));
+    expect(await screen.findByText("Límite del plan gratis")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Guardar rutina" })).toBeNull();
+  });
+
+  it("muestra el error de generación y mantiene el formulario", async () => {
+    respond = (url, init) => {
+      if (url === "/api/routines/generate") throw { message: "La IA no respondió", status: 500 };
+      return url === "/api/profile/training" && !init?.method ? null : {};
+    };
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Generar Rutina" }));
+    expect(await screen.findByText("La IA no respondió")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Generar Rutina" })).toBeTruthy();
+  });
+
+  it("redirige a login si la generación responde 401", async () => {
+    respond = (url, init) => {
+      if (url === "/api/routines/generate") throw { message: "Unauthorized", status: 401 };
+      return url === "/api/profile/training" && !init?.method ? null : {};
+    };
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Generar Rutina" }));
+    expect(await screen.findByText("Pantalla de login")).toBeTruthy();
+  });
+
+  it("guarda la rutina y sus días saneados, y vuelve a Mis rutinas", async () => {
+    const base = respond;
+    respond = (url, init) => {
+      if (url === "/api/routines" && init?.method === "POST") return { ...generated, _id: "r9", days: [] };
+      if (url === "/api/routines/r9/days") return { _id: "nd", ...JSON.parse(init?.body ?? "{}") };
+      return base(url, init);
+    };
+    renderPage();
+    await generateDraft();
+    await userEvent.click(screen.getByRole("button", { name: "Guardar rutina" }));
+
+    expect(await screen.findByText("Rutina guardada correctamente")).toBeTruthy();
+    expect(JSON.parse(callsTo("/api/routines")[0][1].body)).toMatchObject({ name: "Rutina IA", days: [], notes: "" });
+    const days = callsTo("/api/routines/r9/days").map(([, init]) => JSON.parse(init.body));
+    expect(days).toEqual([
+      {
+        dayName: "Empuje",
+        explanation: "",
+        warmupOptions: [],
+        musclesWorked: ["pecho"],
+        exercises: [
+          {
+            name: "Press banca",
+            sets: 1,
+            reps: 10,
+            weight: 0,
+            weightUnit: "kg",
+            repsUnit: "count",
+            rest: "90",
+            tips: ["Codos a 45°"],
+            muscleGroup: ["pecho"],
+            completed: false,
+            videos: [],
+          },
+        ],
+      },
+      {
+        dayName: "Día sin nombre",
+        explanation: "",
+        warmupOptions: [],
+        musclesWorked: [],
+        exercises: [
+          {
+            name: "Ejercicio sin nombre",
+            sets: 1,
+            reps: 1,
+            weight: 0,
+            weightUnit: "kg",
+            repsUnit: "count",
+            rest: "",
+            tips: [],
+            muscleGroup: [],
+            completed: false,
+            videos: [],
+          },
+        ],
+      },
+    ]);
+    expect(onboarding.complete).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText("Mis rutinas", undefined, { timeout: 2000 })).toBeTruthy();
+  });
+
+  it("avisa si solo se guardaron algunos días", async () => {
+    const base = respond;
+    let dayCalls = 0;
+    respond = (url, init) => {
+      if (url === "/api/routines" && init?.method === "POST") return { ...generated, _id: "r9", days: [] };
+      if (url === "/api/routines/r9/days") {
+        dayCalls += 1;
+        if (dayCalls === 2) throw { message: "boom", status: 500 };
+        return { _id: "nd", ...JSON.parse(init?.body ?? "{}") };
+      }
+      return base(url, init);
+    };
+    renderPage();
+    await generateDraft();
+    await userEvent.click(screen.getByRole("button", { name: "Guardar rutina" }));
+    expect(
+      await screen.findByText("Se guardó la rutina con 1 de 2 días. Completa el resto en Mis rutinas.")
+    ).toBeTruthy();
+  });
+
+  it("avisa si la rutina quedó vacía", async () => {
+    const base = respond;
+    respond = (url, init) => {
+      if (url === "/api/routines" && init?.method === "POST") return { ...generated, _id: "r9", days: [] };
+      if (url === "/api/routines/r9/days") throw { message: "boom", status: 500 };
+      return base(url, init);
+    };
+    renderPage();
+    await generateDraft();
+    await userEvent.click(screen.getByRole("button", { name: "Guardar rutina" }));
+    expect(
+      await screen.findByText("Se creó la rutina vacía. Añade los días desde Mis rutinas o intenta guardar de nuevo.")
+    ).toBeTruthy();
+    expect(onboarding.complete).not.toHaveBeenCalled();
+  });
+
+  it("descartar el borrador vuelve al formulario", async () => {
+    renderPage();
+    await generateDraft();
+    await userEvent.click(screen.getByRole("button", { name: "Descartar y crear otra" }));
+    expect(await screen.findByRole("button", { name: "Generar Rutina" })).toBeTruthy();
+    expect(onboarding.setDraftReady).toHaveBeenLastCalledWith(false);
+  });
+
+  it("alterna entre crear desde cero e importar", async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole("tab", { name: "Desde PDF / TXT" }));
+    expect(screen.getByRole("tab", { name: "Desde PDF / TXT" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.queryByRole("button", { name: "Generar Rutina" })).toBeNull();
+    await userEvent.click(screen.getByRole("tab", { name: "Desde cero" }));
+    expect(screen.getByRole("button", { name: "Generar Rutina" })).toBeTruthy();
+  });
+});
