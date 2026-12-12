@@ -167,6 +167,18 @@ src/
 - Estado serializable en Redux (fechas normalizadas a string ISO).
 - Convención de errores con payload tipado en thunks.
 
+## Deploy web (Netlify)
+
+Netlify está en un plan por créditos: **cada deploy de producción cuesta 15 de los 300 créditos mensuales** (los deploy previews y los deploys de rama son gratis). Si se acaban, el sitio web se pausa hasta el siguiente ciclo, incluidas `/privacy-policy.html` y `/app-ads.txt`. La app Android no depende de Netlify: usa sus archivos empaquetados y llama directamente al API en Vercel.
+
+Por eso Netlify publica la rama **`production`**, no `main`:
+
+1. Los PRs se mergean a `main` con normalidad; no consumen créditos.
+2. Para publicar, lanza **Actions → Deploy to production → Run workflow**. El workflow muestra los commits pendientes, pasa lint, formato, tests y build, y avanza `production` hasta `main` (solo avance rápido). Si no hay cambios, no hace nada.
+3. Alternativa desde la terminal: `git fetch origin && git push origin origin/main:production`.
+
+Conviene agrupar varios cambios en cada deploy y revisar el consumo en Netlify (_Usage & billing_).
+
 ## Seguridad y configuración
 
 - No subir secretos en commits.
