@@ -8,6 +8,7 @@ import RoutineProgressSummary from "../components/routine/RoutineProgressSummary
 import RoutineExportActions from "../components/routine/RoutineExportActions";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import type { AppDispatch } from "../store";
 import { clearRoutineError, fetchRoutines } from "../store/routineSlice";
 import Button from "../components/Button";
@@ -22,6 +23,7 @@ import { RoutineDayCompleteProvider } from "../contexts/RoutineDayCompleteProvid
 
 export default function RoutinePage() {
   const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
   const [workoutModeOpen, setWorkoutModeOpen] = useState(false);
   const [freemiumFeature, setFreemiumFeature] = useState<UsageFeature | null>(null);
   const {
@@ -78,8 +80,42 @@ export default function RoutinePage() {
   }
 
   // Mostrar mensaje si no hay rutinas
-  if (!routines.length || !selectedRoutine || !selectedDay || !selectedDayId) {
+  if (!routines.length || !selectedRoutine) {
     return <RoutineEmpty />;
+  }
+
+  // Una rutina sin días mostraba la pantalla de "sin rutinas" y, como queda recordada, el usuario no podía
+  // volver a otra. Se mantiene el selector y se ofrece completarla.
+  if (selectedRoutine.days.length === 0) {
+    return (
+      <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col">
+        <div className="p-3 sm:p-6 max-w-full mx-auto flex-1 w-full">
+          <RoutineSelector
+            selectedDayId={selectedDayId}
+            setSelectedDayId={setSelectedDayId}
+            setSelectedDay={setSelectedDay}
+          />
+          <div className="mt-6 text-center space-y-3">
+            <p className="text-sm">Esta rutina aún no tiene días.</p>
+            <Button
+              type="button"
+              onClick={() => navigate(`/routine-edit/${selectedRoutine._id.toString()}`)}
+              className="min-h-11 px-5 rounded-xl"
+            >
+              Añadir días
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!selectedDay || !selectedDayId) {
+    return (
+      <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col items-center justify-center">
+        <Loader />
+      </div>
+    );
   }
 
   const replacingExerciseName = selectedDay.exercises.find((ex) => ex._id === exerciseToReplaceId)?.name;
