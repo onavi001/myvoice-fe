@@ -140,15 +140,29 @@ describe("useProgressViewModel", () => {
     expect(result.current.exercises).toEqual(expect.arrayContaining(["Press banca", "Sentadilla"]));
   });
 
-  it("aplica búsqueda con debounce, orden por peso y filtro de músculo", async () => {
+  it("el orden por fecha invierte los días, vuelve a la primera página y no cambia las últimas sesiones", async () => {
     const { result } = renderViewModel();
     await waitFor(() => expect(result.current.selectedRoutineId).toBe("r1"));
+    const dayIds = () => result.current.sessionGroups.map((g) => ids(g.entries));
+    expect(dayIds()).toEqual([["p1"], ["p2"], ["p3"]]);
 
-    act(() => {
-      result.current.setSortBy("weight");
-      result.current.setSortOrder("asc");
-    });
-    expect(ids(result.current.filteredProgress)).toEqual(["p3", "p1", "p2"]);
+    act(() => result.current.setItemsPerPage(1));
+    act(() => result.current.setCurrentPage(3));
+    act(() => result.current.setSortOrder("asc"));
+    expect(result.current.currentPage).toBe(1);
+    expect(dayIds()).toEqual([["p3"], ["p2"], ["p1"]]);
+    expect(result.current.recentSessions.map((g) => ids(g.entries))).toEqual([["p1"], ["p2"], ["p3"]]);
+
+    act(() => result.current.setCurrentPage(2));
+    act(() => result.current.setSortBy("weight"));
+    expect(result.current.currentPage).toBe(1);
+    // Por peso, los días vuelven a ir del más reciente al más antiguo.
+    expect(dayIds()).toEqual([["p1"], ["p2"], ["p3"]]);
+  });
+
+  it("aplica búsqueda con debounce y filtro de músculo", async () => {
+    const { result } = renderViewModel();
+    await waitFor(() => expect(result.current.selectedRoutineId).toBe("r1"));
 
     act(() => result.current.setSearchQuery("SENTA"));
     expect(ids(result.current.filteredProgress)).toHaveLength(3);

@@ -156,7 +156,7 @@ export default function ProgressFiltersPanel({
             value={sortBy}
             onChange={(e) => onSortByChange(e.target.value as "date" | "weight" | "reps")}
             className="flex-1 bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
-            aria-label="Sort by"
+            aria-label="Ordenar por"
           >
             <option value="date">Fecha</option>
             <option value="weight">Peso</option>
@@ -166,7 +166,7 @@ export default function ProgressFiltersPanel({
             value={sortOrder}
             onChange={(e) => onSortOrderChange(e.target.value as "asc" | "desc")}
             className="flex-1 bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
-            aria-label="Sort order"
+            aria-label="Sentido del orden"
           >
             <option value="asc">Ascendente</option>
             <option value="desc">Descendente</option>
