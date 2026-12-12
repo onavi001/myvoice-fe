@@ -112,6 +112,15 @@ describe("formularios de progreso", () => {
     expect(closed.onToggleShowAddForm).toHaveBeenCalledTimes(1);
   });
 
+  it("guardar envía el formulario y cancelar no", async () => {
+    const props = renderAddForm();
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(props.onCloseForm).toHaveBeenCalledTimes(1);
+    expect(props.onSubmit).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Guardar progreso" }));
+    expect(props.onSubmit).toHaveBeenCalledTimes(1);
+  });
+
   it("la paginación usa nombres en español", async () => {
     const onPage = vi.fn();
     const onSize = vi.fn();

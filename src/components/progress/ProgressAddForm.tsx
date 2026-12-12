@@ -198,7 +198,9 @@ export default function ProgressAddForm({
                     </>
                   )}
                 </Button>
+                {/* type="button": sin él, cancelar también enviaba el formulario y guardaba el registro. */}
                 <Button
+                  type="button"
                   onClick={onCloseForm}
                   disabled={addingProgress}
                   className="flex-1 bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] hover:bg-[#3A3A3A] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm min-h-10 sm:min-h-12 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
