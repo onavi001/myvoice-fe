@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import { m } from "framer-motion";
 import DatePicker from "../datePicker/LazyDatePicker";
 import { ChevronUpIcon, ChevronDownIcon, TrashIcon, CheckIcon } from "@heroicons/react/24/outline";
@@ -33,6 +33,7 @@ const ProgressCard = React.memo(
     handleSaveEdit,
     handleDelete,
   }: ProgressCardProps) => {
+    const dateId = useId();
     const cardKey = entry._id;
     const isExpanded = expandedCardKey === cardKey;
     const edited = editData[cardKey] || {};
@@ -77,15 +78,17 @@ const ProgressCard = React.memo(
               className="mt-2 sm:mt-3 space-y-2 sm:space-y-3"
             >
               <div>
-                <label className="block text-xs sm:text-sm text-[#E0E0E0]">Fecha</label>
+                <label htmlFor={dateId} className="block text-xs sm:text-sm text-[#E0E0E0]">
+                  Fecha
+                </label>
                 <DatePicker
+                  id={dateId}
                   selected={new Date(currentEntry.date)}
                   onChange={(date: Date | null) => {
                     if (date) handleEditChange(cardKey, "date", date);
                   }}
                   className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                   dateFormat="yyyy-MM-dd"
-                  aria-label="Edit progress date"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">

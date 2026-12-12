@@ -1,4 +1,5 @@
 import { AnimatePresence, m } from "framer-motion";
+import { useId } from "react";
 import DatePicker from "../datePicker/LazyDatePicker";
 import Input from "../Input";
 import { ChartBarIcon } from "@heroicons/react/24/outline";
@@ -46,6 +47,8 @@ export default function ProgressFiltersPanel({
   sortOrder,
   onSortOrderChange,
 }: ProgressFiltersPanelProps) {
+  const startDateId = useId();
+  const endDateId = useId();
   return (
     <AnimatePresence>
       <m.div
@@ -66,25 +69,29 @@ export default function ProgressFiltersPanel({
         />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
           <div>
-            <label className="block text-xs sm:text-sm text-[#E0E0E0]">Fecha Inicio</label>
+            <label htmlFor={startDateId} className="block text-xs sm:text-sm text-[#E0E0E0]">
+              Fecha Inicio
+            </label>
             <DatePicker
+              id={startDateId}
               selected={dateFilter.start}
               onChange={(date: Date | null) => onDateFilterChange({ ...dateFilter, start: date || undefined })}
               className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
               placeholderText="Seleccionar"
               isClearable
-              aria-label="Filter start date"
             />
           </div>
           <div>
-            <label className="block text-xs sm:text-sm text-[#E0E0E0]">Fecha Fin</label>
+            <label htmlFor={endDateId} className="block text-xs sm:text-sm text-[#E0E0E0]">
+              Fecha Fin
+            </label>
             <DatePicker
+              id={endDateId}
               selected={dateFilter.end}
               onChange={(date: Date | null) => onDateFilterChange({ ...dateFilter, end: date || undefined })}
               className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
               placeholderText="Seleccionar"
               isClearable
-              aria-label="Filter end date"
             />
           </div>
           <div>
