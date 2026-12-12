@@ -11,18 +11,31 @@ import gymAI from "/gymAI.png";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import InstallPrompt from "../components/InstallPrompt";
 
+/**
+ * Ruta interna a la que volver tras entrar. La ruta protegida guarda la `location` completa
+ * y otras pantallas (invitación de coach) un texto; cualquier otra cosa lleva a /home.
+ */
+function resolveRedirect(state: unknown): string {
+  const from = typeof state === "object" && state && "from" in state ? state.from : undefined;
+  let path: string | undefined;
+  if (typeof from === "string") {
+    path = from;
+  } else if (typeof from === "object" && from && "pathname" in from && typeof from.pathname === "string") {
+    const search = "search" in from && typeof from.search === "string" ? from.search : "";
+    const hash = "hash" in from && typeof from.hash === "string" ? from.hash : "";
+    path = `${from.pathname}${search}${hash}`;
+  }
+  const isInternal = path?.startsWith("/") && !path.startsWith("//") && !path.startsWith("/\\");
+  if (!path || !isInternal || path.startsWith("/login")) return "/home";
+  return path;
+}
+
 export default function Login() {
   const dispatch: AppDispatch = useDispatch();
   const { user, loading } = useSelector((state: RootState) => state.user);
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectAfterAuth =
-    typeof location.state === "object" &&
-    location.state &&
-    "from" in location.state &&
-    typeof location.state.from === "string"
-      ? location.state.from
-      : "/home";
+  const redirectAfterAuth = resolveRedirect(location.state);
 
   const [isRegister, setIsRegister] = useState(false);
   const [formData, setFormData] = useState({ username: "", email: "", password: "" });
@@ -41,15 +54,24 @@ export default function Login() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    let accountCreated = false;
     try {
       if (isRegister) {
         await dispatch(registerUser(formData)).unwrap();
-      } else {
-        await dispatch(loginUser({ email: formData.email, password: formData.password })).unwrap();
+        accountCreated = true;
       }
+      // Tras registrarse se inicia sesión con los mismos datos: el alta no devuelve token.
+      await dispatch(loginUser({ email: formData.email, password: formData.password })).unwrap();
       navigate(redirectAfterAuth);
-    } catch {
-      setFormError("Error al procesar. Verifica tus datos.");
+    } catch (err) {
+      // Los thunks rechazan con el mensaje del servidor (p. ej. "Correo o contraseña incorrectos").
+      const message = typeof err === "string" && err ? err : "Error al procesar. Verifica tus datos.";
+      if (accountCreated) {
+        setIsRegister(false);
+        setFormError(`Tu cuenta se creó, pero no pudimos iniciar sesión: ${message}`);
+      } else {
+        setFormError(message);
+      }
     }
   };
 

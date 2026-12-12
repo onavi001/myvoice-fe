@@ -74,13 +74,12 @@ export default function EditProfile() {
   const validateForm = (): boolean => {
     const errors: FormErrors = {};
 
-    // Nombre: 3-50 caracteres, letras, números, guiones, espacios
+    // Nombre: las mismas reglas que el registro (obligatorio, hasta 80). Admite tildes, ñ y cualquier
+    // carácter, para no bloquear la edición de cuentas que ya se crearon con ese nombre.
     if (!formData.username.trim()) {
       errors.username = "El nombre es obligatorio";
-    } else if (formData.username.length < 3 || formData.username.length > 50) {
-      errors.username = "El nombre debe tener entre 3 y 50 caracteres";
-    } else if (!/^[a-zA-Z0-9\s-]+$/.test(formData.username)) {
-      errors.username = "El nombre solo puede contener letras, números, guiones o espacios";
+    } else if (formData.username.trim().length > 80) {
+      errors.username = "El nombre no puede exceder 80 caracteres";
     }
 
     // Correo: formato válido, máximo 100 caracteres
@@ -104,17 +103,10 @@ export default function EditProfile() {
       }
     }
 
-    // Contraseña anterior: requerida si hay nueva contraseña
-    if (formData.password && !formData.oldPassword.trim()) {
+    // Contraseña anterior: requerida si hay nueva contraseña. Sin reglas de formato: la verifica el
+    // servidor, y puede ser de antes de las reglas actuales (el registro no las exige).
+    if (formData.password && !formData.oldPassword) {
       errors.oldPassword = "La contraseña anterior es obligatoria";
-    } else if (formData.oldPassword && (formData.oldPassword.length < 8 || formData.oldPassword.length > 50)) {
-      errors.oldPassword = "La contraseña anterior debe tener entre 8 y 50 caracteres";
-    } else if (
-      formData.oldPassword &&
-      !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#])[A-Za-z\d@$!%*?&.#]{8,50}$/.test(formData.oldPassword)
-    ) {
-      errors.oldPassword =
-        "La contraseña anterior debe incluir una mayúscula, una minúscula, un número y un carácter especial (@, $, !, %, *, ?, &, ., #)";
     }
 
     // Bio: opcional, máximo 500 caracteres
