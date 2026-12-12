@@ -9,7 +9,7 @@ import { sessionPersistence } from "./sessionPersistence";
 import { setUnauthorizedHandler } from "../utils/apiClient";
 import { logout } from "./userSlice";
 
-const rootReducer = combineReducers({
+const appReducer = combineReducers({
   routine: routineReducer,
   progress: progressReducer,
   user: userReducer,
@@ -18,7 +18,12 @@ const rootReducer = combineReducers({
   trainingProfile: trainingProfileReducer,
 });
 
-export type RootState = ReturnType<typeof rootReducer>;
+export type RootState = ReturnType<typeof appReducer>;
+
+// Al cerrar sesión se descartan los datos de la cuenta (rutinas, progreso, coach…) para que
+// la siguiente cuenta que entre sin recargar no vea los del usuario anterior.
+const rootReducer: typeof appReducer = (state, action) =>
+  appReducer(logout.match(action) && state ? { user: state.user } : state, action);
 
 export const setupStore = (preloadedState?: Partial<RootState>) =>
   configureStore({
