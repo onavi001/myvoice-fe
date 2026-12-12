@@ -54,7 +54,6 @@ const Input: React.FC<InputProps> = ({
       autoComplete={autoComplete}
       // Con id, el nombre accesible lo da su <label htmlFor>; sin id, el placeholder o el name.
       aria-label={id ? undefined : placeholder || name}
-      role="textbox"
     />
   );
 };

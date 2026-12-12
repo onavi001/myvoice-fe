@@ -31,4 +31,15 @@ describe("nombre accesible de Input y Textarea", () => {
     expect(screen.getByRole("textbox", { name: "Correo electrónico" })).toBeTruthy();
     expect(screen.getByRole("textbox", { name: "notes" })).toBeTruthy();
   });
+
+  it("conserva el rol propio de cada tipo de campo", () => {
+    render(
+      <>
+        <Input name="sets" type="number" value={3} onChange={noop} />
+        <Input name="q" type="search" value="" onChange={noop} />
+      </>
+    );
+    expect(screen.getByRole("spinbutton", { name: "sets" })).toBeTruthy();
+    expect(screen.getByRole("searchbox", { name: "q" })).toBeTruthy();
+  });
 });
