@@ -91,7 +91,8 @@ export default function BecomeCoachApplication({ onSuccess }: Props) {
         clientes desde la app.
       </p>
 
-      {error && (
+      {/* Si el error ya se muestra bajo el formulario, no se repite arriba. */}
+      {error && error !== formError && (
         <p className="text-sm text-[#FF8A80] text-center" role="alert">
           {error}
         </p>
@@ -124,8 +125,11 @@ export default function BecomeCoachApplication({ onSuccess }: Props) {
       {canApply && (
         <>
           <div>
-            <label className="block text-sm font-medium text-[#E0E0E0] mb-1.5">Mensaje para el equipo</label>
+            <label htmlFor="become-coach-message" className="block text-sm font-medium text-[#E0E0E0] mb-1.5">
+              Mensaje para el equipo
+            </label>
             <Textarea
+              id="become-coach-message"
               name="becomeCoachMessage"
               value={message}
               onChange={(e) => {
@@ -150,12 +154,14 @@ export default function BecomeCoachApplication({ onSuccess }: Props) {
           >
             {submitting ? <SmallLoader /> : "Enviar solicitud"}
           </Button>
-          {submitted && (
-            <p className="text-xs text-[#34C759] text-center" role="status">
-              Solicitud enviada correctamente.
-            </p>
-          )}
         </>
+      )}
+
+      {/* Fuera del formulario: al enviarse, la solicitud queda pendiente y el formulario se oculta. */}
+      {submitted && (
+        <p className="text-xs text-[#34C759] text-center" role="status">
+          Solicitud enviada correctamente.
+        </p>
       )}
     </div>
   );

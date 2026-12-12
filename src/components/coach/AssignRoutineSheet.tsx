@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PlusIcon } from "@heroicons/react/24/outline";
 import type { RoutineData } from "../../models/Routine";
@@ -19,6 +19,9 @@ export default function AssignRoutineSheet({ open, onClose, routines, assigning,
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [routineName, setRoutineName] = useState("");
   const [message, setMessage] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const nameId = useId();
+  const messageId = useId();
 
   const coachTemplates = routines.filter((r) => !r.couchId);
   const selectedTemplate = coachTemplates.find((r) => r._id === selectedId);
@@ -26,11 +29,18 @@ export default function AssignRoutineSheet({ open, onClose, routines, assigning,
   const handleSelectTemplate = (routineId: string, templateName: string) => {
     setSelectedId(routineId);
     setRoutineName(templateName);
+    setError(null);
   };
 
   const handleAssign = async () => {
-    if (!selectedId || !routineName.trim()) return;
-    await onAssign(selectedId, routineName.trim(), message.trim() || undefined);
+    if (!selectedId || !routineName.trim() || assigning) return;
+    setError(null);
+    try {
+      await onAssign(selectedId, routineName.trim(), message.trim() || undefined);
+    } catch (err: unknown) {
+      setError(err instanceof Error && err.message ? err.message : "No se pudo asignar la rutina");
+      return;
+    }
     handleClose();
   };
 
@@ -38,6 +48,7 @@ export default function AssignRoutineSheet({ open, onClose, routines, assigning,
     setSelectedId(null);
     setRoutineName("");
     setMessage("");
+    setError(null);
     onClose();
   };
 
@@ -89,29 +100,40 @@ export default function AssignRoutineSheet({ open, onClose, routines, assigning,
             })}
           </ul>
           {selectedTemplate && (
-            <label className="block">
-              <span className="text-xs text-[#888]">Nombre de la rutina para el cliente</span>
+            <div>
+              <label htmlFor={nameId} className="text-xs text-[#888]">
+                Nombre de la rutina para el cliente
+              </label>
               <input
+                id={nameId}
                 type="text"
                 value={routineName}
                 onChange={(e) => setRoutineName(e.target.value.slice(0, 80))}
                 placeholder="Ej. Rutina pierna — semana 1"
                 className="mt-1 w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#3A3A3A] text-sm text-[#E0E0E0] min-h-11"
               />
-              <span className="text-[10px] text-[#666]">Plantilla: {selectedTemplate.name}</span>
-            </label>
+              <span className="block text-[10px] text-[#666]">Plantilla: {selectedTemplate.name}</span>
+            </div>
           )}
-          <label className="block">
-            <span className="text-xs text-[#888]">Mensaje para el cliente (opcional)</span>
+          <div>
+            <label htmlFor={messageId} className="text-xs text-[#888]">
+              Mensaje para el cliente (opcional)
+            </label>
             <textarea
+              id={messageId}
               value={message}
               onChange={(e) => setMessage(e.target.value.slice(0, 500))}
               rows={3}
               placeholder="Ej. Esta semana subimos volumen en pierna…"
               className="mt-1 w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#3A3A3A] text-sm text-[#E0E0E0] resize-none"
             />
-            <span className="text-[10px] text-[#666]">{message.length}/500</span>
-          </label>
+            <span className="block text-[10px] text-[#666]">{message.length}/500</span>
+          </div>
+          {error && (
+            <p className="text-sm text-[#FF8A80] text-center" role="alert">
+              {error}
+            </p>
+          )}
           <Button
             type="button"
             onClick={() => void handleAssign()}

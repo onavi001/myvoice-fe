@@ -4,7 +4,8 @@ import type { ThunkError } from "../thunkError";
 
 export interface ICoachRequest {
   _id: string;
-  userId: IUser;
+  /** Null si la cuenta del solicitante se borró. */
+  userId: IUser | null;
   coachId: string;
   status: "pending" | "accepted" | "rejected";
   createdAt: string;
