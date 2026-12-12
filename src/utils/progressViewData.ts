@@ -25,13 +25,52 @@ export const INITIAL_PROGRESS_FORM: ProgressFormData = {
   exerciseId: "",
 };
 
+/** Mismas reglas que el servidor: series y reps enteras, nada negativo. */
+export function validateProgressValues(data: Pick<ProgressFormData, "sets" | "reps" | "weight">): ProgressFormErrors {
+  const errors: ProgressFormErrors = {};
+  if (data.sets < 0) errors.sets = "Series no pueden ser negativas";
+  else if (!Number.isInteger(data.sets)) errors.sets = "Las series deben ser un número entero";
+  if (data.reps < 0) errors.reps = "Reps no pueden ser negativos";
+  else if (!Number.isInteger(data.reps)) errors.reps = "Las reps deben ser un número entero";
+  if (data.weight < 0) errors.weight = "Peso no puede ser negativo";
+  return errors;
+}
+
 export function validateProgressForm(data: ProgressFormData): ProgressFormErrors {
   const errors: ProgressFormErrors = {};
   if (!data.exerciseName) errors.exerciseName = "El nombre es obligatorio";
-  if (data.sets < 0) errors.sets = "Series no pueden ser negativas";
-  if (data.reps < 0) errors.reps = "Reps no pueden ser negativos";
-  if (data.weight < 0) errors.weight = "Peso no puede ser negativo";
-  return errors;
+  return { ...errors, ...validateProgressValues(data) };
+}
+
+type ExerciseContext = Pick<ProgressFormData, "routineId" | "routineName" | "dayId" | "dayName" | "exerciseId">;
+
+/**
+ * Rutina, día e id del ejercicio elegido por nombre: el servidor los exige para guardar el registro.
+ * Si el ejercicio está en varias rutinas, gana la que el usuario tiene seleccionada.
+ */
+export function findExerciseContext(
+  routines: RoutineData[],
+  exerciseName: string,
+  preferredRoutineId?: string | null
+): ExerciseContext | null {
+  const ordered = [...routines].sort(
+    (a, b) => Number(String(b._id) === preferredRoutineId) - Number(String(a._id) === preferredRoutineId)
+  );
+  for (const routine of ordered) {
+    for (const day of routine.days ?? []) {
+      const exercise = day.exercises?.find((e) => e?.name === exerciseName);
+      if (exercise) {
+        return {
+          routineId: String(routine._id),
+          routineName: routine.name,
+          dayId: String(day._id),
+          dayName: day.dayName,
+          exerciseId: String(exercise._id),
+        };
+      }
+    }
+  }
+  return null;
 }
 
 /** Entradas dentro de [start, end]; sin límites devuelve todas. */

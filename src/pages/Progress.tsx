@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   scrollToProgressMedalsSection,
@@ -28,7 +28,10 @@ export default function Progress() {
   const location = useLocation();
   const navigate = useNavigate();
   const historialRef = useRef<HTMLDivElement>(null);
-  const pageReady = !vm.userLoading && !vm.routineLoading && !vm.progressLoading;
+  // El cargador cubre solo la primera carga: guardar, editar o borrar también activan `loading` en el slice,
+  // y cambiar la página por el cargador cerraba los días abiertos del historial y movía el scroll.
+  const [pageReady, setPageReady] = useState(false);
+  if (!pageReady && !vm.userLoading && !vm.routineLoading && !vm.progressLoading) setPageReady(true);
 
   const scrollToHistorial = () => {
     historialRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
