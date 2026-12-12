@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useDispatch } from "react-redux";
-import { AppDispatch } from "../store";
-import { addProgress, deleteProgress, editProgress } from "../store/progressSlice";
-import { ThunkError } from "../store/routineSlice";
-import { ProgressData } from "../models/Progress";
 import { useProgressBootstrap } from "./useProgressBootstrap";
+import { useDebounce } from "./useDebounce";
+import { useProgressEntryEditing } from "./useProgressEntryEditing";
+import { useProgressAddForm } from "./useProgressAddForm";
+import type { ProgressToast } from "./progressFeedback";
 import {
   buildTrainingOverview,
   computePersonalRecords,
@@ -26,62 +25,35 @@ import {
   getTopExerciseInPeriod,
   groupProgressByDay,
 } from "../utils/progressInsights";
-
-type ToastState = { message: string; variant: "success" | "error" } | null;
-
-const INITIAL_PROGRESS_FORM: Omit<ProgressData, "_id" | "userId"> = {
-  exerciseName: "",
-  sets: 0,
-  reps: 0,
-  repsUnit: "count",
-  weightUnit: "kg",
-  weight: 0,
-  notes: "",
-  date: new Date(),
-  completed: false,
-  dayName: "",
-  routineId: "",
-  dayId: "",
-  routineName: "",
-  exerciseId: "",
-};
-
-function useDebounce(value: string, delay: number) {
-  const [debouncedValue, setDebouncedValue] = useState(value);
-  useEffect(() => {
-    const handler = setTimeout(() => setDebouncedValue(value), delay);
-    return () => clearTimeout(handler);
-  }, [value, delay]);
-  return debouncedValue;
-}
+import {
+  buildProgressChartData,
+  buildProgressChartOptions,
+  buildProgressCsv,
+  filterAndSortProgress,
+  filterEntriesInRange,
+  type ProgressChartMetric,
+  type ProgressSortBy,
+  type ProgressSortOrder,
+} from "../utils/progressViewData";
 
 export function useProgressViewModel() {
-  const dispatch = useDispatch<AppDispatch>();
   const { progress, progressLoading, routines, exerciseOptions, muscleOptions, routineLoading, userLoading, navigate } =
     useProgressBootstrap();
 
-  const [toast, setToast] = useState<ToastState>(null);
+  const [toast, setToast] = useState<ProgressToast>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [expandedCardKey, setExpandedCardKey] = useState<string | null>(null);
   const [showChart, setShowChart] = useState(false);
-  const [chartMetric, setChartMetric] = useState<"weight" | "reps" | "sets">("weight");
+  const [chartMetric, setChartMetric] = useState<ProgressChartMetric>("weight");
   const [chartExercise, setChartExercise] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(5);
-  const [editData, setEditData] = useState<Record<string, Partial<ProgressData>>>({});
-  const [showAddForm, setShowAddForm] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
-  const [newProgress, setNewProgress] = useState<Omit<ProgressData, "_id" | "userId">>(INITIAL_PROGRESS_FORM);
-  const [formErrors, setFormErrors] = useState<Partial<Record<keyof Omit<ProgressData, "_id" | "userId">, string>>>({});
-  const [addingProgress, setAddingProgress] = useState(false);
-  const [savingProgress, setSavingProgress] = useState<Record<string, boolean>>({});
-  const [deletingProgress, setDeletingProgress] = useState<Record<string, boolean>>({});
   const [periodPreset, setPeriodPreset] = useState<PeriodPreset>("30d");
   const [dateFilter, setDateFilter] = useState<{ start?: Date; end?: Date }>(() => periodToDateRange("30d"));
   const [selectedRoutineId, setSelectedRoutineId] = useState<string | null>(null);
   const [muscleFilter, setMuscleFilter] = useState<string>("");
-  const [sortBy, setSortBy] = useState<"date" | "weight" | "reps">("date");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [sortBy, setSortBy] = useState<ProgressSortBy>("date");
+  const [sortOrder, setSortOrder] = useState<ProgressSortOrder>("desc");
 
   const debouncedSearch = useDebounce(searchQuery, 300);
 
@@ -120,14 +92,10 @@ export function useProgressViewModel() {
     return filterProgressForRoutine(progress, selectedRoutineId);
   }, [progress, selectedRoutineId]);
 
-  const periodScopedProgress = useMemo(() => {
-    return routineScopedProgress.filter((entry) => {
-      const d = new Date(entry.date);
-      if (periodStart && d < periodStart) return false;
-      if (periodEnd && d > periodEnd) return false;
-      return true;
-    });
-  }, [routineScopedProgress, periodStart, periodEnd]);
+  const periodScopedProgress = useMemo(
+    () => filterEntriesInRange(routineScopedProgress, periodStart, periodEnd),
+    [routineScopedProgress, periodStart, periodEnd]
+  );
 
   const activityStrip = useMemo(() => buildActivityStrip(routineScopedProgress), [routineScopedProgress]);
 
@@ -163,128 +131,21 @@ export function useProgressViewModel() {
     return buildProgressAchievements(stats);
   }, [progress, routines, selectedRoutineId]);
 
-  const personalRecords = useMemo(() => {
-    let scoped = progress;
-    if (periodStart || periodEnd) {
-      scoped = scoped.filter((entry) => {
-        const d = new Date(entry.date);
-        if (periodStart && d < periodStart) return false;
-        if (periodEnd && d > periodEnd) return false;
-        return true;
-      });
-    }
-    return computePersonalRecords(scoped, selectedRoutineId ?? undefined);
-  }, [progress, periodStart, periodEnd, selectedRoutineId]);
+  const personalRecords = useMemo(
+    () =>
+      computePersonalRecords(filterEntriesInRange(progress, periodStart, periodEnd), selectedRoutineId ?? undefined),
+    [progress, periodStart, periodEnd, selectedRoutineId]
+  );
 
   const handleCloseToast = () => setToast(null);
 
-  const toggleExpandCard = useCallback((key: string) => {
-    setExpandedCardKey((prev) => (prev === key ? null : key));
-  }, []);
-
-  const handleEditChange = useCallback((cardKey: string, field: keyof ProgressData, value: string | number | Date) => {
-    setEditData((prev) => ({
-      ...prev,
-      [cardKey]: { ...prev[cardKey], [field]: value },
-    }));
-  }, []);
-
-  const handleSaveEdit = async (progressId: string) => {
-    setSavingProgress((prev) => ({ ...prev, [progressId]: true }));
-    const originalEntry = progress.find((p) => p._id === progressId);
-    const updatedEntry = { ...originalEntry, ...editData[progressId] } as ProgressData;
-    try {
-      await dispatch(editProgress({ progressId, updatedEntry })).unwrap();
-      setToast({ message: "Progreso actualizado correctamente", variant: "success" });
-      setEditData((prev) => {
-        const newData = { ...prev };
-        delete newData[progressId];
-        return newData;
-      });
-    } catch (err) {
-      const error = err as ThunkError;
-      if (error.message === "Unauthorized" && error.status === 401) navigate("/login");
-      else setToast({ message: "Error al actualizar el progreso", variant: "error" });
-    } finally {
-      setSavingProgress((prev) => ({ ...prev, [progressId]: false }));
-    }
-  };
-
-  const handleDelete = async (progressId: string) => {
-    setDeletingProgress((prev) => ({ ...prev, [progressId]: true }));
-    try {
-      await dispatch(deleteProgress(progressId)).unwrap();
-      setToast({ message: "Progreso eliminado correctamente", variant: "success" });
-      setExpandedCardKey(null);
-    } catch (err) {
-      const error = err as ThunkError;
-      if (error.message === "Unauthorized" && error.status === 401) navigate("/login");
-      else setToast({ message: "Error al eliminar el progreso", variant: "error" });
-    } finally {
-      setDeletingProgress((prev) => ({ ...prev, [progressId]: false }));
-    }
-  };
-
-  const validateForm = (data: Omit<ProgressData, "_id" | "userId">) => {
-    const errors: Partial<Record<keyof Omit<ProgressData, "_id" | "userId">, string>> = {};
-    if (!data.exerciseName) errors.exerciseName = "El nombre es obligatorio";
-    if (data.sets < 0) errors.sets = "Series no pueden ser negativas";
-    if (data.reps < 0) errors.reps = "Reps no pueden ser negativos";
-    if (data.weight < 0) errors.weight = "Peso no puede ser negativo";
-    return errors;
-  };
-
-  const handleAddChange = useCallback(
-    (field: keyof Omit<ProgressData, "_id" | "userId">, value: string | number | Date) => {
-      setNewProgress((prev) => {
-        const updated = { ...prev, [field]: value };
-        setFormErrors(validateForm(updated));
-        return updated;
-      });
-    },
-    []
-  );
-
-  const handleAddSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const errors = validateForm(newProgress);
-    if (Object.keys(errors).length) {
-      setFormErrors(errors);
-      setToast({ message: "Por favor corrige los errores en el formulario", variant: "error" });
-      return;
-    }
-    setAddingProgress(true);
-    try {
-      await dispatch(addProgress(newProgress)).unwrap();
-      setToast({ message: "Progreso agregado correctamente", variant: "success" });
-      setShowAddForm(false);
-      setNewProgress({ ...INITIAL_PROGRESS_FORM, date: new Date() });
-      setFormErrors({});
-    } catch (err) {
-      const error = err as ThunkError;
-      if (error.message === "Unauthorized" && error.status === 401) navigate("/login");
-      else setToast({ message: "Error al agregar el progreso", variant: "error" });
-    } finally {
-      setAddingProgress(false);
-    }
-  };
+  const editing = useProgressEntryEditing(progress, navigate, setToast);
+  const addForm = useProgressAddForm(navigate, setToast);
 
   const handleExport = async () => {
-    const csvData = progress.map((entry) => ({
-      Fecha: new Date(entry.date).toLocaleDateString(),
-      Ejercicio: entry.exerciseName,
-      Series: entry.sets,
-      Reps: entry.reps,
-      "Unidad Reps": entry.repsUnit,
-      Peso: entry.weight,
-      "Unidad Peso": entry.weightUnit,
-      Notas: entry.notes,
-    }));
-    // papaparse solo se descarga al exportar; sin conexión puede fallar la descarga del módulo.
     let csv: string;
     try {
-      const { default: Papa } = await import("papaparse");
-      csv = Papa.unparse(csvData);
+      csv = await buildProgressCsv(progress);
     } catch {
       setToast({ message: "No se pudo exportar. Revisa tu conexión e inténtalo de nuevo.", variant: "error" });
       return;
@@ -301,68 +162,29 @@ export function useProgressViewModel() {
   const exercises = exerciseOptions;
   const muscles = muscleOptions;
 
-  const filteredProgress = useMemo(() => {
-    let result = selectedRoutineId ? filterProgressForRoutine(progress, selectedRoutineId) : [...progress];
-    if (debouncedSearch)
-      result = result.filter((entry) => entry.exerciseName.toLowerCase().includes(debouncedSearch.toLowerCase()));
-    if (dateFilter.start) result = result.filter((entry) => new Date(entry.date) >= dateFilter.start!);
-    if (dateFilter.end) result = result.filter((entry) => new Date(entry.date) <= dateFilter.end!);
-    if (muscleFilter) {
-      result = result.filter((entry) =>
-        routines.some((routine) =>
-          routine.days?.some((day) =>
-            day.exercises?.some((ex) => ex.name === entry.exerciseName && day.musclesWorked?.includes(muscleFilter))
-          )
-        )
-      );
-    }
-    result.sort((a, b) => {
-      const aValue = sortBy === "date" ? new Date(a.date).getTime() : a[sortBy];
-      const bValue = sortBy === "date" ? new Date(b.date).getTime() : b[sortBy];
-      return sortOrder === "asc" ? (aValue < bValue ? -1 : 1) : bValue < aValue ? -1 : 1;
-    });
-    return result;
-  }, [progress, selectedRoutineId, debouncedSearch, dateFilter, muscleFilter, sortBy, sortOrder, routines]);
+  const filteredProgress = useMemo(
+    () =>
+      filterAndSortProgress(routineScopedProgress, {
+        search: debouncedSearch,
+        dateFilter,
+        muscleFilter,
+        routines,
+        sortBy,
+        sortOrder,
+      }),
+    [routineScopedProgress, debouncedSearch, dateFilter, muscleFilter, sortBy, sortOrder, routines]
+  );
 
   const sessionGroups = useMemo(() => groupProgressByDay(filteredProgress), [filteredProgress]);
 
   const recentSessions = useMemo(() => sessionGroups.slice(0, 5), [sessionGroups]);
 
-  const chartData = useMemo(() => {
-    let data =
-      chartExercise === "all" ? filteredProgress : filteredProgress.filter((e) => e.exerciseName === chartExercise);
-    data = [...data].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-    return {
-      labels: data.map((entry) => new Date(entry.date).toLocaleDateString()),
-      datasets: [
-        {
-          label: chartMetric.charAt(0).toUpperCase() + chartMetric.slice(1),
-          data: data.map((entry) => entry[chartMetric]),
-          borderColor: "#E0E0E0",
-          backgroundColor: "rgba(224, 224, 224, 0.2)",
-          fill: true,
-        },
-      ],
-    };
-  }, [filteredProgress, chartMetric, chartExercise]);
+  const chartData = useMemo(
+    () => buildProgressChartData(filteredProgress, chartMetric, chartExercise),
+    [filteredProgress, chartMetric, chartExercise]
+  );
 
-  const chartOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: { display: true, labels: { color: "#E0E0E0", font: { size: 12 } } },
-      title: { display: true, text: `Progreso de ${chartMetric}`, color: "#E0E0E0", font: { size: 14 } },
-      tooltip: { enabled: true },
-      zoom: {
-        zoom: { wheel: { enabled: true }, pinch: { enabled: false }, mode: "x" as const },
-        pan: { enabled: true, mode: "x" as const },
-      },
-    },
-    scales: {
-      x: { ticks: { color: "#B0B0B0", font: { size: 12 } }, grid: { color: "#4A4A4A" } },
-      y: { ticks: { color: "#B0B0B0", font: { size: 12 } }, grid: { color: "#4A4A4A" } },
-    },
-  };
+  const chartOptions = buildProgressChartOptions(chartMetric);
 
   const totalPages = Math.max(1, Math.ceil(sessionGroups.length / itemsPerPage));
   const paginatedSessionGroups = sessionGroups.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
@@ -411,24 +233,24 @@ export function useProgressViewModel() {
     setSortBy,
     sortOrder,
     setSortOrder,
-    showAddForm,
-    setShowAddForm,
-    handleAddSubmit,
-    newProgress,
-    formErrors,
-    addingProgress,
-    handleAddChange,
+    showAddForm: addForm.showAddForm,
+    setShowAddForm: addForm.setShowAddForm,
+    handleAddSubmit: addForm.handleAddSubmit,
+    newProgress: addForm.newProgress,
+    formErrors: addForm.formErrors,
+    addingProgress: addForm.addingProgress,
+    handleAddChange: addForm.handleAddChange,
     filteredProgress,
     chartData,
     chartOptions,
-    expandedCardKey,
-    editData,
-    savingProgress,
-    deletingProgress,
-    toggleExpandCard,
-    handleEditChange,
-    handleSaveEdit,
-    handleDelete,
+    expandedCardKey: editing.expandedCardKey,
+    editData: editing.editData,
+    savingProgress: editing.savingProgress,
+    deletingProgress: editing.deletingProgress,
+    toggleExpandCard: editing.toggleExpandCard,
+    handleEditChange: editing.handleEditChange,
+    handleSaveEdit: editing.handleSaveEdit,
+    handleDelete: editing.handleDelete,
     totalPages,
     currentPage,
     setCurrentPage,
