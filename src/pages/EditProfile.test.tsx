@@ -36,11 +36,17 @@ function renderPage(user = baseUser()) {
   return store;
 }
 
-const field = (name: string) => {
-  const el = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${name}"]`);
-  if (!el) throw new Error(`No existe el campo ${name}`);
-  return el;
+const LABELS: Record<string, string> = {
+  username: "Nombre",
+  email: "Correo",
+  password: "Nueva Contraseña (opcional)",
+  oldPassword: "Contraseña Anterior",
+  bio: "Bio",
+  goals: "Objetivos",
+  notes: "Notas",
 };
+/** Busca cada campo por su etiqueta visible: así el test comprueba también que están asociadas. */
+const field = (name: string) => screen.getByLabelText<HTMLInputElement | HTMLTextAreaElement>(LABELS[name]);
 const setField = async (name: string, value: string) => {
   await userEvent.clear(field(name));
   if (value) await userEvent.type(field(name), value);
@@ -90,7 +96,7 @@ describe("EditProfile", () => {
 
   it("un coach solo envía nombre, correo y bio", async () => {
     renderPage(baseUser("coach"));
-    expect(document.querySelector('[name="goals"]')).toBeNull();
+    expect(screen.queryByLabelText("Objetivos")).toBeNull();
     await save();
     await waitFor(() => expect(apiClient).toHaveBeenCalledTimes(1));
     expect(sentBody()).toEqual({ username: "Ana", email: "ana@example.com", bio: "Corredora" });
