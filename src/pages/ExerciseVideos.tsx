@@ -2,12 +2,52 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store";
-import { ThunkError, updateExercise } from "../store/routineSlice";
+import { setExerciseVideos } from "../store/routineSlice";
 import Button from "../components/Button";
 import Input from "../components/Input";
 import Card from "../components/Card";
 import Loader from "../components/Loader";
 import { IVideo } from "../models/Video";
+
+const YOUTUBE_HOSTS = [
+  "youtube.com",
+  "www.youtube.com",
+  "m.youtube.com",
+  "youtube-nocookie.com",
+  "www.youtube-nocookie.com",
+];
+const YOUTUBE_ID = /^[\w-]{11}$/;
+
+const parseHttpUrl = (raw: string) => {
+  try {
+    const url = new URL(raw.trim());
+    return url.protocol === "https:" || url.protocol === "http:" ? url : null;
+  } catch {
+    return null;
+  }
+};
+
+const isYouTubeUrl = (raw: string) => {
+  const url = parseHttpUrl(raw);
+  return url !== null && (url.hostname === "youtu.be" || YOUTUBE_HOSTS.includes(url.hostname));
+};
+
+/**
+ * Convierte lo que pega el usuario en la URL que se guarda: YouTube (watch, youtu.be, shorts, embed, live)
+ * pasa a su versión embebible y un archivo .mp4/.webm/.ogg queda igual. Devuelve null si no es ninguno.
+ */
+const toVideoUrl = (raw: string): string | null => {
+  const url = parseHttpUrl(raw);
+  if (!url) return null;
+  let id: string | null = null;
+  if (url.hostname === "youtu.be") id = url.pathname.split("/")[1] ?? null;
+  else if (YOUTUBE_HOSTS.includes(url.hostname)) {
+    const [, first, second] = url.pathname.split("/");
+    id =
+      first === "watch" ? url.searchParams.get("v") : ["embed", "shorts", "live", "v"].includes(first) ? second : null;
+  } else if (/\.(mp4|webm|ogg)$/i.test(url.pathname)) return url.href;
+  return id && YOUTUBE_ID.test(id) ? `https://www.youtube.com/embed/${id}` : null;
+};
 
 export default function ExerciseVideosPage() {
   const dispatch = useDispatch<AppDispatch>();
@@ -49,39 +89,19 @@ export default function ExerciseVideosPage() {
     }
   }, [routines, routineId, dayIndex, exerciseIndex, token, navigate]);
 
-  const isYouTubeUrl = (url: string) => {
-    return url.includes("youtube.com") || url.includes("youtu.be");
-  };
-
-  const getYouTubeEmbedUrl = (url: string) => {
-    const videoIdMatch = url.match(
-      /(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/
-    );
-    return videoIdMatch ? `https://www.youtube.com/embed/${videoIdMatch[1]}` : url;
-  };
-
-  const isValidUrl = (url: string) => {
-    try {
-      new URL(url);
-      return isYouTubeUrl(url) || url.match(/\.(mp4|webm|ogg)$/i) !== null;
-    } catch {
-      return false;
-    }
-  };
-
   const handleAddVideo = () => {
     if (!newVideoUrl.trim()) {
       setError("La URL del video no puede estar vacía");
       return;
     }
-    if (!isValidUrl(newVideoUrl)) {
+    const videoUrl = toVideoUrl(newVideoUrl);
+    if (!videoUrl) {
       setError("Ingresa una URL válida (YouTube o .mp4, .webm, .ogg)");
       return;
     }
-    const videoUrl = isYouTubeUrl(newVideoUrl) ? getYouTubeEmbedUrl(newVideoUrl) : newVideoUrl;
     setVideos([
       ...videos,
-      { _id: `temp-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`, url: videoUrl, isCurrent: false },
+      { _id: `temp-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`, url: videoUrl, isCurrent: false },
     ]);
     setNewVideoUrl("");
     setError(null);
@@ -90,9 +110,10 @@ export default function ExerciseVideosPage() {
 
   const handleRemoveVideo = (videoId: string) => {
     const removedVideo = videos.find((v) => v._id === videoId);
-    setVideos(videos.filter((video) => video._id !== videoId));
+    const remaining = videos.filter((video) => video._id !== videoId);
+    setVideos(remaining);
     if (selectedVideo === removedVideo?.url) {
-      setSelectedVideo(videos.length > 1 ? videos[0].url : null);
+      setSelectedVideo(remaining[0]?.url ?? null);
     }
   };
 
@@ -118,37 +139,19 @@ export default function ExerciseVideosPage() {
       }
 
       const day = routine.days[Number(dayIndex)];
-      const exercise = day.exercises[Number(exerciseIndex)];
+      const exercise = day?.exercises[Number(exerciseIndex)];
+      if (!exercise) throw new Error("Datos inválidos");
 
-      const cleanedVideos = videos.map((video) => {
-        const { _id, ...rest } = video;
-        if (_id.startsWith("temp-")) {
-          return rest;
-        }
-        return video as IVideo;
-      }) as IVideo[];
-
+      // Los ids temporales no están guardados en el ejercicio: el thunk crea esos videos y reutiliza el resto.
       await dispatch(
-        updateExercise({
-          routineId: routineId!,
-          dayId: day._id,
-          exerciseId: exercise._id,
-          exerciseData: {
-            ...exercise,
-            videos: cleanedVideos,
-          },
-        })
+        setExerciseVideos({ routineId: routine._id, dayId: day._id, exerciseId: exercise._id, videos })
       ).unwrap();
 
       navigate(`/routine-edit/${routineId}`);
     } catch (err) {
-      const error = err as ThunkError;
-      if (error.message === "Unauthorized" && error.status === 401) {
-        navigate("/login");
-      } else {
-        setError("Error al actualizar los videos");
-        console.error(err);
-      }
+      // Un 401 ya cierra la sesión desde apiClient y las rutas protegidas llevan al login.
+      setError("Error al actualizar los videos");
+      console.error(err);
     } finally {
       setLoading(false);
     }
@@ -208,11 +211,12 @@ export default function ExerciseVideosPage() {
               ) : (
                 videos.map((video, videoIndex) => (
                   <div key={video._id} className="space-y-1 border-t border-[#3A3A3A] pt-2">
-                    <label className="block text-[#D1D1D1] text-xs font-semibold">
+                    <label htmlFor={`video-url-${video._id}`} className="block text-[#D1D1D1] text-xs font-semibold">
                       Video {videoIndex + 1} {video.isCurrent ? "(Actual)" : ""}
                     </label>
                     <Input
                       name={`videoUrl-${video._id}`}
+                      id={`video-url-${video._id}`}
                       type="text"
                       value={video.url}
                       onChange={() => {}}
@@ -253,9 +257,12 @@ export default function ExerciseVideosPage() {
 
           {/* Agregar nuevo video */}
           <div>
-            <label className="block text-[#D1D1D1] text-xs font-medium mb-1">Nuevo Video (URL)</label>
+            <label htmlFor="new-video-url" className="block text-[#D1D1D1] text-xs font-medium mb-1">
+              Nuevo Video (URL)
+            </label>
             <Input
               name="newVideoUrl"
+              id="new-video-url"
               value={newVideoUrl}
               onChange={(e) => setNewVideoUrl(e.target.value)}
               placeholder="https://youtube.com/watch?v=... o https://ejemplo.com/video.mp4"

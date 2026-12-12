@@ -2,8 +2,9 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import type { IDay } from "../../models/Day";
 import { apiClient } from "../../utils/apiClient";
+import type { RootState } from "../index";
 import type { ThunkError } from "../thunkError";
-import { toRoutineThunkError, type RoutineDay, type RoutineExercise } from "./routineShared";
+import { toId, toRoutineThunkError, type RoutineDay, type RoutineExercise } from "./routineShared";
 
 // Crear un día en una rutina
 export const createDay = createAsyncThunk<
@@ -127,18 +128,34 @@ export const updateExerciseCompleted = createAsyncThunk<
   }
 });
 
-// Establecer videos para un ejercicio
+/**
+ * Establecer videos para un ejercicio. El ejercicio solo guarda ids de documentos Video, que se comparten
+ * entre usuarios y solo un admin puede editar. Por eso un video se reutiliza solo si ya está guardado en el
+ * ejercicio sin cambios (mismo id, url e isCurrent); cualquier otro (nuevo o con isCurrent cambiado) se crea.
+ */
 export const setExerciseVideos = createAsyncThunk<
   { routineId: string; dayId: string; exerciseId: string; videos: { _id: string; url: string; isCurrent: boolean }[] },
-  { routineId: string; dayId: string; exerciseId: string; videos: { url: string; isCurrent: boolean }[] },
-  { rejectValue: ThunkError }
->("routine/setExerciseVideos", async ({ routineId, dayId, exerciseId, videos }, { rejectWithValue }) => {
+  { routineId: string; dayId: string; exerciseId: string; videos: { _id?: string; url: string; isCurrent: boolean }[] },
+  { rejectValue: ThunkError; state: RootState }
+>("routine/setExerciseVideos", async ({ routineId, dayId, exerciseId, videos }, { getState, rejectWithValue }) => {
   try {
+    const stored =
+      getState()
+        .routine.routines.find((r) => toId(r._id) === toId(routineId))
+        ?.days.find((d) => toId(d._id) === toId(dayId))
+        ?.exercises.find((e) => toId(e._id) === toId(exerciseId))?.videos ?? [];
     const videoIds: string[] = [];
-    for (const video of videos) {
+    for (const { _id, url, isCurrent } of videos) {
+      const unchanged = stored.find(
+        (v) => _id && toId(v._id) === toId(_id) && v.url === url && v.isCurrent === isCurrent
+      );
+      if (unchanged) {
+        videoIds.push(toId(unchanged._id));
+        continue;
+      }
       const newVideo = await apiClient<{ _id: string }>("/api/videos", {
         method: "POST",
-        body: JSON.stringify(video),
+        body: JSON.stringify({ url, isCurrent }),
       });
       videoIds.push(newVideo._id);
     }
