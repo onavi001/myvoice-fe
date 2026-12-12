@@ -1,7 +1,6 @@
 import type { ProgressAchievement } from "../progressAchievements";
 import { sharePngBlob, type SharePngResult } from "../shareImage/sharePngBlob";
 import { APP_NAME, PLAY_STORE_URL } from "./constants";
-import { buildMedalShareText, renderMedalShareImage } from "./renderMedalShareImage";
 
 export type ShareMedalResult = SharePngResult;
 
@@ -22,6 +21,8 @@ export async function shareMedalAchievement(achievement: ProgressAchievement): P
   }
 
   try {
+    // react-dom/server (~160 kB) solo hace falta al compartir: se descarga en ese momento.
+    const { buildMedalShareText, renderMedalShareImage } = await import("./renderMedalShareImage");
     const blob = await renderMedalShareImage(achievement);
     const filename = `myvoice-medalla-${slugify(achievement.title)}.png`;
     const shareText = `${buildMedalShareText(achievement)}\n\n${PLAY_STORE_URL}`;

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   scrollToProgressMedalsSection,
@@ -8,19 +8,6 @@ import {
 import Button from "../components/Button";
 import Loader from "../components/Loader";
 import Toast from "../components/Toast";
-import { Line } from "react-chartjs-2";
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-} from "chart.js";
-import zoomPlugin from "chartjs-plugin-zoom";
-import "react-datepicker/dist/react-datepicker.css";
 import { ArrowDownTrayIcon, FunnelIcon, PlusIcon } from "@heroicons/react/24/outline";
 import ProgressOverview from "../components/progress/ProgressOverview";
 import ProgressWeekStrip from "../components/progress/ProgressWeekStrip";
@@ -33,7 +20,8 @@ import { useProgressViewModel } from "../hooks/useProgressViewModel";
 import WebAdBanner from "../components/ads/WebAdBanner";
 import { isWebPlatform } from "../services/ads/admobConfig";
 
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, zoomPlugin);
+// chart.js (~185 kB con el plugin de zoom) solo se descarga si el usuario activa la gráfica.
+const ProgressChart = lazy(() => import("../components/progress/ProgressChart"));
 
 export default function Progress() {
   const vm = useProgressViewModel();
@@ -156,7 +144,9 @@ export default function Progress() {
 
         {vm.showChart && vm.filteredProgress.length > 0 && (
           <div className="mt-4 bg-[#252525] border border-[#3A3A3A] rounded-lg p-2 sm:p-3 h-56 sm:h-80">
-            <Line data={vm.chartData} options={vm.chartOptions} />
+            <Suspense fallback={<Loader />}>
+              <ProgressChart data={vm.chartData} options={vm.chartOptions} />
+            </Suspense>
           </div>
         )}
 

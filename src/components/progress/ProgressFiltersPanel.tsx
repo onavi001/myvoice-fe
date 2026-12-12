@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import DatePicker from "react-datepicker";
+import DatePicker from "../datePicker/LazyDatePicker";
 import Input from "../Input";
 import { ChartBarIcon } from "@heroicons/react/24/outline";
 
