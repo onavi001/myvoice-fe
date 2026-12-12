@@ -331,7 +331,7 @@ export function useProgressViewModel() {
   const chartData = useMemo(() => {
     let data =
       chartExercise === "all" ? filteredProgress : filteredProgress.filter((e) => e.exerciseName === chartExercise);
-    data = data.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    data = [...data].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
     return {
       labels: data.map((entry) => new Date(entry.date).toLocaleDateString()),
       datasets: [
