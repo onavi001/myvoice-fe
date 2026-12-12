@@ -8,6 +8,12 @@ import type { CoachRequestProfileForm } from "../utils/coachRequestProfile";
 
 type CoachTarget = { mode: "id"; coachId: string } | { mode: "code"; code: string };
 
+/** Los thunks rechazan con { message, status }, no con Error: se convierte para mostrar el motivo del servidor. */
+const toError = (error: unknown) =>
+  error instanceof Error
+    ? error
+    : new Error((error as { message?: string } | null)?.message || "No se pudo enviar la solicitud");
+
 export function useSubmitCoachRequest() {
   const dispatch = useDispatch<AppDispatch>();
   const { user } = useSelector((state: RootState) => state.user);
@@ -38,6 +44,8 @@ export function useSubmitCoachRequest() {
         } else {
           await dispatch(requestCoachByCode(target.code)).unwrap();
         }
+      } catch (error) {
+        throw toError(error);
       } finally {
         setSubmitting(false);
       }

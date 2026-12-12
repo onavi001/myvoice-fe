@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import BottomSheet from "./BottomSheet";
 import Button from "../Button";
 import Textarea from "../Textarea";
@@ -28,6 +28,7 @@ export default function CoachRequestProfileSheet({
   error,
   onSubmit,
 }: Props) {
+  const fieldId = useId();
   const [form, setForm] = useState<CoachRequestProfileForm>(initial);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<string, string>>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -103,9 +104,12 @@ export default function CoachRequestProfileSheet({
           />
 
           <div>
-            <label className="block text-sm font-medium text-[#E0E0E0] mb-1">Sobre ti</label>
+            <label htmlFor={`${fieldId}-bio`} className="block text-sm font-medium text-[#E0E0E0] mb-1">
+              Sobre ti
+            </label>
             <Textarea
               name="bio"
+              id={`${fieldId}-bio`}
               value={form.bio}
               onChange={(e) => handleTextChange("bio", e.target.value)}
               placeholder="Experiencia, lesiones, horarios…"
@@ -115,11 +119,12 @@ export default function CoachRequestProfileSheet({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#E0E0E0] mb-1">
+            <label htmlFor={`${fieldId}-goals`} className="block text-sm font-medium text-[#E0E0E0] mb-1">
               Objetivos <span className="text-[#FF8A80]">*</span>
             </label>
             <Textarea
               name="goals"
+              id={`${fieldId}-goals`}
               value={form.goals}
               onChange={(e) => handleTextChange("goals", e.target.value)}
               placeholder="Ej. ganar fuerza, perder grasa, mejorar movilidad"
@@ -130,9 +135,12 @@ export default function CoachRequestProfileSheet({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#E0E0E0] mb-1">Notas para tu coach</label>
+            <label htmlFor={`${fieldId}-notes`} className="block text-sm font-medium text-[#E0E0E0] mb-1">
+              Notas para tu coach
+            </label>
             <Textarea
               name="notes"
+              id={`${fieldId}-notes`}
               value={form.notes}
               onChange={(e) => handleTextChange("notes", e.target.value)}
               placeholder="Material disponible, preferencias, limitaciones…"
