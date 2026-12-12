@@ -114,17 +114,26 @@ describe("EditProfile", () => {
     expect(apiClient).not.toHaveBeenCalled();
   });
 
-  it("para cambiar la contraseña pide la anterior y exige una nueva segura", async () => {
+  it("para cambiar la contraseña pide la anterior y exige al menos 8 caracteres", async () => {
     renderPage();
     await setField("password", "Nueva#2026");
     await save();
     expect(screen.getByText("La contraseña anterior es obligatoria")).toBeTruthy();
 
-    await setField("password", "debil");
+    await setField("password", "Ab1!xyz");
     await setField("oldPassword", "Actual#2025");
     await save();
-    expect(screen.getByText("La contraseña debe tener entre 8 y 50 caracteres")).toBeTruthy();
+    expect(screen.getByText("La contraseña debe tener al menos 8 caracteres")).toBeTruthy();
     expect(apiClient).not.toHaveBeenCalled();
+  });
+
+  it("acepta una contraseña nueva de 8 caracteres de cualquier tipo, con guiones, espacios o acentos", async () => {
+    renderPage();
+    await setField("password", "mi clave-ñ");
+    await setField("oldPassword", "Actual#2025");
+    await save();
+    await waitFor(() => expect(apiClient).toHaveBeenCalledTimes(1));
+    expect(sentBody()).toMatchObject({ password: "mi clave-ñ" });
   });
 
   it("al cambiar la contraseña envía ambas y guarda el token nuevo de esta sesión", async () => {
@@ -146,8 +155,7 @@ describe("EditProfile", () => {
     expect(await screen.findByText(/Contraseña anterior incorrecta/i)).toBeTruthy();
   });
 
-  // El registro y "restablecer contraseña" no imponen reglas de formato: el perfil
-  // no puede rechazar datos que la cuenta ya tiene.
+  // El perfil no puede rechazar datos que la cuenta ya tiene (nombres con tildes, contraseñas de antes de la regla).
   it("permite guardar con un nombre con tildes o ñ", async () => {
     renderPage(baseUser("user", { username: "José Peña" }));
     await setField("bio", "Hola");

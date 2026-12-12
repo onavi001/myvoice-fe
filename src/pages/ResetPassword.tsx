@@ -3,6 +3,7 @@ import Input from "../components/Input";
 import Button from "../components/Button";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiClient, type ApiError } from "../utils/apiClient";
+import { PASSWORD_HINT, passwordRuleError } from "../utils/passwordRule";
 
 const BACK_TO_LOGIN_MS = 3000;
 const MISSING_TOKEN = "Este enlace no es válido. Pide uno nuevo desde «Olvidé mi contraseña».";
@@ -25,6 +26,11 @@ export default function ResetPassword() {
     if (!token || sending || message) return;
     setError("");
 
+    const ruleError = passwordRuleError(password);
+    if (ruleError) {
+      setError(ruleError);
+      return;
+    }
     if (password !== confirmPassword) {
       setError("Las contraseñas no coinciden");
       return;
@@ -66,6 +72,7 @@ export default function ResetPassword() {
               onChange={(e) => setPassword(e.target.value)}
               className="mt-1 p-2 w-full border rounded"
             />
+            <p className="text-xs text-[#B0B0B0] mt-1">{PASSWORD_HINT}</p>
           </div>
           <div className="mb-4">
             <label htmlFor="reset-confirm-password" className="block text-sm font-medium">
