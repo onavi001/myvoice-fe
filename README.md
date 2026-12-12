@@ -89,13 +89,21 @@ npm run mobile:build:ios
 
 ### Icono y splash (Android)
 
-La fuente está en `assets/logo.png` (hoy es una copia de `public/android-chrome-512x512.png`). Para regenerar launcher + splash después de cambiar el logo:
+La fuente está en `assets/logo.png` (hoy es una copia exacta de `public/android-chrome-512x512.png`). Para regenerar launcher + splash después de cambiar el logo:
 
 ```bash
 npm run assets:android
 ```
 
 Luego vuelve a compilar/sincronizar (`npm run mobile:build:android` o tu flujo de release).
+
+Regenera **solo cuando cambie el logo**. Con el mismo logo, el comando modifica unos 37 archivos de `android/` sin cambio visible:
+
+- Los splash salen con los mismos píxeles; solo cambia la compresión PNG.
+- Los iconos del launcher varían como mucho ±3 niveles de color, por redondeo al escalar con otra versión de `sharp`.
+- `AndroidManifest.xml` se reescribe en una sola línea por etiqueta. Si `git diff` solo muestra cambios de formato, descártalo con `git checkout -- android/app/src/main/AndroidManifest.xml`.
+
+El icono adaptativo (Android 8+) usa `ic_launcher_foreground` sobre un fondo `#1A1A1A`, con un margen del 16.7% (`mipmap-anydpi-v26/ic_launcher.xml`). Así el logo ocupa justo la zona visible y se ve bien con máscaras de círculo, squircle o cuadrado.
 
 ## Android Play Store (AAB)
 
