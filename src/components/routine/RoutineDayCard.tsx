@@ -20,8 +20,9 @@ interface DayLike {
 interface Props {
   day: DayLike;
   dayIndex: number;
-  routineId: string;
-  isCoachRestricted: boolean;
+  /** Ausente al crear una rutina nueva (todavía no existe en el backend). */
+  routineId?: string;
+  isCoachRestricted?: boolean;
   errors?: string[];
   circuitColors: string[];
   toggleDay: (dayIndex: number) => void;
@@ -44,7 +45,7 @@ export default function RoutineDayCard(props: Props) {
     day,
     dayIndex,
     routineId,
-    isCoachRestricted,
+    isCoachRestricted = false,
     errors,
     circuitColors,
     toggleDay,
@@ -209,6 +210,7 @@ export default function RoutineDayCard(props: Props) {
                 type="button"
                 onClick={() => handleAddExercise(dayIndex)}
                 disabled={isCoachRestricted}
+                data-testid="add-exercise"
                 className={`${ROUTINE_ACTION_BTN} bg-[#66BB6A] text-black hover:bg-[#4CAF50] border border-[#4CAF50] flex items-center justify-center gap-1.5 disabled:opacity-75`}
               >
                 <PlusIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" /> Agregar ejercicio

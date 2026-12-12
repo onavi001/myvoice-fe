@@ -20,8 +20,9 @@ interface RoutineExerciseFormProps {
   onChange: (dayIndex: number, exerciseId: string, field: string, value: string | number) => void;
   onDelete: (dayIndex: number, exerciseId: string) => void;
   onToggle: () => void;
-  routineId: string;
-  isCoachRestricted: boolean;
+  /** Solo en rutinas guardadas: habilita el botón de videos. */
+  routineId?: string;
+  isCoachRestricted?: boolean;
 }
 
 const RoutineExerciseForm = memo(
@@ -34,7 +35,7 @@ const RoutineExerciseForm = memo(
     onDelete,
     onToggle,
     routineId,
-    isCoachRestricted,
+    isCoachRestricted = false,
   }: RoutineExerciseFormProps) => {
     const navigate = useNavigate();
 
@@ -192,14 +193,16 @@ const RoutineExerciseForm = memo(
                 >
                   Eliminar
                 </Button>
-                <Button
-                  type="button"
-                  onClick={() => navigate(`/routine-edit/${routineId}/videos/${dayIndex}/${exerciseIndex}`)}
-                  disabled={isCoachRestricted}
-                  className="w-full bg-[#42A5F5] text-black hover:bg-[#1E88E5] rounded-lg py-1.5 px-3 text-xs sm:text-sm font-semibold border border-[#1E88E5] shadow-md disabled:bg-[#1E88E5]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-10 sm:min-h-11"
-                >
-                  Videos
-                </Button>
+                {routineId && (
+                  <Button
+                    type="button"
+                    onClick={() => navigate(`/routine-edit/${routineId}/videos/${dayIndex}/${exerciseIndex}`)}
+                    disabled={isCoachRestricted}
+                    className="w-full bg-[#42A5F5] text-black hover:bg-[#1E88E5] rounded-lg py-1.5 px-3 text-xs sm:text-sm font-semibold border border-[#1E88E5] shadow-md disabled:bg-[#1E88E5]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-10 sm:min-h-11"
+                  >
+                    Videos
+                  </Button>
+                )}
               </div>
             </motion.div>
           )}
