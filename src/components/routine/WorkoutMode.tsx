@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useId, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch, RootState } from "../../store";
+import { clearRoutineError } from "../../store/routineSlice";
 import { XMarkIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { RoutineData } from "../../models/Routine";
 import ExerciseWorkoutDetail from "./ExerciseWorkoutDetail";
@@ -18,6 +21,10 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
   const [index, setIndex] = useState(0);
   const [toggling, setToggling] = useState(false);
   const { handleToggleCompleted } = useExerciseActions();
+  const dispatch = useDispatch<AppDispatch>();
+  // El modo entrenamiento cubre la página: sus avisos de error quedarían ocultos detrás, así que se muestran aquí.
+  const routineError = useSelector((state: RootState) => state.routine.error);
+  const titleId = useId();
 
   const current = exercises[index];
   const completedCount = exercises.filter((e) => e.completed).length;
@@ -31,6 +38,8 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
     setToggling(true);
     try {
       await handleToggleCompleted(routineId, dayId, current._id.toString());
+    } catch {
+      // El motivo queda en el estado de rutinas y se muestra abajo; antes la promesa rechazada no se atendía.
     } finally {
       setToggling(false);
     }
@@ -48,11 +57,18 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
   }
 
   return (
-    <div className="fixed inset-0 z-[60] bg-[#0A0A0A] text-[#E0E0E0] flex flex-col">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      className="fixed inset-0 z-[60] bg-[#0A0A0A] text-[#E0E0E0] flex flex-col"
+    >
       <header className="shrink-0 flex items-center justify-between p-4 border-b border-[#3C3C3C] bg-[#0A0A0A]">
         <div className="min-w-0">
           <p className="text-xs text-[#34C759] font-semibold uppercase tracking-wide">Modo entrenamiento</p>
-          <h1 className="text-lg font-bold truncate">{day.dayName}</h1>
+          <h1 id={titleId} className="text-lg font-bold truncate">
+            {day.dayName}
+          </h1>
           <p className="text-xs text-[#888] tabular-nums">
             Ejercicio {index + 1}/{exercises.length} · {completedCount} hechos · {pct}%
           </p>
@@ -68,6 +84,22 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
       </header>
 
       <main className="flex-1 overflow-y-auto p-4 pb-28">
+        {routineError && (
+          <div
+            role="alert"
+            className="mb-3 p-3 rounded-xl bg-[#3d2a2a] border border-[#EF5350] text-sm text-[#FF8A80] flex items-start justify-between gap-2"
+          >
+            <span>{routineError}</span>
+            <button
+              type="button"
+              className="underline shrink-0"
+              aria-label="Cerrar aviso"
+              onClick={() => dispatch(clearRoutineError())}
+            >
+              Cerrar
+            </button>
+          </div>
+        )}
         <ExerciseWorkoutDetail
           key={current._id.toString()}
           exercise={current}

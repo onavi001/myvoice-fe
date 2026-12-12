@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { EyeIcon, PlayCircleIcon } from "@heroicons/react/16/solid";
 import { RootState } from "../../store";
@@ -30,6 +30,9 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
   const { loadingVideos, handleSave, handleFetchVideos } = useExerciseActions();
   const [editData, setEditData] = useState<Partial<IExercise>>({});
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const baseId = useId();
+  const fieldId = (name: string) => `${baseId}-${name}`;
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [openBodyModal, setOpenBodyModal] = useState(false);
   const [musclesToShow, setMusclesToShow] = useState<string[]>([]);
@@ -76,9 +79,13 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
 
   const onSave = async () => {
     setIsSaving(true);
+    setSaveError(null);
     try {
       await handleSave(routineId, dayId, exerciseId, editData);
       setEditData({});
+    } catch (err) {
+      // Antes el error quedaba sin capturar y no se mostraba; los del servidor los muestra el modo entrenamiento.
+      if (err instanceof Error) setSaveError(err.message);
     } finally {
       setIsSaving(false);
     }
@@ -214,27 +221,36 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
 
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="text-[#B0B0B0] text-xs block mb-1">Series</label>
+              <label htmlFor={fieldId("sets")} className="text-[#B0B0B0] text-xs block mb-1">
+                Series
+              </label>
               <Input
                 name="sets"
+                id={fieldId("sets")}
                 type="number"
                 value={currentExercise.sets ?? ""}
                 onChange={(e) => handleInputChange("sets", Number(e.target.value))}
               />
             </div>
             <div>
-              <label className="text-[#B0B0B0] text-xs block mb-1">Reps</label>
+              <label htmlFor={fieldId("reps")} className="text-[#B0B0B0] text-xs block mb-1">
+                Reps
+              </label>
               <Input
                 name="reps"
+                id={fieldId("reps")}
                 type="number"
                 value={currentExercise.reps ?? ""}
                 onChange={(e) => handleInputChange("reps", Number(e.target.value))}
               />
             </div>
             <div>
-              <label className="text-[#B0B0B0] text-xs block mb-1">Unidad reps</label>
+              <label htmlFor={fieldId("repsUnit")} className="text-[#B0B0B0] text-xs block mb-1">
+                Unidad reps
+              </label>
               <select
                 name="repsUnit"
+                id={fieldId("repsUnit")}
                 value={currentExercise.repsUnit || "count"}
                 onChange={(e) => handleInputChange("repsUnit", e.target.value)}
                 className="w-full min-h-11 bg-[#2D2D2D] border border-[#4A4A4A] text-white p-2 rounded-xl text-sm"
@@ -247,26 +263,35 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
 
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="text-[#B0B0B0] text-xs block mb-1">Descanso</label>
+              <label htmlFor={fieldId("rest")} className="text-[#B0B0B0] text-xs block mb-1">
+                Descanso
+              </label>
               <Input
                 name="rest"
+                id={fieldId("rest")}
                 value={currentExercise.rest ?? ""}
                 onChange={(e) => handleInputChange("rest", e.target.value)}
               />
             </div>
             <div>
-              <label className="text-[#B0B0B0] text-xs block mb-1">Peso</label>
+              <label htmlFor={fieldId("weight")} className="text-[#B0B0B0] text-xs block mb-1">
+                Peso
+              </label>
               <Input
                 name="weight"
+                id={fieldId("weight")}
                 type="number"
                 value={currentExercise.weight ?? ""}
                 onChange={(e) => handleInputChange("weight", Number(e.target.value))}
               />
             </div>
             <div>
-              <label className="text-[#B0B0B0] text-xs block mb-1">Unidad peso</label>
+              <label htmlFor={fieldId("weightUnit")} className="text-[#B0B0B0] text-xs block mb-1">
+                Unidad peso
+              </label>
               <select
                 name="weightUnit"
+                id={fieldId("weightUnit")}
                 value={currentExercise.weightUnit || "kg"}
                 onChange={(e) => handleInputChange("weightUnit", e.target.value)}
                 className="w-full min-h-11 bg-[#2D2D2D] border border-[#4A4A4A] text-white p-2 rounded-xl text-sm"
@@ -278,15 +303,23 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
           </div>
 
           <div>
-            <label className="text-[#B0B0B0] text-xs block mb-1">Notas</label>
+            <label htmlFor={fieldId("notes")} className="text-[#B0B0B0] text-xs block mb-1">
+              Notas
+            </label>
             <Textarea
               name="notes"
+              id={fieldId("notes")}
               value={currentExercise.notes ?? ""}
               onChange={(e) => handleInputChange("notes", e.target.value)}
               className="min-h-[4.5rem] resize-y text-base"
             />
           </div>
 
+          {saveError && (
+            <p role="alert" className="text-sm text-[#FF8A80]">
+              {saveError}
+            </p>
+          )}
           <Button
             onClick={() => void onSave()}
             className="w-full min-h-12 rounded-xl disabled:opacity-50"
