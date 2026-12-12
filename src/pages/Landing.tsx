@@ -43,7 +43,7 @@ export default function Landing() {
       <header className="sticky top-0 z-20 border-b border-[#2D2D2D]/80 bg-[#0A0A0A]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4">
           <p className="text-lg font-bold tracking-tight text-[#34C759]">My Voice Fit</p>
-          <nav className="flex items-center gap-3 text-sm sm:gap-5">
+          <nav aria-label="Principal" className="flex items-center gap-3 text-sm sm:gap-5">
             <a href="#funciones" className="hidden text-[#B0B0B0] hover:text-[#34C759] sm:inline">
               Funciones
             </a>
@@ -67,7 +67,7 @@ export default function Landing() {
         <section className="mx-auto grid max-w-5xl items-center gap-10 px-5 py-12 md:grid-cols-2 md:py-16 lg:py-20">
           <div className="order-2 md:order-1 space-y-6">
             <p className="inline-flex items-center gap-2 rounded-full border border-[#34C759]/30 bg-[#34C759]/10 px-3 py-1 text-xs font-medium text-[#34C759]">
-              <DevicePhoneMobileIcon className="h-4 w-4" />
+              <DevicePhoneMobileIcon className="h-4 w-4" aria-hidden />
               App Android · Web
             </p>
             <h1 className="text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">
@@ -84,7 +84,7 @@ export default function Landing() {
                 rel="noopener noreferrer"
                 className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#34C759] px-6 py-3 text-sm font-semibold text-black shadow-[0_0_24px_rgba(52,199,89,0.25)] hover:bg-[#2DAF47] transition-colors"
               >
-                Descargar gratis
+                Descargar gratis <span className="sr-only">(se abre en una pestaña nueva)</span>
               </a>
               <Link
                 to="/login"
@@ -168,7 +168,7 @@ export default function Landing() {
               rel="noopener noreferrer"
               className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#34C759] px-5 py-2.5 text-sm font-semibold text-black hover:bg-[#2DAF47] transition-colors"
             >
-              Ver en Google Play
+              Ver en Google Play <span className="sr-only">(se abre en una pestaña nueva)</span>
             </a>
           </div>
         </section>

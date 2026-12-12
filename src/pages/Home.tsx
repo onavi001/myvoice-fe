@@ -1,5 +1,5 @@
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { RootState } from "../store";
 import Button from "../components/Button";
 import Card from "../components/Card";
@@ -10,18 +10,26 @@ export default function Home() {
   const { user, token } = useSelector((state: RootState) => state.user);
   const navigate = useNavigate();
 
-  if (!token) {
-    navigate("/login");
-    return null;
-  }
+  // Navegar durante el render no redirige (React Router lo ignora y avisa): se usa <Navigate>.
+  if (!token) return <Navigate to="/login" replace />;
 
-  const handleCoachNavigation = () => {
-    if (user?.role === "coach") {
-      navigate("/coach");
-    } else {
-      navigate("/my-coach");
-    }
-  };
+  // La cuarta tarjeta depende del rol. Un admin iba a /my-coach, que lo devuelve aquí: el botón no hacía nada.
+  const roleCard =
+    user?.role === "coach"
+      ? { title: "Mis Clientes", text: "Gestiona tus clientes y sus rutinas.", action: "Ver clientes", path: "/coach" }
+      : user?.role === "admin"
+        ? {
+            title: "Administración",
+            text: "Gestiona usuarios, solicitudes de coach y opiniones.",
+            action: "Ir al panel",
+            path: "/admin",
+          }
+        : {
+            title: "Mi Entrenador",
+            text: "Encuentra o conecta con tu entrenador personal.",
+            action: user?.coachId ? "Mi coach" : "Buscar coach",
+            path: "/my-coach",
+          };
 
   const titleVariants = {
     hidden: { opacity: 0, y: -20 },
@@ -101,20 +109,13 @@ export default function Home() {
 
         <m.div custom={3} variants={cardVariants} initial="hidden" animate="visible">
           <Card className="bg-[#252525] border-2 border-[#4A4A4A] p-8 rounded-md text-center hover:shadow-lg hover:bg-[#2D2D2D] hover:ring-2 hover:ring-[#34C759] transition-all duration-300">
-            <h2 className="text-2xl font-semibold text-[#34C759] mb-3">
-              {user?.role === "coach" ? "Mis Clientes" : "Mi Entrenador"}
-            </h2>
-            <p className="text-[#CCCCCC] mb-6 text-sm">
-              {user?.role === "coach"
-                ? "Gestiona tus clientes y sus rutinas."
-                : "Encuentra o conecta con tu entrenador personal."}
-            </p>
+            <h2 className="text-2xl font-semibold text-[#34C759] mb-3">{roleCard.title}</h2>
+            <p className="text-[#CCCCCC] mb-6 text-sm">{roleCard.text}</p>
             <Button
-              onClick={handleCoachNavigation}
+              onClick={() => navigate(roleCard.path)}
               className="bg-[#34C759] text-black hover:bg-[#2DAF47] rounded-md py-2 px-6 text-sm font-semibold border border-[#2DAF47] shadow-md focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-all duration-200 flex items-center justify-center gap-2"
             >
-              <UserIcon className="w-5 h-5" />{" "}
-              {user?.role === "coach" ? "Ver clientes" : user?.coachId ? "Mi coach" : "Buscar coach"}
+              <UserIcon className="w-5 h-5" aria-hidden /> {roleCard.action}
             </Button>
           </Card>
         </m.div>
