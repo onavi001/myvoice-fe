@@ -156,7 +156,7 @@ const coachSlice = createSlice({
       })
       .addCase(acceptCoachRequest.fulfilled, (state, action) => {
         state.clients.push(action.payload);
-        state.requests = state.requests.filter((req) => req.userId._id !== action.payload._id);
+        state.requests = state.requests.filter((req) => req.userId?._id !== action.payload._id);
       })
       .addCase(rejectCoachRequest.fulfilled, (state, action) => {
         state.requests = state.requests.filter((req) => req._id !== action.payload._id);

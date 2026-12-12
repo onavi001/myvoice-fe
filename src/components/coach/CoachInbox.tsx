@@ -10,9 +10,22 @@ import { SmallLoader } from "../Loader";
 import { formatTrainingProfileSummary } from "../../utils/trainingProfileSummary";
 import type { CoachClientSummary } from "../../types/coach";
 import { formatRelativeSessionLabel } from "../../utils/coachProgressView";
+import type { ICoachRequest } from "../../store/coach/coachShared";
+import type { IUser } from "../../models/Users";
 import CoachInviteCard from "./CoachInviteCard";
 
 const INACTIVE_DAYS_THRESHOLD = 7;
+
+/** El mensaje que llega del servidor o, si no hay, uno genérico. */
+function messageOf(err: unknown, fallback: string): string {
+  return typeof err === "object" && err && "message" in err && typeof err.message === "string" && err.message
+    ? err.message
+    : fallback;
+}
+
+/** Solicitudes cuyo usuario sigue existiendo; las de cuentas borradas llegan con userId null. */
+type LiveRequest = ICoachRequest & { userId: IUser };
+const hasRequester = (req: ICoachRequest): req is LiveRequest => req.userId != null;
 
 function isClientInactive(client: CoachClientSummary): boolean {
   const days = client.activity?.daysSinceLastSession;
@@ -68,6 +81,7 @@ export default function CoachInbox() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [showInactiveOnly, setShowInactiveOnly] = useState(false);
 
+  const liveRequests = useMemo(() => requests.filter(hasRequester), [requests]);
   const inactiveCount = useMemo(() => clients.filter(isClientInactive).length, [clients]);
 
   const visibleClients = useMemo(() => {
@@ -86,11 +100,7 @@ export default function CoachInbox() {
       await dispatch(acceptCoachRequest(userId)).unwrap();
       void dispatch(fetchCoachProfile());
     } catch (err: unknown) {
-      const message =
-        typeof err === "object" && err && "message" in err && typeof err.message === "string"
-          ? err.message
-          : "No se pudo aceptar la solicitud";
-      setActionError(message);
+      setActionError(messageOf(err, "No se pudo aceptar la solicitud"));
     } finally {
       setAccepting(null);
     }
@@ -101,14 +111,15 @@ export default function CoachInbox() {
     setActionError(null);
     try {
       await dispatch(rejectCoachRequest(userId)).unwrap();
-    } catch {
-      setActionError("No se pudo rechazar la solicitud");
+    } catch (err: unknown) {
+      setActionError(messageOf(err, "No se pudo rechazar la solicitud"));
     } finally {
       setRejecting(null);
     }
   };
 
-  if (loading) {
+  // El cargador solo cubre la primera carga: aceptar o rechazar también activan `loading`.
+  if (loading && clients.length === 0 && requests.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 gap-3">
         <SmallLoader />
@@ -133,19 +144,19 @@ export default function CoachInbox() {
 
       <CoachInviteCard profile={coachProfile} loading={coachProfileLoading} />
 
-      {coachProfile?.atLimit && requests.length > 0 && (
+      {coachProfile?.atLimit && liveRequests.length > 0 && (
         <p className="text-xs text-[#FF8A80] mb-4 text-center">
           Has alcanzado el límite de clientes. No puedes aceptar nuevas solicitudes.
         </p>
       )}
 
-      {requests.length > 0 && (
+      {liveRequests.length > 0 && (
         <section className="mb-6" aria-labelledby="coach-requests-heading">
           <h2 id="coach-requests-heading" className="text-sm font-semibold text-[#5DD4F7] mb-2">
-            Solicitudes ({requests.length})
+            Solicitudes ({liveRequests.length})
           </h2>
           <div className="space-y-2">
-            {requests.map((req) => {
+            {liveRequests.map((req) => {
               const uid = req.userId._id;
               const busy = accepting === uid || rejecting === uid;
               const acceptDisabled = busy || coachProfile?.atLimit;
@@ -175,6 +186,7 @@ export default function CoachInbox() {
                     <button
                       type="button"
                       disabled={acceptDisabled}
+                      aria-label={`Aceptar a ${req.userId.username}`}
                       onClick={() => void handleAccept(uid)}
                       className="flex-1 min-h-10 rounded-lg bg-[#34C759] text-black text-xs font-semibold flex items-center justify-center gap-1 disabled:opacity-60 touch-manipulation"
                     >
@@ -182,13 +194,14 @@ export default function CoachInbox() {
                         <SmallLoader />
                       ) : (
                         <>
-                          <CheckIcon className="w-4 h-4" /> Aceptar
+                          <CheckIcon className="w-4 h-4" aria-hidden /> Aceptar
                         </>
                       )}
                     </button>
                     <button
                       type="button"
                       disabled={busy}
+                      aria-label={`Rechazar a ${req.userId.username}`}
                       onClick={() => void handleReject(uid)}
                       className="flex-1 min-h-10 rounded-lg border border-[#EF5350]/50 text-[#FF8A80] text-xs font-semibold flex items-center justify-center gap-1 disabled:opacity-60 touch-manipulation"
                     >
@@ -196,7 +209,7 @@ export default function CoachInbox() {
                         <SmallLoader />
                       ) : (
                         <>
-                          <XMarkIcon className="w-4 h-4" /> Rechazar
+                          <XMarkIcon className="w-4 h-4" aria-hidden /> Rechazar
                         </>
                       )}
                     </button>
@@ -217,6 +230,7 @@ export default function CoachInbox() {
           {clients.length > 0 && (
             <button
               type="button"
+              aria-pressed={showInactiveOnly}
               onClick={() => setShowInactiveOnly((v) => !v)}
               className={`text-xs px-2.5 py-1.5 rounded-full border touch-manipulation min-h-9 ${
                 showInactiveOnly ? "border-[#FF8A80]/50 text-[#FF8A80] bg-[#FF8A80]/10" : "border-[#3A3A3A] text-[#888]"
@@ -230,7 +244,7 @@ export default function CoachInbox() {
           <p className="text-sm text-[#888] text-center py-8">
             {showInactiveOnly
               ? "Ningún cliente lleva 7+ días sin entrenar."
-              : requests.length > 0
+              : liveRequests.length > 0
                 ? "Acepta solicitudes para añadir clientes."
                 : "Aún no tienes clientes asignados."}
           </p>

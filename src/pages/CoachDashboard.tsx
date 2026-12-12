@@ -10,7 +10,7 @@ export default function CoachDashboard() {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { token, user, loading: userLoading } = useSelector((state: RootState) => state.user);
-  const { loading: coachLoading } = useSelector((state: RootState) => state.coach);
+  const { loading: coachLoading, clients, requests } = useSelector((state: RootState) => state.coach);
   const { role } = user || {};
 
   useEffect(() => {
@@ -28,7 +28,8 @@ export default function CoachDashboard() {
     };
   }, [token, role, dispatch, navigate]);
 
-  if (userLoading || coachLoading) {
+  // Solo en la primera carga: aceptar o rechazar también activan `loading` y no deben tapar el panel.
+  if ((userLoading && !user) || (coachLoading && clients.length === 0 && requests.length === 0)) {
     return (
       <div className="min-h-screen bg-[#1A1A1A] text-white flex flex-col items-center justify-center">
         <Loader />

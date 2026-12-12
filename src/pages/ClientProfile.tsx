@@ -19,11 +19,17 @@ import ClientNotesEditor from "../components/coach/ClientNotesEditor";
 import { fetchRoutines } from "../store/routineSlice";
 import { selectCoachTemplates } from "../store/selectors";
 
+/** Las acciones rechazadas traen `{ message }` del servidor; si no, un texto genérico. */
+const messageOf = (err: unknown, fallback: string): string =>
+  typeof err === "object" && err && "message" in err && typeof err.message === "string" && err.message
+    ? err.message
+    : fallback;
+
 export default function ClientProfile() {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { clientId } = useParams<{ clientId: string }>();
-  const { selectedClient, clientRoutines, clientProgress, clientProgressLoading, loading } = useSelector(
+  const { selectedClient, clientRoutines, clientProgress, clientProgressLoading } = useSelector(
     (state: RootState) => state.coach
   );
   const coachTemplates = useSelector(selectCoachTemplates);
@@ -31,10 +37,15 @@ export default function ClientProfile() {
   const [assigning, setAssigning] = useState(false);
   const [savingNotes, setSavingNotes] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!clientId) return;
-    dispatch(fetchClientProfile(clientId));
+    setLoadError(null);
+    dispatch(fetchClientProfile(clientId))
+      .unwrap()
+      .catch((err: unknown) => setLoadError(messageOf(err, "No se pudo cargar el cliente")));
     dispatch(fetchClientRoutines(clientId));
     dispatch(fetchClientProgress(clientId));
   }, [clientId, dispatch]);
@@ -49,12 +60,14 @@ export default function ClientProfile() {
     setAssigning(true);
     try {
       await dispatch(assignRoutine({ clientId, routineId, name, message })).unwrap();
-      await dispatch(fetchClientRoutines(clientId)).unwrap();
     } catch (err: unknown) {
-      console.error("Error al asignar la rutina:", err);
+      // La ventana muestra el motivo y sigue abierta para reintentar.
+      throw new Error(messageOf(err, "No se pudo asignar la rutina"));
     } finally {
       setAssigning(false);
     }
+    // La rutina ya está asignada (el slice la añade); refrescar es solo para traerla como la guarda el servidor.
+    void dispatch(fetchClientRoutines(clientId));
   };
 
   const handleSaveNotes = async (payload: { goals: string; notes: string }) => {
@@ -75,17 +88,45 @@ export default function ClientProfile() {
     if (!confirmed) return;
 
     setRemoving(true);
+    setRemoveError(null);
     try {
       await dispatch(removeClient(clientId)).unwrap();
       navigate("/coach");
     } catch (err: unknown) {
-      console.error("Error al eliminar cliente:", err);
+      setRemoveError(messageOf(err, "No se pudo eliminar al cliente"));
     } finally {
       setRemoving(false);
     }
   };
 
-  if (loading || !selectedClient) {
+  const backButton = (
+    <button
+      type="button"
+      onClick={() => navigate("/coach")}
+      className="mb-4 flex items-center gap-1.5 text-sm text-[#B0B0B0] touch-manipulation min-h-10"
+    >
+      <ArrowLeftIcon className="w-5 h-5" aria-hidden /> Clientes
+    </button>
+  );
+
+  // Hasta tener la ficha de este cliente. Asignar o guardar también activan `loading` en el slice,
+  // pero no deben desmontar la página (ni la ventana de asignar).
+  const clientReady = selectedClient && selectedClient._id === clientId;
+
+  if (loadError && !clientReady) {
+    return (
+      <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0]">
+        <div className="p-4 max-w-lg mx-auto w-full">
+          {backButton}
+          <p className="text-sm text-[#FF8A80] text-center py-8" role="alert">
+            {loadError}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!clientReady) {
     return (
       <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col items-center justify-center space-y-3">
         <SmallLoader />
@@ -97,13 +138,7 @@ export default function ClientProfile() {
   return (
     <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col">
       <div className="p-4 max-w-lg mx-auto w-full flex-1 pb-8">
-        <button
-          type="button"
-          onClick={() => navigate("/coach")}
-          className="mb-4 flex items-center gap-1.5 text-sm text-[#B0B0B0] touch-manipulation min-h-10"
-        >
-          <ArrowLeftIcon className="w-5 h-5" /> Clientes
-        </button>
+        {backButton}
 
         <header className="mb-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#34C759]">Cliente</p>
@@ -175,6 +210,11 @@ export default function ClientProfile() {
           >
             {removing ? "Eliminando…" : "Eliminar de mi lista"}
           </Button>
+          {removeError && (
+            <p className="text-xs text-[#FF8A80] mt-2 text-center" role="alert">
+              {removeError}
+            </p>
+          )}
         </section>
       </div>
 
