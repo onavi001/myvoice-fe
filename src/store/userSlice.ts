@@ -1,14 +1,11 @@
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
-import Cookies from "js-cookie";
 import { IUser } from "../models/Users";
 import { apiClient, ApiError } from "../utils/apiClient";
+import { clearAuthToken, readAuthToken, saveAuthToken } from "../utils/tokenStorage";
 import type { RootState } from "./index";
 
-const AUTH_TOKEN_KEY = "token";
 const USER_CACHE_KEY = "mv_user_session";
 export const VERIFY_RATE_LIMIT = "RATE_LIMIT";
-
-const readToken = () => Cookies.get(AUTH_TOKEN_KEY) || localStorage.getItem(AUTH_TOKEN_KEY) || null;
 
 const readCachedUser = (): IUser | null => {
   try {
@@ -27,17 +24,10 @@ const persistUserCache = (user: IUser | null) => {
   sessionStorage.setItem(USER_CACHE_KEY, JSON.stringify(user));
 };
 
-const persistToken = (token: string) => {
-  Cookies.set(AUTH_TOKEN_KEY, token, { expires: 7 });
-  localStorage.setItem(AUTH_TOKEN_KEY, token);
-};
+/** `token` solo viene cuando el backend renovó la sesión (por expirar o token legacy). */
+type VerifyResult = { user: IUser; token?: string };
 
-const clearPersistedToken = () => {
-  Cookies.remove(AUTH_TOKEN_KEY);
-  localStorage.removeItem(AUTH_TOKEN_KEY);
-};
-
-let verifyInFlight: Promise<{ user: IUser }> | null = null;
+let verifyInFlight: Promise<VerifyResult> | null = null;
 let lastVerifyStartedAt = 0;
 const VERIFY_DEBOUNCE_MS = 15_000;
 
@@ -64,7 +54,7 @@ interface ThunkError {
 
 const initialState: UserState = {
   user: readCachedUser(),
-  token: readToken(),
+  token: readAuthToken(),
   loading: false,
   error: null,
 };
@@ -105,7 +95,7 @@ export const loginUser = createAsyncThunk<
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
-    persistToken(data.token);
+    saveAuthToken(data.token);
     persistUserCache(data.user);
     return { user: data.user, token: data.token };
   } catch (error) {
@@ -113,14 +103,14 @@ export const loginUser = createAsyncThunk<
   }
 });
 
-export const verifyUser = createAsyncThunk<{ user: IUser }, void, { rejectValue: string; state: RootState }>(
+export const verifyUser = createAsyncThunk<VerifyResult, void, { rejectValue: string; state: RootState }>(
   "user/verifyUser",
   async (_, { rejectWithValue }) => {
-    const token = readToken();
+    const token = readAuthToken();
     if (!token) return rejectWithValue("No token found");
 
     const runVerify = () =>
-      apiClient<{ user: IUser }>("/api/auth/verify", {
+      apiClient<VerifyResult>("/api/auth/verify", {
         method: "GET",
       });
 
@@ -134,6 +124,7 @@ export const verifyUser = createAsyncThunk<{ user: IUser }, void, { rejectValue:
 
     try {
       const result = await verifyInFlight;
+      if (result.token) saveAuthToken(result.token);
       persistUserCache(result.user);
       return result;
     } catch (error) {
@@ -142,7 +133,7 @@ export const verifyUser = createAsyncThunk<{ user: IUser }, void, { rejectValue:
         return rejectWithValue(VERIFY_RATE_LIMIT);
       }
       if (apiError.status === 401 || apiError.status === 403) {
-        clearPersistedToken();
+        clearAuthToken();
         persistUserCache(null);
       }
       return rejectWithValue(apiError?.message || "Error al verificar sesión");
@@ -150,7 +141,7 @@ export const verifyUser = createAsyncThunk<{ user: IUser }, void, { rejectValue:
   },
   {
     condition: (_, { getState }) => {
-      if (!readToken()) return false;
+      if (!readAuthToken()) return false;
       if (verifyInFlight) return false;
       if (Date.now() - lastVerifyStartedAt < VERIFY_DEBOUNCE_MS) return false;
       if (getState().user.loading) return false;
@@ -181,19 +172,19 @@ const userSlice = createSlice({
       if (action.payload) {
         state.user = action.payload.user;
         state.token = action.payload.token;
-        persistToken(action.payload.token);
+        saveAuthToken(action.payload.token);
         persistUserCache(action.payload.user);
       } else {
         state.user = null;
         state.token = null;
-        clearPersistedToken();
+        clearAuthToken();
         persistUserCache(null);
       }
     },
     logout(state) {
       state.user = null;
       state.token = null;
-      clearPersistedToken();
+      clearAuthToken();
       persistUserCache(null);
     },
     clearUserCoachLink(state) {
@@ -245,9 +236,10 @@ const userSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(verifyUser.fulfilled, (state, action: PayloadAction<{ user: IUser }>) => {
+      .addCase(verifyUser.fulfilled, (state, action: PayloadAction<VerifyResult>) => {
         state.loading = false;
         state.user = action.payload.user;
+        if (action.payload.token) state.token = action.payload.token;
       })
       .addCase(verifyUser.rejected, (state, action) => {
         state.loading = false;
@@ -266,7 +258,7 @@ const userSlice = createSlice({
         state.user = null;
         state.token = null;
         state.error = action.payload as string;
-        clearPersistedToken();
+        clearAuthToken();
         persistUserCache(null);
       });
   },

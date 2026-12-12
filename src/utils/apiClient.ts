@@ -1,4 +1,4 @@
-import Cookies from "js-cookie";
+import { readAuthToken } from "./tokenStorage";
 
 export interface ApiError {
   message: string;
@@ -17,7 +17,6 @@ type RequestOptions = RequestInit & {
   timeoutMs?: number;
 };
 
-const readToken = () => Cookies.get("token") || localStorage.getItem("token") || "";
 const RAW_API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim() || "";
 const DEFAULT_API_BASE_URL = "https://myvoice-be.vercel.app";
 const API_BASE_URL = (RAW_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/+$/, "");
@@ -36,7 +35,7 @@ const resolveApiUrl = (url: string) => {
 
 export async function apiClient<T>(url: string, options: RequestOptions = {}): Promise<T> {
   const { auth = true, headers, timeoutMs, ...rest } = options;
-  const token = readToken();
+  const token = readAuthToken();
 
   const finalHeaders = new Headers(headers || {});
   if (!finalHeaders.has("Content-Type") && rest.body) {

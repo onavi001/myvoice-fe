@@ -10,6 +10,8 @@
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"*.{ts,js}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"*.{ts,js}\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "preview": "vite preview",
     "cap:copy": "npx cap copy",
     "cap:sync": "npx cap sync",
@@ -41,7 +43,6 @@
     "chart.js": "^4.4.8",
     "chartjs-plugin-zoom": "^2.2.0",
     "framer-motion": "^12.6.3",
-    "js-cookie": "^3.0.5",
     "jspdf": "^4.2.1",
     "papaparse": "^5.5.3",
     "pdfjs-dist": "^4.10.38",
@@ -57,7 +58,6 @@
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
     "@eslint/js": "^9.21.0",
-    "@types/js-cookie": "^3.0.6",
     "@types/papaparse": "^5.3.16",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
@@ -68,6 +68,7 @@
     "eslint-plugin-react-hooks": "^5.1.0",
     "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^15.15.0",
+    "jsdom": "^29.1.1",
     "patch-package": "^8.0.1",
     "postcss": "^8.5.3",
     "prettier": "^3.10.2",
@@ -75,6 +76,7 @@
     "typescript": "~5.7.2",
     "typescript-eslint": "^8.24.1",
     "vite": "^6.2.0",
-    "vite-plugin-pwa": "^1.0.0"
+    "vite-plugin-pwa": "^1.0.0",
+    "vitest": "^3.2.7"
   }
 }
