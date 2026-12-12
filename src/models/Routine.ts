@@ -1,5 +1,4 @@
-import { Schema, model, Model } from "mongoose";
-import { IDay } from "./Day";
+import type { IDay } from "./Day";
 
 export interface IRoutine {
   userId: string;
@@ -43,21 +42,3 @@ export interface RoutineData {
   createdAt: string;
   updatedAt: string;
 }
-
-const RoutineSchema: Schema = new Schema<IRoutine>({
-  userId: { type: Schema.Types.String, ref: "User", required: true },
-  name: { type: String, required: true },
-  days: [{ type: Schema.Types.ObjectId, ref: "Day" }],
-  createdAt: { type: Date, default: Date.now },
-  updatedAt: { type: Date, default: Date.now },
-});
-
-let RoutineModel: Model<IRoutine>;
-
-try {
-  RoutineModel = model<IRoutine>("Routine", RoutineSchema);
-} catch {
-  RoutineModel = model<IRoutine>("Routine", RoutineSchema, undefined, { overwriteModels: true });
-}
-
-export default RoutineModel;

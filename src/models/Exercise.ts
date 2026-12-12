@@ -1,5 +1,4 @@
-import { Schema, model, Model } from "mongoose";
-import { IVideo } from "./Video";
+import type { IVideo } from "./Video";
 
 export interface IExercise {
   _id: string;
@@ -17,29 +16,3 @@ export interface IExercise {
   notes?: string;
   circuitId?: string;
 }
-
-const ExerciseSchema: Schema = new Schema<IExercise>({
-  name: { type: String, required: true },
-  muscleGroup: [String],
-  sets: Number,
-  reps: Number,
-  repsUnit: { type: String, enum: ["count", "seconds"], default: "count" },
-  weight: Number,
-  weightUnit: { type: String, enum: ["kg", "lb"], default: "kg" },
-  rest: String,
-  tips: [String],
-  completed: { type: Boolean, default: false },
-  videos: [{ type: Schema.Types.ObjectId, ref: "Video" }],
-  notes: String,
-  circuitId: String,
-});
-
-let ExerciseModel: Model<IExercise>;
-
-try {
-  ExerciseModel = model<IExercise>("Exercise", ExerciseSchema);
-} catch {
-  ExerciseModel = model<IExercise>("Exercise", ExerciseSchema, undefined, { overwriteModels: true });
-}
-
-export default ExerciseModel;
