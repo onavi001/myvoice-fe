@@ -35,7 +35,9 @@ export default function MyCoach() {
     void dispatch(fetchMyCoachOverview());
   }, [token, user?.role, dispatch, navigate]);
 
-  const coachRoutines = routines.filter((r) => r.couchId && user?.coachId && r.couchId === user.coachId);
+  // El coach del resumen está recién cargado; user.coachId solo se renueva al iniciar o verificar la sesión.
+  const currentCoachId = myCoachOverview?.status === "assigned" ? myCoachOverview.coach._id : user?.coachId;
+  const coachRoutines = routines.filter((r) => r.couchId && currentCoachId && r.couchId === currentCoachId);
 
   const pendingAssignments = myCoachOverview?.status === "assigned" ? (myCoachOverview.pendingAssignments ?? []) : [];
 
@@ -77,13 +79,7 @@ export default function MyCoach() {
   }
 
   const goFindCoach = () => navigate("/coaches");
-  const goTrain = () => {
-    if (coachRoutines.length > 0) {
-      navigate("/routine");
-    } else {
-      navigate("/routine");
-    }
-  };
+  const goTrain = () => navigate("/routine");
 
   return (
     <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0]">

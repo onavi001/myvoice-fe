@@ -187,8 +187,11 @@ export default function EditProfile() {
           )}
           <div className="space-y-4">
             <div>
-              <label className="block text-[#E0E0E0] text-base font-medium mb-1">Nombre</label>
+              <label htmlFor="profile-username" className="block text-[#E0E0E0] text-base font-medium mb-1">
+                Nombre
+              </label>
               <Input
+                id="profile-username"
                 name="username"
                 value={formData.username}
                 onChange={handleChange}
@@ -198,8 +201,11 @@ export default function EditProfile() {
               {formErrors.username && <p className="text-red-500 text-sm mt-1">{formErrors.username}</p>}
             </div>
             <div>
-              <label className="block text-[#E0E0E0] text-base font-medium mb-1">Correo</label>
+              <label htmlFor="profile-email" className="block text-[#E0E0E0] text-base font-medium mb-1">
+                Correo
+              </label>
               <Input
+                id="profile-email"
                 name="email"
                 type="email"
                 value={formData.email}
@@ -210,8 +216,11 @@ export default function EditProfile() {
               {formErrors.email && <p className="text-red-500 text-sm mt-1">{formErrors.email}</p>}
             </div>
             <div>
-              <label className="block text-[#E0E0E0] text-base font-medium mb-1">Nueva Contraseña (opcional)</label>
+              <label htmlFor="profile-password" className="block text-[#E0E0E0] text-base font-medium mb-1">
+                Nueva Contraseña (opcional)
+              </label>
               <Input
+                id="profile-password"
                 name="password"
                 type="password"
                 value={formData.password}
@@ -223,8 +232,11 @@ export default function EditProfile() {
             </div>
             {formData.password && (
               <div className="transition-all duration-300">
-                <label className="block text-[#E0E0E0] text-base font-medium mb-1">Contraseña Anterior</label>
+                <label htmlFor="profile-oldPassword" className="block text-[#E0E0E0] text-base font-medium mb-1">
+                  Contraseña Anterior
+                </label>
                 <Input
+                  id="profile-oldPassword"
                   name="oldPassword"
                   type="password"
                   value={formData.oldPassword}
@@ -236,8 +248,11 @@ export default function EditProfile() {
               </div>
             )}
             <div>
-              <label className="block text-[#E0E0E0] text-base font-medium mb-1">Bio</label>
+              <label htmlFor="profile-bio" className="block text-[#E0E0E0] text-base font-medium mb-1">
+                Bio
+              </label>
               <Textarea
+                id="profile-bio"
                 name="bio"
                 value={formData.bio}
                 onChange={handleChange}
@@ -249,8 +264,11 @@ export default function EditProfile() {
             {user.role === "user" && (
               <>
                 <div>
-                  <label className="block text-[#E0E0E0] text-base font-medium mb-1">Objetivos</label>
+                  <label htmlFor="profile-goals" className="block text-[#E0E0E0] text-base font-medium mb-1">
+                    Objetivos
+                  </label>
                   <Input
+                    id="profile-goals"
                     name="goals"
                     value={formData.goals}
                     onChange={handleChange}
@@ -260,8 +278,11 @@ export default function EditProfile() {
                   {formErrors.goals && <p className="text-red-500 text-sm mt-1">{formErrors.goals}</p>}
                 </div>
                 <div>
-                  <label className="block text-[#E0E0E0] text-base font-medium mb-1">Notas</label>
+                  <label htmlFor="profile-notes" className="block text-[#E0E0E0] text-base font-medium mb-1">
+                    Notas
+                  </label>
                   <Textarea
+                    id="profile-notes"
                     name="notes"
                     value={formData.notes}
                     onChange={handleChange}
