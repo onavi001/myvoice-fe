@@ -184,11 +184,7 @@ type Props = {
 
 export default function TrainingProfileFields({ value, onChange, errors, compact }: Props) {
   return (
-    <section
-      className={`space-y-5 rounded-xl border border-[#34C759]/25 bg-[#34C759]/5 ${
-        compact ? "p-3" : "p-4"
-      }`}
-    >
+    <section className={`space-y-5 rounded-xl border border-[#34C759]/25 bg-[#34C759]/5 ${compact ? "p-3" : "p-4"}`}>
       <h2 className="text-sm font-semibold text-[#34C759]">Tu perfil de entrenamiento</h2>
 
       <ChipGroup
@@ -234,15 +230,8 @@ export default function TrainingProfileFields({ value, onChange, errors, compact
           onChange={(v) => onChange("sessionDurationMin", Number(v))}
           options={DURATION_OPTIONS}
         />
-        {errors?.sessionDurationMin && (
-          <p className="text-[#FF8A80] text-xs mt-1">{errors.sessionDurationMin}</p>
-        )}
+        {errors?.sessionDurationMin && <p className="text-[#FF8A80] text-xs mt-1">{errors.sessionDurationMin}</p>}
       </div>
     </section>
   );
-}
-
-export function formatTrainingProfileSummary(profile: TrainingProfileFormValues): string {
-  const sex = profile.biologicalSex === "femenino" ? "Femenino" : "Masculino";
-  return `${sex} · ${profile.heightCm} cm · ${profile.weightKg} kg · ${profile.sessionDurationMin} min/sesión`;
 }

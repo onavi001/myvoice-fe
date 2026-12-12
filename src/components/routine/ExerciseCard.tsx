@@ -39,14 +39,14 @@ export default function ExerciseCard({
   const [openBodyModal, setOpenBodyModal] = useState(false);
   const [musclesToShow, setMusclesToShow] = useState<string[]>([]);
   const hasFetchedVideos = useRef(false);
-  const [editRoutine,setEditRoutine] = useState<boolean>(true);
+  const [editRoutine, setEditRoutine] = useState<boolean>(true);
   useEffect(() => {
     if (selectedRoutineId) {
       const routine = routines.find((r) => r._id.toString() === selectedRoutineId);
       setEditRoutine((routine?.couchId && routine.couchId !== routine?.userId) || false);
     }
-  }, [routines, selectedRoutineId])
-  
+  }, [routines, selectedRoutineId]);
+
   useEffect(() => {
     if (
       isExpanded &&
@@ -122,12 +122,9 @@ export default function ExerciseCard({
 
   const currentExercise = { ...exercise, ...editData };
 
-  const repsForTimer =
-    currentExercise.repsUnit === "seconds" ? Number(currentExercise.reps) : NaN;
+  const repsForTimer = currentExercise.repsUnit === "seconds" ? Number(currentExercise.reps) : NaN;
   const setDurationSeconds =
-    currentExercise.repsUnit === "seconds" &&
-    Number.isFinite(repsForTimer) &&
-    repsForTimer > 0
+    currentExercise.repsUnit === "seconds" && Number.isFinite(repsForTimer) && repsForTimer > 0
       ? Math.floor(repsForTimer)
       : undefined;
 
@@ -169,8 +166,7 @@ export default function ExerciseCard({
               disabled={
                 isTimerActive ||
                 (currentExercise.repsUnit === "seconds" &&
-                  (!Number.isFinite(Number(currentExercise.reps)) ||
-                    Number(currentExercise.reps) <= 0))
+                  (!Number.isFinite(Number(currentExercise.reps)) || Number(currentExercise.reps) <= 0))
               }
             >
               <span>Iniciar ejercicio</span>
@@ -189,9 +185,7 @@ export default function ExerciseCard({
                 >
                   Músculo <EyeIcon className="w-4 h-4 ml-1 shrink-0" />
                 </button>
-                <p className="text-[#FFFFFF] mt-0.5 break-words">
-                  {currentExercise.muscleGroup.join(", ")}
-                </p>
+                <p className="text-[#FFFFFF] mt-0.5 break-words">{currentExercise.muscleGroup.join(", ")}</p>
               </div>
               {currentExercise.tips?.length > 0 ? (
                 <div className="min-w-0">

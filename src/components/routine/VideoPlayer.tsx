@@ -48,9 +48,9 @@ export default function VideoPlayer({ exercise, routineId, dayId, exerciseId }: 
 
     setIsSwitching(true);
     try {
-      const currentIndex = exercise.videos
-        .filter((v): v is IVideo => typeof v === "object" && v !== null)
-        .findIndex((v) => v.isCurrent) ?? 0;
+      const currentIndex =
+        exercise.videos.filter((v): v is IVideo => typeof v === "object" && v !== null).findIndex((v) => v.isCurrent) ??
+        0;
       const newIndex =
         direction === "next"
           ? (currentIndex + 1) % exercise.videos.length
@@ -86,12 +86,7 @@ export default function VideoPlayer({ exercise, routineId, dayId, exerciseId }: 
   const currentVideo = getCurrentVideo();
 
   return (
-    <motion.div
-      className="space-y-2"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-    >
+    <motion.div className="space-y-2" variants={containerVariants} initial="hidden" animate="visible">
       {/* Estado de carga o sin videos */}
       {loading ? (
         <div className="text-center space-y-2">

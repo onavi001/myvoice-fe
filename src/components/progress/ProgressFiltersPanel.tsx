@@ -133,11 +133,13 @@ export default function ProgressFiltersPanel({
                 aria-label="Filter chart by exercise"
               >
                 <option value="all">Todos</option>
-                {exercises.filter((exercise) => exercise).map((exercise) => (
-                  <option key={exercise} value={exercise}>
-                    {exercise}
-                  </option>
-                ))}
+                {exercises
+                  .filter((exercise) => exercise)
+                  .map((exercise) => (
+                    <option key={exercise} value={exercise}>
+                      {exercise}
+                    </option>
+                  ))}
               </select>
             </div>
           )}
@@ -167,4 +169,3 @@ export default function ProgressFiltersPanel({
     </AnimatePresence>
   );
 }
-

@@ -13,9 +13,13 @@ const Toast: React.FC<ToastProps> = ({ message, type, onClose }) => {
   }, [onClose]);
 
   return (
-    <div className={`fixed bottom-4 right-4 p-2 rounded-md text-white ${type === "success" ? "bg-[#34C759]" : "bg-[#EF5350]"}`}>
+    <div
+      className={`fixed bottom-4 right-4 p-2 rounded-md text-white ${type === "success" ? "bg-[#34C759]" : "bg-[#EF5350]"}`}
+    >
       {message}
-      <button onClick={onClose} className="ml-2">×</button>
+      <button onClick={onClose} className="ml-2">
+        ×
+      </button>
     </div>
   );
 };

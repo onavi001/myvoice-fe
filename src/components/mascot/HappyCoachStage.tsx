@@ -27,8 +27,7 @@ export default function HappyCoachStage({
   const features = getHappyCoachFeatures(variant, animated, reduceMotion);
   const blinking = useHappyCoachBlink(features.blink);
 
-  const imgClass =
-    "absolute inset-0 w-full h-full object-contain pointer-events-none select-none";
+  const imgClass = "absolute inset-0 w-full h-full object-contain pointer-events-none select-none";
 
   return (
     <div
@@ -37,14 +36,7 @@ export default function HappyCoachStage({
       role="img"
       aria-label={title}
     >
-      <img
-        src={src}
-        alt={title}
-        className={imgClass}
-        loading="lazy"
-        decoding="async"
-        onError={onError}
-      />
+      <img src={src} alt={title} className={imgClass} loading="lazy" decoding="async" onError={onError} />
       {features.blink ? <HappyBlinkOverlay variant={variant} blinking={blinking} /> : null}
       {features.armFlex ? <HappyCelebrateArmFlex src={src} /> : null}
       {features.tailWag ? <HappyTailOverlay variant={variant} /> : null}

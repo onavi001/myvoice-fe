@@ -1,10 +1,7 @@
 import type { NavigateFunction } from "react-router-dom";
 import type { ProgressAchievement } from "./progressAchievements";
 
-export function navigateForAchievement(
-  navigate: NavigateFunction,
-  achievement: ProgressAchievement
-): boolean {
+export function navigateForAchievement(navigate: NavigateFunction, achievement: ProgressAchievement): boolean {
   if (achievement.action?.kind === "navigate") {
     navigate(achievement.action.path);
     return true;

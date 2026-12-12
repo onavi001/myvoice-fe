@@ -39,7 +39,11 @@ export default function ProgressAddForm({
         aria-label="Toggle add progress form"
       >
         <h3 className="text-base text-[#E0E0E0] flex items-center gap-2">
-          {showAddForm ? <MinusIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <PlusIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+          {showAddForm ? (
+            <MinusIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          ) : (
+            <PlusIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          )}
           {showAddForm ? "Ocultar Formulario" : "Agregar Progreso"}
         </h3>
       </div>
@@ -63,11 +67,13 @@ export default function ProgressAddForm({
                   aria-label="Select exercise"
                 >
                   <option value="">Seleccionar ejercicio</option>
-                  {exercises.filter((exercise) => exercise).map((exercise) => (
-                    <option key={exercise} value={exercise}>
-                      {exercise}
-                    </option>
-                  ))}
+                  {exercises
+                    .filter((exercise) => exercise)
+                    .map((exercise) => (
+                      <option key={exercise} value={exercise}>
+                        {exercise}
+                      </option>
+                    ))}
                 </select>
                 {formErrors.exerciseName && <p className="text-[#E0E0E0] text-xs mt-1">{formErrors.exerciseName}</p>}
               </div>
@@ -189,4 +195,3 @@ export default function ProgressAddForm({
     </div>
   );
 }
-

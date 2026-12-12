@@ -13,7 +13,6 @@ import {
 } from "../components/routine/routineFormUi";
 import { useRoutineEditController } from "../hooks/useRoutineEditController";
 
-
 const RoutineEdit: React.FC = () => {
   const {
     routineId,
@@ -78,9 +77,7 @@ const RoutineEdit: React.FC = () => {
     <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col">
       <div className="p-3 sm:p-6 w-full max-w-4xl mx-auto flex-1">
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4 sm:mb-6">
-          <h1 className="text-xl sm:text-3xl font-bold text-[#FFD700]">
-            Editar Rutina: {routineName || "Sin nombre"}
-          </h1>
+          <h1 className="text-xl sm:text-3xl font-bold text-[#FFD700]">Editar Rutina: {routineName || "Sin nombre"}</h1>
           <Button
             variant="secondary"
             onClick={toggleAll}

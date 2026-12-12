@@ -9,14 +9,19 @@ import Button from "../components/Button";
 import Loader from "../components/Loader";
 import Toast from "../components/Toast";
 import { Line } from "react-chartjs-2";
-import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend } from "chart.js";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+} from "chart.js";
 import zoomPlugin from "chartjs-plugin-zoom";
 import "react-datepicker/dist/react-datepicker.css";
-import {
-  ArrowDownTrayIcon,
-  FunnelIcon,
-  PlusIcon,
-} from "@heroicons/react/24/outline";
+import { ArrowDownTrayIcon, FunnelIcon, PlusIcon } from "@heroicons/react/24/outline";
 import ProgressOverview from "../components/progress/ProgressOverview";
 import ProgressWeekStrip from "../components/progress/ProgressWeekStrip";
 import ProgressRecentSessions from "../components/progress/ProgressRecentSessions";
@@ -35,8 +40,7 @@ export default function Progress() {
   const location = useLocation();
   const navigate = useNavigate();
   const historialRef = useRef<HTMLDivElement>(null);
-  const pageReady =
-    !vm.userLoading && !vm.routineLoading && !vm.progressLoading;
+  const pageReady = !vm.userLoading && !vm.routineLoading && !vm.progressLoading;
 
   const scrollToHistorial = () => {
     historialRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -50,17 +54,14 @@ export default function Progress() {
 
     const state = location.state as ProgressMedalsLocationState | null;
     if (state?.scrollToMedals) {
-      navigate(
-        { pathname: location.pathname, hash: location.hash },
-        { replace: true, state: {} }
-      );
+      navigate({ pathname: location.pathname, hash: location.hash }, { replace: true, state: {} });
     }
   }, [pageReady, location.hash, location.state, location.pathname, navigate]);
 
   if (!pageReady) {
     return (
       <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex items-center justify-center">
-        <Loader/>
+        <Loader />
       </div>
     );
   }
@@ -106,19 +107,13 @@ export default function Progress() {
 
         {vm.activityStrip.some((d) => d.trained) && (
           <div className="mb-4">
-            <ProgressWeekStrip
-              days={vm.activityStrip}
-              trainedCount={vm.activityStripTrainedCount}
-            />
+            <ProgressWeekStrip days={vm.activityStrip} trainedCount={vm.activityStripTrainedCount} />
           </div>
         )}
 
         {vm.recentSessions.length > 0 && (
           <div className="mb-4">
-            <ProgressRecentSessions
-              sessions={vm.recentSessions}
-              onViewAll={scrollToHistorial}
-            />
+            <ProgressRecentSessions sessions={vm.recentSessions} onViewAll={scrollToHistorial} />
           </div>
         )}
 
@@ -181,8 +176,8 @@ export default function Progress() {
         ) : (
           <>
             <p className="text-xs text-[#666] mt-3 mb-2">
-              {vm.sessionGroups.length} {vm.sessionGroups.length === 1 ? "día" : "días"} · toca un día
-              para ver ejercicios
+              {vm.sessionGroups.length} {vm.sessionGroups.length === 1 ? "día" : "días"} · toca un día para ver
+              ejercicios
             </p>
             <div className="mt-2 space-y-2">
               {vm.paginatedSessionGroups.map((group) => (

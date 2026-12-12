@@ -27,13 +27,11 @@ export default function SessionPlanPreview({ formData }: Props) {
             ~{plan.exercisesPerDay} {exerciseLabel} por día según tu perfil
           </p>
           <p className="text-xs text-[#AAA] leading-relaxed">
-            Sesión de {formData.sessionDurationMin} min · IMC {plan.bmi} (
-            {BMI_CATEGORY_LABELS[plan.bmiCategory]}) · ~
+            Sesión de {formData.sessionDurationMin} min · IMC {plan.bmi} ({BMI_CATEGORY_LABELS[plan.bmiCategory]}) · ~
             {Math.round(plan.minutesPerExercise)} min por ejercicio
           </p>
           <p className="text-xs text-[#777] leading-relaxed">
-            La IA usará esta estimación al generar tu rutina (objetivo {formData.goal},{" "}
-            nivel {formData.level}).
+            La IA usará esta estimación al generar tu rutina (objetivo {formData.goal}, nivel {formData.level}).
           </p>
         </>
       ) : null}

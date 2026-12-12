@@ -24,13 +24,7 @@ type Props = {
   onGenerateExercise?: (routineId: string, dayId: string, exerciseId: string) => void;
 };
 
-export default function ExerciseWorkoutDetail({
-  exercise,
-  routineId,
-  dayId,
-  day,
-  onGenerateExercise,
-}: Props) {
+export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day, onGenerateExercise }: Props) {
   const exerciseId = exercise._id.toString();
   const { selectedRoutineId, routines } = useSelector((state: RootState) => state.routine);
   const { loadingVideos, handleSave, handleFetchVideos } = useExerciseActions();
@@ -56,10 +50,7 @@ export default function ExerciseWorkoutDetail({
   }, [routines, selectedRoutineId]);
 
   useEffect(() => {
-    if (
-      !hasFetchedVideos.current &&
-      (!exercise.videos || exercise.videos.length === 0)
-    ) {
+    if (!hasFetchedVideos.current && (!exercise.videos || exercise.videos.length === 0)) {
       handleFetchVideos(exercise.name, routineId, dayId, exerciseId)
         .then(() => {
           hasFetchedVideos.current = true;
@@ -73,12 +64,9 @@ export default function ExerciseWorkoutDetail({
   const currentExercise = { ...exercise, ...editData };
   const hint = getProgressionHint(currentExercise);
 
-  const repsForTimer =
-    currentExercise.repsUnit === "seconds" ? Number(currentExercise.reps) : NaN;
+  const repsForTimer = currentExercise.repsUnit === "seconds" ? Number(currentExercise.reps) : NaN;
   const setDurationSeconds =
-    currentExercise.repsUnit === "seconds" &&
-    Number.isFinite(repsForTimer) &&
-    repsForTimer > 0
+    currentExercise.repsUnit === "seconds" && Number.isFinite(repsForTimer) && repsForTimer > 0
       ? Math.floor(repsForTimer)
       : undefined;
 
@@ -111,9 +99,7 @@ export default function ExerciseWorkoutDetail({
   const formatPrescription = () => {
     const unit = currentExercise.repsUnit === "seconds" ? "s" : " reps";
     const weight =
-      currentExercise.weight > 0
-        ? ` · ${currentExercise.weight} ${currentExercise.weightUnit || "kg"}`
-        : "";
+      currentExercise.weight > 0 ? ` · ${currentExercise.weight} ${currentExercise.weightUnit || "kg"}` : "";
     return `${currentExercise.sets} × ${currentExercise.reps}${unit}${weight}`;
   };
 
@@ -127,9 +113,7 @@ export default function ExerciseWorkoutDetail({
             <p className="text-sm text-[#888] mt-1">Descanso: {currentExercise.rest}s entre series</p>
           ) : null}
           {hint ? (
-            <p className="text-sm text-[#B0B0B0] mt-3 bg-[#1A1A1A] rounded-xl p-3 border border-[#3C3C3C]">
-              {hint}
-            </p>
+            <p className="text-sm text-[#B0B0B0] mt-3 bg-[#1A1A1A] rounded-xl p-3 border border-[#3C3C3C]">{hint}</p>
           ) : null}
           {currentExercise.completed ? (
             <p className="mt-3 text-sm font-semibold text-[#34C759]">✓ Ejercicio completado</p>
@@ -190,9 +174,7 @@ export default function ExerciseWorkoutDetail({
                 Músculo <EyeIcon className="w-4 h-4 ml-1 shrink-0" />
               </button>
               <p className="text-[#FFFFFF] break-words">
-                {(currentExercise.muscleGroup ?? []).length > 0
-                  ? currentExercise.muscleGroup.join(", ")
-                  : "—"}
+                {(currentExercise.muscleGroup ?? []).length > 0 ? currentExercise.muscleGroup.join(", ") : "—"}
               </p>
             </div>
 
@@ -227,12 +209,7 @@ export default function ExerciseWorkoutDetail({
           {loadingVideos ? (
             <SmallLoader classNameLoader="py-6" />
           ) : (
-            <VideoPlayer
-              exercise={exercise}
-              routineId={routineId}
-              dayId={dayId}
-              exerciseId={exerciseId}
-            />
+            <VideoPlayer exercise={exercise} routineId={routineId} dayId={dayId} exerciseId={exerciseId} />
           )}
 
           <div className="grid grid-cols-3 gap-2">

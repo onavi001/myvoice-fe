@@ -35,9 +35,7 @@ export default function GenerateExerciseModal({
       )}
       <div className="max-h-[400px] overflow-y-auto scrollbar-hidden">
         <ul className="space-y-4">
-          {exercises.length === 0 && (
-            <li className="text-sm text-[#B0B0B0] p-2">No hay alternativas disponibles.</li>
-          )}
+          {exercises.length === 0 && <li className="text-sm text-[#B0B0B0] p-2">No hay alternativas disponibles.</li>}
           {exercises.map((exercise, index) => {
             const isExpanded = expandedVideos[index] || false;
             return (
@@ -68,13 +66,14 @@ export default function GenerateExerciseModal({
                     </div>
                   )}
                   {isExpanded && exercise.muscleGroup?.length ? (
-                    <p className="mt-2 text-xs text-[#B0B0B0]">
-                      Músculos: {exercise.muscleGroup.join(", ")}
-                    </p>
+                    <p className="mt-2 text-xs text-[#B0B0B0]">Músculos: {exercise.muscleGroup.join(", ")}</p>
                   ) : null}
                 </div>
                 <Button
-                  onClick={() => {onSelect(exercise); onClose();}}
+                  onClick={() => {
+                    onSelect(exercise);
+                    onClose();
+                  }}
                   className="mt-2 w-full bg-[#34C759] text-black px-2 py-1 rounded-md text-xs hover:bg-[#2ca44e]"
                 >
                   Seleccionar

@@ -27,13 +27,7 @@ export function buildConsistencyInsights(
   now = new Date()
 ): ConsistencyInsight[] {
   const insights: ConsistencyInsight[] = [];
-  const {
-    weekSessionsDone,
-    weekSessionsTotal,
-    dayStreak,
-    weekStreak,
-    nextDayLabel,
-  } = overview;
+  const { weekSessionsDone, weekSessionsTotal, dayStreak, weekStreak, nextDayLabel } = overview;
   const remaining = Math.max(0, weekSessionsTotal - weekSessionsDone);
 
   if (weekSessionsTotal > 0) {
@@ -79,10 +73,7 @@ export function buildConsistencyInsights(
     insights.push({
       id: "week-streak",
       tone: "positive",
-      message:
-        weekStreak === 2
-          ? "2 semanas seguidas entrenando."
-          : `${weekStreak} semanas seguidas entrenando.`,
+      message: weekStreak === 2 ? "2 semanas seguidas entrenando." : `${weekStreak} semanas seguidas entrenando.`,
     });
   }
 
@@ -122,7 +113,16 @@ export function buildConsistencyInsights(
     deduped.push(item);
   }
 
-  const priority = ["week-complete", "week-progress", "inactive", "week-start", "day-streak", "week-streak", "last-7", "no-history"];
+  const priority = [
+    "week-complete",
+    "week-progress",
+    "inactive",
+    "week-start",
+    "day-streak",
+    "week-streak",
+    "last-7",
+    "no-history",
+  ];
   deduped.sort((a, b) => priority.indexOf(a.id) - priority.indexOf(b.id));
 
   return deduped.slice(0, MAX_INSIGHTS);

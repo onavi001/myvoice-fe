@@ -4,13 +4,7 @@ import { RootState } from "../store";
 import { ThunkError } from "../store/routineSlice";
 import { apiClient } from "../utils/apiClient";
 
-import {
-  TrashIcon,
-  XMarkIcon,
-  UserIcon,
-  BoltIcon,
-  PaperAirplaneIcon,
-} from "@heroicons/react/24/solid";
+import { TrashIcon, XMarkIcon, UserIcon, BoltIcon, PaperAirplaneIcon } from "@heroicons/react/24/solid";
 import { useNavigate } from "react-router-dom";
 
 interface Message {
@@ -151,10 +145,7 @@ export default function Chatbot({ onClose }: ChatbotProps) {
         </div>
       </div>
 
-      <div
-        ref={messagesContainerRef}
-        className="max-h-72 space-y-3 overflow-y-auto bg-[#161616] px-4 py-3 sm:max-h-80"
-      >
+      <div ref={messagesContainerRef} className="max-h-72 space-y-3 overflow-y-auto bg-[#161616] px-4 py-3 sm:max-h-80">
         {messages.length > 0 ? (
           messages.map((msg) => (
             <div key={msg.id} className="space-y-2">
@@ -162,9 +153,7 @@ export default function Chatbot({ onClose }: ChatbotProps) {
                 <UserIcon className="h-3.5 w-3.5 text-[#60A5FA]" />
                 Tú
               </div>
-              <div className="rounded-xl bg-[#1F2937] px-3 py-2 text-sm text-[#F3F4F6]">
-                {msg.query}
-              </div>
+              <div className="rounded-xl bg-[#1F2937] px-3 py-2 text-sm text-[#F3F4F6]">{msg.query}</div>
               <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-[#86EFAC]">
                 <BoltIcon className="h-3.5 w-3.5 text-[#34C759]" />
                 AI Coach
@@ -180,9 +169,7 @@ export default function Chatbot({ onClose }: ChatbotProps) {
           </div>
         )}
         {loading && (
-          <div className="rounded-xl bg-[#1A2A1E] px-3 py-2 text-sm text-[#A7F3D0]">
-            AI Coach está escribiendo...
-          </div>
+          <div className="rounded-xl bg-[#1A2A1E] px-3 py-2 text-sm text-[#A7F3D0]">AI Coach está escribiendo...</div>
         )}
       </div>
 
@@ -196,7 +183,9 @@ export default function Chatbot({ onClose }: ChatbotProps) {
           maxLength={MAX_QUERY_LENGTH}
         />
         <div className="flex items-center justify-between">
-          <span className="text-xs text-[#6B7280]">{query.length}/{MAX_QUERY_LENGTH}</span>
+          <span className="text-xs text-[#6B7280]">
+            {query.length}/{MAX_QUERY_LENGTH}
+          </span>
           <button
             type="submit"
             disabled={!canSubmit}

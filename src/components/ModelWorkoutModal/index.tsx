@@ -1,6 +1,6 @@
-import modelImg from '../../../public/maleModel.jpg';
-import React, { useEffect, useMemo, useState } from 'react';
-import { musclesData } from './consts';
+import modelImg from "../../../public/maleModel.jpg";
+import React, { useEffect, useMemo, useState } from "react";
+import { musclesData } from "./consts";
 
 interface Muscle {
   name: string;
@@ -20,8 +20,8 @@ const normalizeText = (text: string): string => {
   return text
     .trim()
     .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
 };
 
 const splitInputMuscle = (input: string): string[] => {
@@ -63,9 +63,7 @@ const ModelWorkoutModal: React.FC<ModelWorkoutModalProps> = ({ isOpen, onClose, 
         const isActive = uniqueRequestedMuscles.some((requestedMuscle) =>
           variants.some(
             (variant) =>
-              variant === requestedMuscle ||
-              variant.includes(requestedMuscle) ||
-              requestedMuscle.includes(variant)
+              variant === requestedMuscle || variant.includes(requestedMuscle) || requestedMuscle.includes(variant)
           )
         );
 
@@ -131,8 +129,8 @@ const ModelWorkoutModal: React.FC<ModelWorkoutModalProps> = ({ isOpen, onClose, 
                   key={index}
                   className={`stroke-gray-600 stroke-1 cursor-pointer transition-all duration-300 ease-in-out ${
                     muscle.active
-                      ? 'fill-green-500/70 hover:fill-green-600/80'
-                      : 'fill-red-500/30 hover:fill-red-600/50'
+                      ? "fill-green-500/70 hover:fill-green-600/80"
+                      : "fill-red-500/30 hover:fill-red-600/50"
                   }`}
                   d={muscle.path}
                   onClick={(e) => handleClick(e, muscle.nameEs)} // Tooltip aparece al hacer clic

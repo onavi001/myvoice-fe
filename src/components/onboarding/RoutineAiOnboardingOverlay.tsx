@@ -145,9 +145,7 @@ export default function RoutineAiOnboardingOverlay({ step, pathname }: Props) {
         />
       )}
 
-      {!config.showSpotlight && (
-        <div className="fixed inset-0 bg-black/78" aria-hidden />
-      )}
+      {!config.showSpotlight && <div className="fixed inset-0 bg-black/78" aria-hidden />}
 
       <div
         className={`relative z-[301] flex flex-col px-4 ${
@@ -156,9 +154,7 @@ export default function RoutineAiOnboardingOverlay({ step, pathname }: Props) {
       >
         <div
           className={`pointer-events-auto w-full max-w-md rounded-2xl border-2 border-[#4A4A4A] bg-[#252525] p-4 sm:p-5 shadow-2xl ${
-            config.showSpotlight
-              ? "fixed left-1/2 -translate-x-1/2 max-h-[min(42vh,320px)] overflow-y-auto"
-              : ""
+            config.showSpotlight ? "fixed left-1/2 -translate-x-1/2 max-h-[min(42vh,320px)] overflow-y-auto" : ""
           }`}
           style={
             config.showSpotlight && rect

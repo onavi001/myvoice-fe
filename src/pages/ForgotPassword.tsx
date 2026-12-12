@@ -2,6 +2,7 @@ import { useState } from "react";
 import Input from "../components/Input";
 import Button from "../components/Button";
 import { useNavigate } from "react-router-dom";
+import { apiClient, type ApiError } from "../utils/apiClient";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -15,20 +16,15 @@ export default function ForgotPassword() {
     setError("");
 
     try {
-      const res = await fetch("/api/auth/forgot-password", {
+      await apiClient<null>("/api/auth/forgot-password", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        auth: false,
         body: JSON.stringify({ email }),
       });
-      const data = await res.json();
-      if (res.ok) {
-        setMessage(data.message);
-        setTimeout(() => navigate("/login"), 3000);
-      } else {
-        setError(data.message);
-      }
-    } catch {
-      setError("Error al enviar la solicitud");
+      setMessage("Si el correo existe, recibirás un enlace para restablecer tu contraseña");
+      setTimeout(() => navigate("/login"), 3000);
+    } catch (err) {
+      setError((err as ApiError).message || "Error al enviar la solicitud");
     }
   };
 
@@ -50,12 +46,7 @@ export default function ForgotPassword() {
               className="mt-1 p-2 w-full border rounded"
             />
           </div>
-          <Button
-            type="submit"
-            
-          >
-            Enviar enlace de restablecimiento
-          </Button>
+          <Button type="submit">Enviar enlace de restablecimiento</Button>
         </form>
         {message && <p className="mt-4 text-green-500">{message}</p>}
         {error && <p className="mt-4 text-red-500">{error}</p>}

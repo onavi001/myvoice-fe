@@ -15,9 +15,7 @@ export default function ProgressConsistencyInsights({ insights }: Props) {
 
   return (
     <div className="space-y-2" aria-label="Insights de constancia">
-      <h3 className="text-xs font-semibold text-[#888] uppercase tracking-wide">
-        Constancia
-      </h3>
+      <h3 className="text-xs font-semibold text-[#888] uppercase tracking-wide">Constancia</h3>
       <ul className="space-y-2">
         {insights.map((insight) => (
           <li

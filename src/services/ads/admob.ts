@@ -1,9 +1,4 @@
-import {
-  AdMob,
-  AdmobConsentStatus,
-  BannerAdPosition,
-  BannerAdSize,
-} from "@capacitor-community/admob";
+import { AdMob, AdmobConsentStatus, BannerAdPosition, BannerAdSize } from "@capacitor-community/admob";
 import {
   ADMOB_TOP_MARGIN_PX,
   getBannerAdUnitId,
@@ -33,10 +28,7 @@ export async function initializeAdMob(): Promise<boolean> {
 
       try {
         let consentInfo = await AdMob.requestConsentInfo();
-        if (
-          consentInfo.isConsentFormAvailable &&
-          consentInfo.status === AdmobConsentStatus.REQUIRED
-        ) {
+        if (consentInfo.isConsentFormAvailable && consentInfo.status === AdmobConsentStatus.REQUIRED) {
           consentInfo = await AdMob.showConsentForm();
         }
         if (!consentInfo.canRequestAds) {

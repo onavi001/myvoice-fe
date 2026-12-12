@@ -26,9 +26,7 @@ export function getMostRecentUnlockedAchievement(
 }
 
 /** Medalla de mayor nivel desbloqueada (fallback sin fechas). */
-export function getHighestTierUnlocked(
-  achievements: ProgressAchievement[]
-): ProgressAchievement | null {
+export function getHighestTierUnlocked(achievements: ProgressAchievement[]): ProgressAchievement | null {
   const unlocked = achievements.filter((a) => a.unlocked);
   if (unlocked.length === 0) return null;
   return [...unlocked].sort((a, b) => TIER_RANK[b.tier] - TIER_RANK[a.tier])[0];
@@ -45,8 +43,5 @@ export function resolveFeaturedAchievement(
     if (picked?.unlocked) return picked;
   }
 
-  return (
-    getMostRecentUnlockedAchievement(achievements, unlockMeta) ??
-    getHighestTierUnlocked(achievements)
-  );
+  return getMostRecentUnlockedAchievement(achievements, unlockMeta) ?? getHighestTierUnlocked(achievements);
 }

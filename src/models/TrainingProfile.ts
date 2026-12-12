@@ -15,21 +15,14 @@ export const DEFAULT_TRAINING_PROFILE: TrainingProfile = {
   sessionDurationMin: 60,
 };
 
-export function mergeTrainingProfile(
-  saved: TrainingProfile | null | undefined
-): TrainingProfile {
+export function mergeTrainingProfile(saved: TrainingProfile | null | undefined): TrainingProfile {
   if (!saved) return { ...DEFAULT_TRAINING_PROFILE };
   return {
-    biologicalSex:
-      saved.biologicalSex === "femenino" ? "femenino" : DEFAULT_TRAINING_PROFILE.biologicalSex,
+    biologicalSex: saved.biologicalSex === "femenino" ? "femenino" : DEFAULT_TRAINING_PROFILE.biologicalSex,
     heightCm:
-      typeof saved.heightCm === "number" && saved.heightCm > 0
-        ? saved.heightCm
-        : DEFAULT_TRAINING_PROFILE.heightCm,
+      typeof saved.heightCm === "number" && saved.heightCm > 0 ? saved.heightCm : DEFAULT_TRAINING_PROFILE.heightCm,
     weightKg:
-      typeof saved.weightKg === "number" && saved.weightKg > 0
-        ? saved.weightKg
-        : DEFAULT_TRAINING_PROFILE.weightKg,
+      typeof saved.weightKg === "number" && saved.weightKg > 0 ? saved.weightKg : DEFAULT_TRAINING_PROFILE.weightKg,
     sessionDurationMin:
       typeof saved.sessionDurationMin === "number" && saved.sessionDurationMin > 0
         ? saved.sessionDurationMin

@@ -14,7 +14,7 @@ import FreemiumGateModal from "../components/FreemiumGateModal";
 import { canUseFeature, UsageFeature } from "../utils/freemium";
 import WebAdBanner from "../components/ads/WebAdBanner";
 import { isWebPlatform } from "../services/ads/admobConfig";
-import { RoutineDayCompleteProvider } from "../contexts/RoutineDayCompleteContext";
+import { RoutineDayCompleteProvider } from "../contexts/RoutineDayCompleteProvider";
 
 export default function RoutinePage() {
   const [workoutModeOpen, setWorkoutModeOpen] = useState(false);
@@ -64,89 +64,77 @@ export default function RoutinePage() {
     return <RoutineEmpty />;
   }
 
-  const replacingExerciseName = selectedDay.exercises.find(
-    (ex) => ex._id === exerciseToReplaceId
-  )?.name;
+  const replacingExerciseName = selectedDay.exercises.find((ex) => ex._id === exerciseToReplaceId)?.name;
 
   return (
     <RoutineDayCompleteProvider>
-    <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col">
-      {loadingGenerate && <FuturisticLoader />}
-      {generateError && (
-        <div className="mx-3 sm:mx-6 mb-3 p-3 rounded-xl bg-[#3d2a2a] border border-[#EF5350] text-sm text-[#FF8A80]">
-          {generateError}
-          <button
-            type="button"
-            className="ml-2 underline"
-            onClick={() => setGenerateError(null)}
-          >
-            Cerrar
-          </button>
+      <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col">
+        {loadingGenerate && <FuturisticLoader />}
+        {generateError && (
+          <div className="mx-3 sm:mx-6 mb-3 p-3 rounded-xl bg-[#3d2a2a] border border-[#EF5350] text-sm text-[#FF8A80]">
+            {generateError}
+            <button type="button" className="ml-2 underline" onClick={() => setGenerateError(null)}>
+              Cerrar
+            </button>
+          </div>
+        )}
+        {(userLoading || loading || routinesLoading) && <Loader />}
+        <div className="p-3 sm:p-6 max-w-full mx-auto flex-1">
+          <RoutineSelector
+            selectedDayId={selectedDayId}
+            setSelectedDayId={setSelectedDayId}
+            setSelectedDay={setSelectedDay}
+          />
+          <CoachRoutineMessage routine={selectedRoutine} />
+          <TodayWorkoutBanner
+            routine={selectedRoutine}
+            onSelectSuggestedDay={(day) => {
+              setSelectedDay(day);
+              setSelectedDayId(day._id.toString());
+            }}
+            onStartWorkout={() => setWorkoutModeOpen(true)}
+          />
+          <RoutineExportActions routine={selectedRoutine} />
+          <RoutineProgressSummary routine={selectedRoutine} day={selectedDay} dayId={selectedDayId} />
+          <ExerciseList
+            day={selectedDay}
+            routineId={selectedRoutine._id.toString()}
+            dayId={selectedDayId}
+            onGenerateExercise={async (rid, did, eid) => {
+              if (!canUseFeature("aiRegenerateExercise")) {
+                setFreemiumFeature("aiRegenerateExercise");
+                return;
+              }
+              await onGenerateExercise(rid, did, eid);
+            }}
+          />
+          {isWebPlatform() && <WebAdBanner />}
         </div>
-      )}
-      {(userLoading || loading || routinesLoading) && <Loader />}
-      <div className="p-3 sm:p-6 max-w-full mx-auto flex-1">
-        <RoutineSelector
-          selectedDayId={selectedDayId}
-          setSelectedDayId={setSelectedDayId}
-          setSelectedDay={setSelectedDay}
+        <GenerateExerciseModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          exercises={generatedExercises}
+          onSelect={onSelectGeneratedExercise}
+          replacingExerciseName={replacingExerciseName}
         />
-        <CoachRoutineMessage routine={selectedRoutine} />
-        <TodayWorkoutBanner
-          routine={selectedRoutine}
-          onSelectSuggestedDay={(day) => {
-            setSelectedDay(day);
-            setSelectedDayId(day._id.toString());
-          }}
-          onStartWorkout={() => setWorkoutModeOpen(true)}
-        />
-        <RoutineExportActions routine={selectedRoutine} />
-        <RoutineProgressSummary
-          routine={selectedRoutine}
-          day={selectedDay}
-          dayId={selectedDayId}
-        />
-        <ExerciseList
-          day={selectedDay}
-          routineId={selectedRoutine._id.toString()}
-          dayId={selectedDayId}
-          onGenerateExercise={async (rid, did, eid) => {
-            if (!canUseFeature("aiRegenerateExercise")) {
-              setFreemiumFeature("aiRegenerateExercise");
-              return;
-            }
-            await onGenerateExercise(rid, did, eid);
-          }}
-        />
-        {isWebPlatform() && <WebAdBanner />}
+        {workoutModeOpen && (
+          <WorkoutMode
+            routine={selectedRoutine}
+            day={selectedDay}
+            dayId={selectedDayId}
+            onClose={() => setWorkoutModeOpen(false)}
+            onGenerateExercise={async (rid, did, eid) => {
+              if (!canUseFeature("aiRegenerateExercise")) {
+                setFreemiumFeature("aiRegenerateExercise");
+                return;
+              }
+              setWorkoutModeOpen(false);
+              await onGenerateExercise(rid, did, eid);
+            }}
+          />
+        )}
+        {freemiumFeature && <FreemiumGateModal feature={freemiumFeature} onClose={() => setFreemiumFeature(null)} />}
       </div>
-      <GenerateExerciseModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        exercises={generatedExercises}
-        onSelect={onSelectGeneratedExercise}
-        replacingExerciseName={replacingExerciseName}
-      />
-      {workoutModeOpen && (
-        <WorkoutMode
-          routine={selectedRoutine}
-          day={selectedDay}
-          dayId={selectedDayId}
-          onClose={() => setWorkoutModeOpen(false)}
-          onGenerateExercise={async (rid, did, eid) => {
-            if (!canUseFeature("aiRegenerateExercise")) {
-              setFreemiumFeature("aiRegenerateExercise");
-              return;
-            }
-            setWorkoutModeOpen(false);
-            await onGenerateExercise(rid, did, eid);
-          }}
-        />
-      )}
-      {freemiumFeature && (
-        <FreemiumGateModal feature={freemiumFeature} onClose={() => setFreemiumFeature(null)} />
-      )}
-    </div>
     </RoutineDayCompleteProvider>
   );
 }

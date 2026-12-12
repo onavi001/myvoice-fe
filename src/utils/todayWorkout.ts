@@ -2,22 +2,10 @@ import { RoutineData } from "../models/Routine";
 import { calculateDayProgress } from "./calculateProgress";
 import { SESSION_COMPLETE_THRESHOLD } from "./planStreak";
 
-const WEEKDAY_NAMES = [
-  "Domingo",
-  "Lunes",
-  "Martes",
-  "Miércoles",
-  "Jueves",
-  "Viernes",
-  "Sábado",
-] as const;
+const WEEKDAY_NAMES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"] as const;
 
 function normalizeDayName(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .trim();
+  return name.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
 }
 
 /** Día sugerido para hoy: nombre de weekday, siguiente incompleto o primero. */

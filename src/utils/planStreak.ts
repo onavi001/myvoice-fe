@@ -64,9 +64,7 @@ function savePlanStreakState(routineId: string, state: PlanStreakState) {
 /** Registra una sesión completada (para rachas de días/semanas y contador semanal). */
 function recordPlanSession(state: PlanStreakState, dayId: string, dayIndex: number): boolean {
   const today = localDateKey(new Date());
-  const alreadyToday = state.completionLog.some(
-    (e) => e.dayId === dayId && localDateKey(new Date(e.at)) === today
-  );
+  const alreadyToday = state.completionLog.some((e) => e.dayId === dayId && localDateKey(new Date(e.at)) === today);
   if (alreadyToday) return false;
   state.completionLog.push({ dayId, dayIndex, at: new Date().toISOString() });
   state.completionLog = state.completionLog.slice(-120);
@@ -173,9 +171,7 @@ export function countWeeklyPlanSessions(
 
   const week = isoWeekKey();
   const entries = log ?? loadPlanStreakState(routine._id.toString()).completionLog;
-  const doneIds = new Set(
-    entries.filter((e) => isoWeekKey(new Date(e.at)) === week).map((e) => e.dayId)
-  );
+  const doneIds = new Set(entries.filter((e) => isoWeekKey(new Date(e.at)) === week).map((e) => e.dayId));
   return { done: doneIds.size, total };
 }
 

@@ -44,20 +44,21 @@ const toThunkError = (error: unknown, fallbackMessage: string): ThunkError => {
 };
 
 // Agregar una entrada de progreso
-export const addProgress = createAsyncThunk<ProgressData, Omit<ProgressData, "_id" | "userId">, { rejectValue: ThunkError }>(
-  "progress/addProgress",
-  async (progressData, { rejectWithValue }) => {
-    try {
-      const data = await apiClient<ProgressData>("/api/progress", {
-        method: "POST",
-        body: JSON.stringify({ ...progressData, date: normalizeProgressDate(progressData.date) }),
-      });
-      return normalizeProgressEntry(data);
-    } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error al agregar progreso"));
-    }
+export const addProgress = createAsyncThunk<
+  ProgressData,
+  Omit<ProgressData, "_id" | "userId">,
+  { rejectValue: ThunkError }
+>("progress/addProgress", async (progressData, { rejectWithValue }) => {
+  try {
+    const data = await apiClient<ProgressData>("/api/progress", {
+      method: "POST",
+      body: JSON.stringify({ ...progressData, date: normalizeProgressDate(progressData.date) }),
+    });
+    return normalizeProgressEntry(data);
+  } catch (error) {
+    return rejectWithValue(toThunkError(error, "Error al agregar progreso"));
   }
-);
+});
 
 // Obtener el progreso del usuario
 export const fetchProgress = createAsyncThunk<
@@ -95,24 +96,21 @@ export const editProgress = createAsyncThunk<
   ProgressData,
   { progressId: string; updatedEntry: Partial<ProgressData> },
   { rejectValue: ThunkError }
->(
-  "progress/editProgress",
-  async ({ progressId, updatedEntry }, { rejectWithValue }) => {
-    try {
-      const serializedEntry = {
-        ...updatedEntry,
-        date: updatedEntry.date ? normalizeProgressDate(updatedEntry.date) : undefined,
-      };
-      const data = await apiClient<ProgressData>(`/api/progress/${progressId}`, {
-        method: "PUT",
-        body: JSON.stringify(serializedEntry),
-      });
-      return normalizeProgressEntry(data);
-    } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error al editar progreso"));
-    }
+>("progress/editProgress", async ({ progressId, updatedEntry }, { rejectWithValue }) => {
+  try {
+    const serializedEntry = {
+      ...updatedEntry,
+      date: updatedEntry.date ? normalizeProgressDate(updatedEntry.date) : undefined,
+    };
+    const data = await apiClient<ProgressData>(`/api/progress/${progressId}`, {
+      method: "PUT",
+      body: JSON.stringify(serializedEntry),
+    });
+    return normalizeProgressEntry(data);
+  } catch (error) {
+    return rejectWithValue(toThunkError(error, "Error al editar progreso"));
   }
-);
+});
 
 // Eliminar una entrada de progreso
 export const deleteProgress = createAsyncThunk<string, string, { rejectValue: ThunkError }>(

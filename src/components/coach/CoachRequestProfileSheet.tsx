@@ -5,10 +5,7 @@ import Textarea from "../Textarea";
 import { SmallLoader } from "../Loader";
 import TrainingProfileFields from "../training/TrainingProfileFields";
 import type { TrainingProfileFormValues } from "../training/TrainingProfileFields";
-import {
-  type CoachRequestProfileForm,
-  validateCoachRequestProfile,
-} from "../../utils/coachRequestProfile";
+import { type CoachRequestProfileForm, validateCoachRequestProfile } from "../../utils/coachRequestProfile";
 
 type Props = {
   open: boolean;
@@ -77,8 +74,8 @@ export default function CoachRequestProfileSheet({
   return (
     <BottomSheet open={open} onClose={onClose} title={title}>
       <p className="text-sm text-[#B0B0B0] mb-4 leading-relaxed">
-        Tu coach verá esta información para personalizar tu entrenamiento. Revisa o completa los datos
-        antes de enviar la solicitud.
+        Tu coach verá esta información para personalizar tu entrenamiento. Revisa o completa los datos antes de enviar
+        la solicitud.
       </p>
 
       {(error || submitError) && (
@@ -133,9 +130,7 @@ export default function CoachRequestProfileSheet({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#E0E0E0] mb-1">
-              Notas para tu coach
-            </label>
+            <label className="block text-sm font-medium text-[#E0E0E0] mb-1">Notas para tu coach</label>
             <Textarea
               name="notes"
               value={form.notes}

@@ -16,8 +16,7 @@ export type RoutineShareCopy = {
 };
 
 export function getRoutineShareCopy(ctx: RoutineShareContext): RoutineShareCopy {
-  const exerciseLabel =
-    ctx.exerciseCount === 1 ? "1 ejercicio" : `${ctx.exerciseCount} ejercicios`;
+  const exerciseLabel = ctx.exerciseCount === 1 ? "1 ejercicio" : `${ctx.exerciseCount} ejercicios`;
 
   return {
     headline: `Sesión completada · ${APP_NAME}`,

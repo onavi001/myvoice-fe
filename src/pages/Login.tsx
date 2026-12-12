@@ -169,22 +169,14 @@ export default function Login() {
               >
                 {isRegister ? "¿Ya tienes cuenta? Inicia sesión" : "¿No tienes cuenta? Regístrate"}
               </button>
-              <Link
-                to="/forgot-password"
-                className="block w-full text-center hover:text-[#34C759] transition-colors"
-              >
+              <Link to="/forgot-password" className="block w-full text-center hover:text-[#34C759] transition-colors">
                 ¿Olvidaste tu contraseña?
               </Link>
             </motion.div>
           </div>
 
           {/* Imagen decorativa */}
-          <motion.div
-            className="flex-1 hidden md:block"
-            variants={imageVariants}
-            initial="hidden"
-            animate="visible"
-          >
+          <motion.div className="flex-1 hidden md:block" variants={imageVariants} initial="hidden" animate="visible">
             <img
               src={gymAI}
               alt="Persona entrenando"

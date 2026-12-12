@@ -3,11 +3,7 @@ import { ArrowDownTrayIcon, ShareIcon } from "@heroicons/react/24/outline";
 import Button from "../Button";
 import Toast from "../Toast";
 import { RoutineData } from "../../models/Routine";
-import {
-  downloadRoutineAsPdf,
-  downloadRoutineAsText,
-  shareRoutine,
-} from "../../utils/routineExport";
+import { downloadRoutineAsPdf, downloadRoutineAsText, shareRoutine } from "../../utils/routineExport";
 
 type ToastState = { message: string; type: "success" | "error" } | null;
 

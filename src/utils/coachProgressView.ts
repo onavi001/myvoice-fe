@@ -43,10 +43,7 @@ function latestCompletedSession(progress: ProgressData[]): string | null {
   return latest ? latest.toISOString() : null;
 }
 
-export function buildCoachClientDashboard(
-  progress: ProgressData[],
-  routines: RoutineData[]
-): CoachClientDashboard {
+export function buildCoachClientDashboard(progress: ProgressData[], routines: RoutineData[]): CoachClientDashboard {
   const globalLog = buildGlobalSessionLog(progress, routines);
   const activityStreaks = computeActivityStreaks(globalLog);
   const primaryRoutine = pickPrimaryRoutine(routines);
@@ -66,9 +63,7 @@ export function buildCoachClientDashboard(
 
   const weekProgressPct =
     routines.length > 0
-      ? Math.round(
-          routines.reduce((sum, routine) => sum + calculateWeekProgress(routine), 0) / routines.length
-        )
+      ? Math.round(routines.reduce((sum, routine) => sum + calculateWeekProgress(routine), 0) / routines.length)
       : 0;
 
   const stats = buildCoachAchievementStats(progress, routines);

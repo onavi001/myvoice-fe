@@ -71,11 +71,7 @@ export function getTopExerciseInPeriod(progress: ProgressData[]): string | null 
   return top;
 }
 
-export function buildActivityStrip(
-  progress: ProgressData[],
-  spanDays = 14,
-  now = new Date()
-): ActivityStripDay[] {
+export function buildActivityStrip(progress: ProgressData[], spanDays = 14, now = new Date()): ActivityStripDay[] {
   const trained = new Set<string>();
   for (const entry of progress) {
     if (!entry.completed) continue;
@@ -109,9 +105,7 @@ export function groupProgressByDay(entries: ProgressData[]): DaySessionGroup[] {
 
   return [...map.entries()]
     .map(([dateKey, list]) => {
-      const sorted = [...list].sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-      );
+      const sorted = [...list].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
       const date = new Date(sorted[0].date);
       return {
         dateKey,

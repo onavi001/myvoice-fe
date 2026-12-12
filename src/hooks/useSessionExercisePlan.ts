@@ -5,13 +5,7 @@ import { apiClient } from "../utils/apiClient";
 
 type PlanInput = Pick<
   RoutineAIFormData,
-  | "biologicalSex"
-  | "heightCm"
-  | "weightKg"
-  | "sessionDurationMin"
-  | "goal"
-  | "level"
-  | "equipment"
+  "biologicalSex" | "heightCm" | "weightKg" | "sessionDurationMin" | "goal" | "level" | "equipment"
 >;
 
 export function useSessionExercisePlan(formData: PlanInput, enabled = true) {

@@ -17,13 +17,7 @@ import Select from "../components/Select";
 import Loader from "../components/Loader";
 import Toast from "../components/Toast";
 import { motion } from "framer-motion";
-import {
-  ArrowLeftIcon,
-  CheckIcon,
-  XMarkIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-} from "@heroicons/react/24/outline";
+import { ArrowLeftIcon, CheckIcon, XMarkIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { ThunkError } from "../store/userManagementSlice";
 import AdminFeedbackSection from "../components/admin/AdminFeedbackSection";
 
@@ -67,15 +61,12 @@ const Admin: React.FC = () => {
     setCurrentPage(1);
   };
 
-  const handleEditChange = useCallback(
-    (userId: string, field: keyof UserEditData, value: string) => {
-      setEditData((prev) => ({
-        ...prev,
-        [userId]: { ...prev[userId], [field]: value },
-      }));
-    },
-    []
-  );
+  const handleEditChange = useCallback((userId: string, field: keyof UserEditData, value: string) => {
+    setEditData((prev) => ({
+      ...prev,
+      [userId]: { ...prev[userId], [field]: value },
+    }));
+  }, []);
 
   const handleSaveUser = async (userId: string) => {
     const user = users.find((u) => u._id === userId);
@@ -159,10 +150,7 @@ const Admin: React.FC = () => {
   }, [requests]);
 
   const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
-  const paginatedUsers = filteredUsers.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  const paginatedUsers = filteredUsers.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
     <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col">
@@ -192,16 +180,14 @@ const Admin: React.FC = () => {
 
         {loading && (
           <div className="flex justify-center">
-            <Loader/>
+            <Loader />
           </div>
         )}
 
         <div className="space-y-4">
           <h2 className="text-base sm:text-lg text-[#E0E0E0]">Usuarios</h2>
           {filteredUsers.length === 0 ? (
-            <p className="text-[#B0B0B0] text-xs sm:text-sm text-center">
-              No se encontraron usuarios.
-            </p>
+            <p className="text-[#B0B0B0] text-xs sm:text-sm text-center">No se encontraron usuarios.</p>
           ) : (
             <>
               <div className="space-y-2">
@@ -216,44 +202,32 @@ const Admin: React.FC = () => {
                   >
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
                       <div>
-                        <label className="block text-xs sm:text-sm text-[#E0E0E0]">
-                          Nombre
-                        </label>
+                        <label className="block text-xs sm:text-sm text-[#E0E0E0]">Nombre</label>
                         <Input
                           name="name"
                           type="text"
                           value={editData[user._id]?.userName ?? user.username}
-                          onChange={(e) =>
-                            handleEditChange(user._id, "userName", e.target.value)
-                          }
+                          onChange={(e) => handleEditChange(user._id, "userName", e.target.value)}
                           className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                           aria-label={`Edit name for ${user.username}`}
                         />
                       </div>
                       <div>
-                        <label className="block text-xs sm:text-sm text-[#E0E0E0]">
-                          Email
-                        </label>
+                        <label className="block text-xs sm:text-sm text-[#E0E0E0]">Email</label>
                         <Input
                           name="email"
                           type="email"
                           value={editData[user._id]?.email ?? user.email}
-                          onChange={(e) =>
-                            handleEditChange(user._id, "email", e.target.value)
-                          }
+                          onChange={(e) => handleEditChange(user._id, "email", e.target.value)}
                           className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                           aria-label={`Edit email for ${user.username}`}
                         />
                       </div>
                       <div>
-                        <label className="block text-xs sm:text-sm text-[#E0E0E0]">
-                          Rol
-                        </label>
+                        <label className="block text-xs sm:text-sm text-[#E0E0E0]">Rol</label>
                         <Select
                           value={editData[user._id]?.role ?? user.role}
-                          onChange={(e) =>
-                            handleEditChange(user._id, "role", e.target.value)
-                          }
+                          onChange={(e) => handleEditChange(user._id, "role", e.target.value)}
                           className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto"
                           aria-label={`Edit role for ${user.username}`}
                         >
@@ -270,7 +244,7 @@ const Admin: React.FC = () => {
                       aria-label={`Save changes for ${user.username}`}
                     >
                       {savingUser[user._id] ? (
-                        <Loader/>
+                        <Loader />
                       ) : (
                         <>
                           <CheckIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -298,15 +272,11 @@ const Admin: React.FC = () => {
                       <option value="10">10</option>
                       <option value="20">20</option>
                     </select>
-                    <span className="text-xs sm:text-sm text-[#B0B0B0]">
-                      por página
-                    </span>
+                    <span className="text-xs sm:text-sm text-[#B0B0B0]">por página</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Button
-                      onClick={() =>
-                        setCurrentPage((prev) => Math.max(prev - 1, 1))
-                      }
+                      onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                       disabled={currentPage === 1}
                       className="p-1.5 sm:p-2 bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg disabled:opacity-50 text-xs sm:text-sm min-h-10 sm:min-h-12 transition-colors flex items-center justify-center gap-2"
                       aria-label="Previous page"
@@ -319,19 +289,14 @@ const Admin: React.FC = () => {
                       value={currentPage}
                       onChange={(e) => {
                         const page = Number(e.target.value);
-                        if (page >= 1 && page <= totalPages)
-                          setCurrentPage(page);
+                        if (page >= 1 && page <= totalPages) setCurrentPage(page);
                       }}
                       className="w-16 bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm text-center h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                       aria-label="Jump to page"
                     />
-                    <span className="text-xs sm:text-sm text-[#B0B0B0]">
-                      de {totalPages}
-                    </span>
+                    <span className="text-xs sm:text-sm text-[#B0B0B0]">de {totalPages}</span>
                     <Button
-                      onClick={() =>
-                        setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-                      }
+                      onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
                       disabled={currentPage === totalPages}
                       className="p-1.5 sm:p-2 bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg disabled:opacity-50 text-xs sm:text-sm min-h-10 sm:min-h-12 transition-colors flex items-center justify-center gap-2"
                       aria-label="Next page"
@@ -344,13 +309,9 @@ const Admin: React.FC = () => {
             </>
           )}
 
-          <h2 className="text-base sm:text-lg text-[#E0E0E0] mt-6">
-            Solicitudes de Coach
-          </h2>
+          <h2 className="text-base sm:text-lg text-[#E0E0E0] mt-6">Solicitudes de Coach</h2>
           {filteredRequests.length === 0 ? (
-            <p className="text-[#B0B0B0] text-xs sm:text-sm text-center">
-              No hay solicitudes pendientes.
-            </p>
+            <p className="text-[#B0B0B0] text-xs sm:text-sm text-center">No hay solicitudes pendientes.</p>
           ) : (
             <div className="space-y-2">
               {filteredRequests.map((request) => (
@@ -374,9 +335,7 @@ const Admin: React.FC = () => {
                       </span>
                     </div>
                     <div>
-                      <label className="block text-xs sm:text-sm text-[#E0E0E0]">
-                        Mensaje
-                      </label>
+                      <label className="block text-xs sm:text-sm text-[#E0E0E0]">Mensaje</label>
                       <textarea
                         value={request.message}
                         readOnly
@@ -392,7 +351,7 @@ const Admin: React.FC = () => {
                         aria-label={`Approve coach request from ${request.userId.username}`}
                       >
                         {processingRequest[request._id] ? (
-                          <Loader/>
+                          <Loader />
                         ) : (
                           <>
                             <CheckIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -407,7 +366,7 @@ const Admin: React.FC = () => {
                         aria-label={`Reject coach request from ${request.userId.username}`}
                       >
                         {processingRequest[request._id] ? (
-                          <Loader/>
+                          <Loader />
                         ) : (
                           <>
                             <XMarkIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -424,13 +383,7 @@ const Admin: React.FC = () => {
 
           <AdminFeedbackSection onUnauthorized={handleUnauthorized} />
 
-          {toast && (
-            <Toast
-              type={toast.variant}
-              message={toast.message}
-              onClose={() => setToast(null)}
-            />
-          )}
+          {toast && <Toast type={toast.variant} message={toast.message} onClose={() => setToast(null)} />}
         </div>
       </div>
     </div>

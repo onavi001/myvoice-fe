@@ -48,9 +48,7 @@ export default function RoutineAIDraftEditor({ routine, onChange }: Props) {
           ? d
           : {
               ...d,
-              exercises: d.exercises.map((ex) =>
-                ex._id === exerciseId ? { ...ex, ...patch } : ex
-              ),
+              exercises: d.exercises.map((ex) => (ex._id === exerciseId ? { ...ex, ...patch } : ex)),
             }
       ),
     });
@@ -120,10 +118,7 @@ export default function RoutineAIDraftEditor({ routine, onChange }: Props) {
       {routine.days.map((day, dayIndex) => {
         const isOpen = openDays[day._id] ?? false;
         return (
-          <section
-            key={day._id}
-            className="rounded-xl border border-[#4A4A4A] bg-[#252525] overflow-hidden"
-          >
+          <section key={day._id} className="rounded-xl border border-[#4A4A4A] bg-[#252525] overflow-hidden">
             <button
               type="button"
               onClick={() => toggleDay(day._id)}
@@ -132,9 +127,7 @@ export default function RoutineAIDraftEditor({ routine, onChange }: Props) {
               <span className="font-semibold text-[#34C759] text-base truncate">
                 {day.dayName || `Día ${dayIndex + 1}`}
               </span>
-              <span className="text-xs text-[#B0B0B0] shrink-0">
-                {day.exercises.length} ejercicios
-              </span>
+              <span className="text-xs text-[#B0B0B0] shrink-0">{day.exercises.length} ejercicios</span>
               {isOpen ? (
                 <ChevronUpIcon className="w-5 h-5 text-[#34C759] shrink-0" />
               ) : (
@@ -160,9 +153,7 @@ export default function RoutineAIDraftEditor({ routine, onChange }: Props) {
                     name={`muscles-${day._id}`}
                     type="text"
                     value={formatListField(day.musclesWorked)}
-                    onChange={(e) =>
-                      updateDay(day._id, { musclesWorked: splitCsv(e.target.value) })
-                    }
+                    onChange={(e) => updateDay(day._id, { musclesWorked: splitCsv(e.target.value) })}
                     className={FIELD}
                   />
                 </div>
@@ -172,9 +163,7 @@ export default function RoutineAIDraftEditor({ routine, onChange }: Props) {
                     name={`warmup-${day._id}`}
                     type="text"
                     value={formatListField(day.warmupOptions)}
-                    onChange={(e) =>
-                      updateDay(day._id, { warmupOptions: splitCsv(e.target.value) })
-                    }
+                    onChange={(e) => updateDay(day._id, { warmupOptions: splitCsv(e.target.value) })}
                     className={FIELD}
                   />
                 </div>
@@ -191,10 +180,7 @@ export default function RoutineAIDraftEditor({ routine, onChange }: Props) {
                 <div className="space-y-3">
                   <h4 className="text-sm font-semibold text-[#E0E0E0]">Ejercicios</h4>
                   {day.exercises.map((ex, exIndex) => (
-                    <div
-                      key={ex._id}
-                      className="rounded-xl border border-[#3C3C3C] bg-[#222] p-3 space-y-3"
-                    >
+                    <div key={ex._id} className="rounded-xl border border-[#3C3C3C] bg-[#222] p-3 space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <span className="text-xs text-[#888]">#{exIndex + 1}</span>
                         {day.exercises.length > 1 && (
@@ -214,9 +200,7 @@ export default function RoutineAIDraftEditor({ routine, onChange }: Props) {
                           name={`ex-name-${ex._id}`}
                           type="text"
                           value={ex.name}
-                          onChange={(e) =>
-                            updateExercise(day._id, ex._id, { name: e.target.value })
-                          }
+                          onChange={(e) => updateExercise(day._id, ex._id, { name: e.target.value })}
                           className={FIELD}
                         />
                       </div>
@@ -276,9 +260,7 @@ export default function RoutineAIDraftEditor({ routine, onChange }: Props) {
                             type="text"
                             inputMode="numeric"
                             value={ex.rest}
-                            onChange={(e) =>
-                              updateExercise(day._id, ex._id, { rest: e.target.value })
-                            }
+                            onChange={(e) => updateExercise(day._id, ex._id, { rest: e.target.value })}
                             className={FIELD}
                           />
                         </div>

@@ -5,9 +5,7 @@ const HIGHLIGHT_CLASS = "mv-medals-scroll-highlight";
 /**
  * Desplaza hasta la sección de medallas. Reintenta hasta que el nodo exista en el DOM.
  */
-export function scrollToProgressMedalsSection(
-  options: { maxAttempts?: number; intervalMs?: number } = {}
-): void {
+export function scrollToProgressMedalsSection(options: { maxAttempts?: number; intervalMs?: number } = {}): void {
   const { maxAttempts = 20, intervalMs = 120 } = options;
   let attempts = 0;
 
@@ -36,10 +34,7 @@ export type ProgressMedalsLocationState = {
   scrollToMedals?: boolean;
 };
 
-export function shouldScrollToProgressMedals(
-  hash: string,
-  state: unknown
-): boolean {
+export function shouldScrollToProgressMedals(hash: string, state: unknown): boolean {
   if (hash === `#${PROGRESS_MEDALS_HASH}`) return true;
   const s = state as ProgressMedalsLocationState | null;
   return Boolean(s?.scrollToMedals);

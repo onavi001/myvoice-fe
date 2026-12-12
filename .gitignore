@@ -30,3 +30,7 @@ keystores/
 *.jks
 *.keystore
 android/.gradle-local/
+
+# Android release bundles
+*.aab
+*.apk

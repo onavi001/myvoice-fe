@@ -57,13 +57,8 @@ export default function RoutineCompleteCelebrate({ dayName, exerciseCount, onDis
         </div>
 
         <div className="px-4 pb-2 -mt-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#34C759] text-center">
-            ¡Felicidades!
-          </p>
-          <h2
-            id="routine-complete-title"
-            className="text-xl sm:text-2xl font-bold text-[#E0E0E0] text-center mt-1"
-          >
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#34C759] text-center">¡Felicidades!</p>
+          <h2 id="routine-complete-title" className="text-xl sm:text-2xl font-bold text-[#E0E0E0] text-center mt-1">
             Terminaste tu rutina
           </h2>
           <p className="text-sm text-[#B0B0B0] text-center mt-1">{dayName}</p>
@@ -73,13 +68,7 @@ export default function RoutineCompleteCelebrate({ dayName, exerciseCount, onDis
         </div>
 
         <div className="px-2 py-2">
-          <HappyCoach
-            variant="celebrate"
-            size="lg"
-            layout="stacked"
-            messageKey="workoutDayComplete"
-            animated={false}
-          />
+          <HappyCoach variant="celebrate" size="lg" layout="stacked" messageKey="workoutDayComplete" animated={false} />
         </div>
 
         <div className="px-4 pb-4 space-y-2">
@@ -106,12 +95,7 @@ export default function RoutineCompleteCelebrate({ dayName, exerciseCount, onDis
             </p>
           ) : null}
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onDismiss}
-            className="w-full min-h-11 rounded-xl text-sm"
-          >
+          <Button type="button" variant="outline" onClick={onDismiss} className="w-full min-h-11 rounded-xl text-sm">
             Continuar
           </Button>
         </div>

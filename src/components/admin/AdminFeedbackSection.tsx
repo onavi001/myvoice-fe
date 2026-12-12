@@ -142,9 +142,7 @@ export default function AdminFeedbackSection({ onUnauthorized }: Props) {
         </p>
       ) : filteredItems.length === 0 ? (
         <p className="text-[#B0B0B0] text-xs sm:text-sm text-center py-4">
-          {items.length === 0
-            ? "Aún no hay comentarios enviados."
-            : "Ningún comentario coincide con el filtro."}
+          {items.length === 0 ? "Aún no hay comentarios enviados." : "Ningún comentario coincide con el filtro."}
         </p>
       ) : (
         <div className="space-y-2">
@@ -164,9 +162,7 @@ export default function AdminFeedbackSection({ onUnauthorized }: Props) {
                 <div className="min-w-0">
                   <p className="text-xs sm:text-sm text-[#E0E0E0] font-medium truncate">
                     {item.username || "Usuario"}
-                    {item.email ? (
-                      <span className="text-[#B0B0B0] font-normal"> · {item.email}</span>
-                    ) : null}
+                    {item.email ? <span className="text-[#B0B0B0] font-normal"> · {item.email}</span> : null}
                   </p>
                   <p className="text-[10px] sm:text-xs text-[#B0B0B0]">{formatDate(item.createdAt)}</p>
                 </div>

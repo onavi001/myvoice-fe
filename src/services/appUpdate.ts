@@ -9,9 +9,7 @@ export type AppVersionPayload = {
   storeUrl: string;
 };
 
-export async function fetchAppVersionConfig(
-  platform: "android" | "ios"
-): Promise<AppVersionPayload> {
+export async function fetchAppVersionConfig(platform: "android" | "ios"): Promise<AppVersionPayload> {
   return apiClient<AppVersionPayload>(`/api/app/version?platform=${platform}`, {
     auth: false,
   });
@@ -21,9 +19,7 @@ const PLAY_MARKET_PREFIX = "market://details?id=";
 const ANDROID_PACKAGE = "com.onavi001.myvoicefit";
 
 export function openAppStore(storeUrl: string): void {
-  const webUrl =
-    storeUrl.trim() ||
-    `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
+  const webUrl = storeUrl.trim() || `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
 
   const marketUrl = `${PLAY_MARKET_PREFIX}${ANDROID_PACKAGE}`;
 

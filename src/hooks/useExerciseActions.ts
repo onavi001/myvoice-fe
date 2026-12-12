@@ -17,10 +17,7 @@ import { apiClient, ApiError } from "../utils/apiClient";
 import { normalizeApiErrorMessage } from "../utils/apiErrors";
 import { calculateDayProgress, isDayFullyComplete } from "../utils/calculateProgress";
 import { useRoutineDayCompleteNotify } from "../contexts/RoutineDayCompleteContext";
-import {
-  SESSION_COMPLETE_THRESHOLD,
-  updatePlanStreakOnSessionComplete,
-} from "../utils/planStreak";
+import { SESSION_COMPLETE_THRESHOLD, updatePlanStreakOnSessionComplete } from "../utils/planStreak";
 import { canUseFeature, recordFeatureUsage, isProUser } from "../utils/freemium";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -34,7 +31,7 @@ export default function useExerciseActions() {
   const navigate = useNavigate();
   const { routines, selectedRoutineId } = useSelector((state: RootState) => state.routine);
   const { user, token } = useSelector((state: RootState) => state.user);
-  
+
   const [loadingVideos, setLoadingVideos] = useState(false);
 
   const handleSave = async (routineId: string, dayId: string, exerciseId: string, editData: Partial<IExercise>) => {
@@ -284,12 +281,7 @@ export default function useExerciseActions() {
     }
   };
 
-  const handleRegenerateVideos = async (
-    searchQuery: string,
-    routineId: string,
-    dayId: string,
-    exerciseId: string
-  ) => {
+  const handleRegenerateVideos = async (searchQuery: string, routineId: string, dayId: string, exerciseId: string) => {
     if (!token) {
       navigate("/login");
       return;

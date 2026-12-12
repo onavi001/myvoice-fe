@@ -19,11 +19,7 @@ import {
   ROUTINE_FORM_FOOTER,
   ROUTINE_FORM_FOOTER_INNER,
 } from "../components/routine/routineFormUi";
-import {
-  formatListField,
-  normalizeDayListFields,
-  parseListFieldInput,
-} from "../utils/listFieldInput";
+import { formatListField, normalizeDayListFields, parseListFieldInput } from "../utils/listFieldInput";
 
 interface ExerciseFormData extends IExercise {
   isOpen: boolean;
@@ -100,9 +96,7 @@ const RoutineForm: React.FC = () => {
   const handleDeleteExercise = useCallback((dayIndex: number, exerciseId: string) => {
     setDays((prev) => {
       const updatedDays = structuredClone(prev);
-      updatedDays[dayIndex].exercises = updatedDays[dayIndex].exercises.filter(
-        (ex) => ex._id !== exerciseId
-      );
+      updatedDays[dayIndex].exercises = updatedDays[dayIndex].exercises.filter((ex) => ex._id !== exerciseId);
       return updatedDays;
     });
   }, []);
@@ -160,8 +154,7 @@ const RoutineForm: React.FC = () => {
       const updatedDays = structuredClone(prev);
       const exerciseIndex = updatedDays[dayIndex].exercises.findIndex((ex) => ex._id === exerciseId);
       if (exerciseIndex !== -1) {
-        updatedDays[dayIndex].exercises[exerciseIndex].isOpen =
-          !updatedDays[dayIndex].exercises[exerciseIndex].isOpen;
+        updatedDays[dayIndex].exercises[exerciseIndex].isOpen = !updatedDays[dayIndex].exercises[exerciseIndex].isOpen;
       }
       return updatedDays;
     });
@@ -184,13 +177,16 @@ const RoutineForm: React.FC = () => {
     });
   }, []);
 
-  const getCircuitIdsForDay = useCallback((dayIndex: number) => {
-    const circuitIds = new Set<string>();
-    days[dayIndex]?.exercises.forEach((ex) => {
-      if (ex.circuitId) circuitIds.add(ex.circuitId);
-    });
-    return Array.from(circuitIds);
-  }, [days]);
+  const getCircuitIdsForDay = useCallback(
+    (dayIndex: number) => {
+      const circuitIds = new Set<string>();
+      days[dayIndex]?.exercises.forEach((ex) => {
+        if (ex.circuitId) circuitIds.add(ex.circuitId);
+      });
+      return Array.from(circuitIds);
+    },
+    [days]
+  );
 
   const groupExercisesByCircuit = useCallback((exercises: ExerciseFormData[]) => {
     const circuits: { [key: string]: ExerciseFormData[] } = {};
@@ -211,12 +207,14 @@ const RoutineForm: React.FC = () => {
       e.preventDefault();
       const newErrors: { routineName?: string; days?: string[] } = {};
       if (!routineName) newErrors.routineName = "El nombre de la rutina es obligatorio";
-      const dayErrors = days.map((day, i) => {
-        if (!day.dayName) return `El nombre del Día ${i + 1} es obligatorio`;
-        if (day.exercises.some((ex) => !ex.name))
-          return `Todos los ejercicios del Día ${i + 1} deben tener un nombre`;
-        return "";
-      }).filter(Boolean);
+      const dayErrors = days
+        .map((day, i) => {
+          if (!day.dayName) return `El nombre del Día ${i + 1} es obligatorio`;
+          if (day.exercises.some((ex) => !ex.name))
+            return `Todos los ejercicios del Día ${i + 1} deben tener un nombre`;
+          return "";
+        })
+        .filter(Boolean);
       if (dayErrors.length) newErrors.days = dayErrors;
 
       if (Object.keys(newErrors).length) {
@@ -345,11 +343,7 @@ const RoutineForm: React.FC = () => {
                         {day.dayName || `Día ${dayIndex + 1}`} ({day.exercises.length} ejercicios)
                       </h2>
                       <span className="text-[#34C759] text-sm font-bold">
-                        {day.isOpen ? (
-                          <ChevronUpIcon className="w-5 h-5" />
-                        ) : (
-                          <ChevronDownIcon className="w-5 h-5" />
-                        )}
+                        {day.isOpen ? <ChevronUpIcon className="w-5 h-5" /> : <ChevronDownIcon className="w-5 h-5" />}
                       </span>
                     </motion.div>
 
@@ -362,9 +356,7 @@ const RoutineForm: React.FC = () => {
                       >
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-[#E0E0E0] text-sm font-medium mb-1">
-                              Nombre del Día
-                            </label>
+                            <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Nombre del Día</label>
                             <Input
                               name={`dayName-${dayIndex}`}
                               value={day.dayName}
@@ -374,21 +366,16 @@ const RoutineForm: React.FC = () => {
                             />
                             {errors.days?.[dayIndex]?.includes("nombre") && (
                               <p className="text-[#EF5350] text-xs mt-1 flex items-center gap-1">
-                                <ExclamationCircleIcon className="w-4 h-4" /> El nombre del día es
-                                obligatorio
+                                <ExclamationCircleIcon className="w-4 h-4" /> El nombre del día es obligatorio
                               </p>
                             )}
                           </div>
                           <div>
-                            <label className="block text-[#E0E0E0] text-sm font-medium mb-1">
-                              Músculos Trabajados
-                            </label>
+                            <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Músculos Trabajados</label>
                             <Input
                               name={`musclesWorked-${dayIndex}`}
                               value={formatListField(day.musclesWorked)}
-                              onChange={(e) =>
-                                handleDayChange(dayIndex, "musclesWorked", e.target.value)
-                              }
+                              onChange={(e) => handleDayChange(dayIndex, "musclesWorked", e.target.value)}
                               placeholder="Ej. Pecho, espalda baja"
                               className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors min-h-12"
                             />
@@ -400,23 +387,17 @@ const RoutineForm: React.FC = () => {
                             <Input
                               name={`warmupOptions-${dayIndex}`}
                               value={formatListField(day.warmupOptions)}
-                              onChange={(e) =>
-                                handleDayChange(dayIndex, "warmupOptions", e.target.value)
-                              }
+                              onChange={(e) => handleDayChange(dayIndex, "warmupOptions", e.target.value)}
                               placeholder="Ej. Caminadora, estiramientos dinámicos"
                               className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors min-h-12"
                             />
                           </div>
                           <div>
-                            <label className="block text-[#E0E0E0] text-sm font-medium mb-1">
-                              Explicación
-                            </label>
+                            <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Explicación</label>
                             <Input
                               name={`explanation-${dayIndex}`}
                               value={day.explanation}
-                              onChange={(e) =>
-                                handleDayChange(dayIndex, "explanation", e.target.value)
-                              }
+                              onChange={(e) => handleDayChange(dayIndex, "explanation", e.target.value)}
                               placeholder="Notas sobre el día"
                               className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors min-h-12"
                             />
@@ -425,9 +406,7 @@ const RoutineForm: React.FC = () => {
 
                         {standalone.length > 0 && (
                           <Card className="p-3 bg-[#303030] border border-[#4A4A4A] rounded-lg shadow-sm">
-                            <h3 className="text-sm font-semibold text-[#FFD700] mb-3">
-                              Ejercicios Individuales
-                            </h3>
+                            <h3 className="text-sm font-semibold text-[#FFD700] mb-3">Ejercicios Individuales</h3>
                             <div className="space-y-3 divide-y divide-[#4A4A4A]">
                               {standalone.map((exercise, exerciseIndex) => (
                                 <ExerciseForm
@@ -454,9 +433,7 @@ const RoutineForm: React.FC = () => {
                               circuitColors[circuitIndex % circuitColors.length]
                             }] rounded-lg shadow-sm`}
                           >
-                            <h3 className="text-sm font-semibold text-[#FFD700] mb-3">
-                              Circuito: {circuitId}
-                            </h3>
+                            <h3 className="text-sm font-semibold text-[#FFD700] mb-3">Circuito: {circuitId}</h3>
                             <div className="space-y-3 divide-y divide-[#4A4A4A]">
                               {exercises.map((exercise, exerciseIndex) => (
                                 <ExerciseForm
@@ -580,11 +557,7 @@ const ExerciseForm = memo(
               {exercise.name || `Ejercicio ${exerciseIndex + 1}`}
             </h4>
             <span className="text-[#34C759] text-sm font-bold">
-              {exercise.isOpen ? (
-                <ChevronUpIcon className="w-5 h-5" />
-              ) : (
-                <ChevronDownIcon className="w-5 h-5" />
-              )}
+              {exercise.isOpen ? <ChevronUpIcon className="w-5 h-5" /> : <ChevronDownIcon className="w-5 h-5" />}
             </span>
           </motion.div>
           {exercise.isOpen && (
@@ -596,9 +569,7 @@ const ExerciseForm = memo(
             >
               <div className="grid grid-cols-1 gap-3">
                 <div>
-                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">
-                    Nombre del Ejercicio
-                  </label>
+                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Nombre del Ejercicio</label>
                   <Input
                     name={`exerciseName-${exercise._id}`}
                     value={exercise.name}
@@ -608,9 +579,7 @@ const ExerciseForm = memo(
                   />
                 </div>
                 <div>
-                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">
-                    Circuito (opcional)
-                  </label>
+                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Circuito (opcional)</label>
                   <select
                     name={`circuitId-${exercise._id}`}
                     value={exercise.circuitId || ""}
@@ -623,15 +592,11 @@ const ExerciseForm = memo(
                         {id}
                       </option>
                     ))}
-                    <option value={`C${circuitIds.length + 1}`}>
-                      Nuevo: C{circuitIds.length + 1}
-                    </option>
+                    <option value={`C${circuitIds.length + 1}`}>Nuevo: C{circuitIds.length + 1}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">
-                    Músculos Trabajados
-                  </label>
+                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Músculos Trabajados</label>
                   <Input
                     name={`muscleGroup-${exercise._id}`}
                     value={formatListField(exercise.muscleGroup)}
@@ -658,9 +623,7 @@ const ExerciseForm = memo(
                     name={`sets-${exercise._id}`}
                     type="number"
                     value={exercise.sets}
-                    onChange={(e) =>
-                      onChange(dayIndex, exercise._id, "sets", Number(e.target.value))
-                    }
+                    onChange={(e) => onChange(dayIndex, exercise._id, "sets", Number(e.target.value))}
                     className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors min-h-12"
                   />
                 </div>
@@ -670,16 +633,12 @@ const ExerciseForm = memo(
                     name={`reps-${exercise._id}`}
                     type="number"
                     value={exercise.reps}
-                    onChange={(e) =>
-                      onChange(dayIndex, exercise._id, "reps", Number(e.target.value))
-                    }
+                    onChange={(e) => onChange(dayIndex, exercise._id, "reps", Number(e.target.value))}
                     className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors min-h-12"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">
-                    Unidad Reps
-                  </label>
+                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Unidad Reps</label>
                   <select
                     name={`repsUnit-${exercise._id}`}
                     value={exercise.repsUnit || "count"}
@@ -693,9 +652,7 @@ const ExerciseForm = memo(
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">
-                    Descanso (s)
-                  </label>
+                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Descanso (s)</label>
                   <Input
                     name={`rest-${exercise._id}`}
                     type="number"

@@ -63,9 +63,7 @@ export default function Home() {
         <motion.div custom={0} variants={cardVariants} initial="hidden" animate="visible">
           <Card className="bg-[#252525] border-2 border-[#4A4A4A] p-8 rounded-md text-center hover:shadow-lg hover:bg-[#2D2D2D] hover:ring-2 hover:ring-[#34C759] transition-all duration-300">
             <h2 className="text-2xl font-semibold text-[#34C759] mb-3">Mis Rutinas</h2>
-            <p className="text-[#CCCCCC] mb-6 text-sm">
-              Gestiona y sigue tus planes de entrenamiento personalizados.
-            </p>
+            <p className="text-[#CCCCCC] mb-6 text-sm">Gestiona y sigue tus planes de entrenamiento personalizados.</p>
             <Button
               onClick={() => navigate("/routine")}
               className="bg-[#34C759] text-black hover:bg-[#2DAF47] rounded-md py-2 px-6 text-sm font-semibold border border-[#2DAF47] shadow-md focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-all duration-200"
@@ -78,9 +76,7 @@ export default function Home() {
         <motion.div custom={1} variants={cardVariants} initial="hidden" animate="visible">
           <Card className="bg-[#252525] border-2 border-[#4A4A4A] p-8 rounded-md text-center hover:shadow-lg hover:bg-[#2D2D2D] hover:ring-2 hover:ring-[#34C759] transition-all duration-300">
             <h2 className="text-2xl font-semibold text-[#34C759] mb-3">Progreso</h2>
-            <p className="text-[#CCCCCC] mb-6 text-sm">
-              Revisa tus avances, estadísticas y logros.
-            </p>
+            <p className="text-[#CCCCCC] mb-6 text-sm">Revisa tus avances, estadísticas y logros.</p>
             <Button
               onClick={() => navigate("/progress")}
               className="bg-[#34C759] text-black hover:bg-[#2DAF47] rounded-md py-2 px-6 text-sm font-semibold border border-[#2DAF47] shadow-md focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-all duration-200"
@@ -93,9 +89,7 @@ export default function Home() {
         <motion.div custom={2} variants={cardVariants} initial="hidden" animate="visible">
           <Card className="bg-[#252525] border-2 border-[#4A4A4A] p-8 rounded-md text-center hover:shadow-lg hover:bg-[#2D2D2D] hover:ring-2 hover:ring-[#34C759] transition-all duration-300">
             <h2 className="text-2xl font-semibold text-[#34C759] mb-3">Crear Rutina</h2>
-            <p className="text-[#CCCCCC] mb-6 text-sm">
-              Diseña un nuevo plan adaptado a tus objetivos.
-            </p>
+            <p className="text-[#CCCCCC] mb-6 text-sm">Diseña un nuevo plan adaptado a tus objetivos.</p>
             <Button
               onClick={() => navigate("/routine-form")}
               className="bg-[#34C759] text-black hover:bg-[#2DAF47] rounded-md py-2 px-6 text-sm font-semibold border border-[#2DAF47] shadow-md focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-all duration-200"

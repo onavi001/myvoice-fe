@@ -23,8 +23,9 @@ export default function ClientProfile() {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { clientId } = useParams<{ clientId: string }>();
-  const { selectedClient, clientRoutines, clientProgress, clientProgressLoading, loading } =
-    useSelector((state: RootState) => state.coach);
+  const { selectedClient, clientRoutines, clientProgress, clientProgressLoading, loading } = useSelector(
+    (state: RootState) => state.coach
+  );
   const coachTemplates = useSelector(selectCoachTemplates);
   const [assignSheetOpen, setAssignSheetOpen] = useState(false);
   const [assigning, setAssigning] = useState(false);
@@ -109,17 +110,9 @@ export default function ClientProfile() {
           <h1 className="text-xl font-bold truncate">{selectedClient.username}</h1>
         </header>
 
-        <ClientProgressDashboard
-          progress={clientProgress}
-          routines={clientRoutines}
-          loading={clientProgressLoading}
-        />
+        <ClientProgressDashboard progress={clientProgress} routines={clientRoutines} loading={clientProgressLoading} />
 
-        <ClientNotesEditor
-          client={selectedClient}
-          saving={savingNotes}
-          onSave={handleSaveNotes}
-        />
+        <ClientNotesEditor client={selectedClient} saving={savingNotes} onSave={handleSaveNotes} />
 
         <div className="flex flex-col gap-2 mb-5">
           <Button

@@ -1,9 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  HAPPY_BLINK_DURATION_MS,
-  HAPPY_BLINK_MAX_INTERVAL_MS,
-  HAPPY_BLINK_MIN_INTERVAL_MS,
-} from "./happyCoachMotion";
+import { HAPPY_BLINK_DURATION_MS, HAPPY_BLINK_MAX_INTERVAL_MS, HAPPY_BLINK_MIN_INTERVAL_MS } from "./happyCoachMotion";
 
 /** Schedules natural random blinks for mascot overlays. */
 export function useHappyCoachBlink(enabled: boolean): boolean {
@@ -23,8 +19,7 @@ export function useHappyCoachBlink(enabled: boolean): boolean {
 
     const scheduleNext = () => {
       const wait =
-        HAPPY_BLINK_MIN_INTERVAL_MS +
-        Math.random() * (HAPPY_BLINK_MAX_INTERVAL_MS - HAPPY_BLINK_MIN_INTERVAL_MS);
+        HAPPY_BLINK_MIN_INTERVAL_MS + Math.random() * (HAPPY_BLINK_MAX_INTERVAL_MS - HAPPY_BLINK_MIN_INTERVAL_MS);
       const waitId = window.setTimeout(() => {
         setBlinking(true);
         const endId = window.setTimeout(() => {

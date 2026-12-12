@@ -6,9 +6,7 @@ import { saveTrainingProfile } from "../store/trainingProfileSlice";
 import { updateProfile } from "../store/userSlice";
 import type { CoachRequestProfileForm } from "../utils/coachRequestProfile";
 
-type CoachTarget =
-  | { mode: "id"; coachId: string }
-  | { mode: "code"; code: string };
+type CoachTarget = { mode: "id"; coachId: string } | { mode: "code"; code: string };
 
 export function useSubmitCoachRequest() {
   const dispatch = useDispatch<AppDispatch>();

@@ -15,8 +15,7 @@ export default function CoachAssignmentNotifier() {
     void dispatch(fetchMyCoachOverview());
   }, [token, user?.role, user?.coachId, dispatch]);
 
-  const pending =
-    myCoachOverview?.status === "assigned" ? myCoachOverview.pendingAssignments ?? [] : [];
+  const pending = myCoachOverview?.status === "assigned" ? (myCoachOverview.pendingAssignments ?? []) : [];
 
   useCoachAssignmentAlerts(pending);
 

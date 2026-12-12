@@ -65,18 +65,15 @@ export default function RoutineTemplatesModal({ onClose }: Props) {
             <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
-        {error && (
-          <p className="text-sm text-[#FF8A80] mb-3 p-2 rounded-lg bg-[#3d2a2a]">{error}</p>
-        )}
+        {error && <p className="text-sm text-[#FF8A80] mb-3 p-2 rounded-lg bg-[#3d2a2a]">{error}</p>}
         <ul className="space-y-3">
           {ROUTINE_TEMPLATES.map((tpl) => (
-            <li
-              key={tpl.id}
-              className="rounded-xl border border-[#3C3C3C] bg-[#1A1A1A] p-4"
-            >
+            <li key={tpl.id} className="rounded-xl border border-[#3C3C3C] bg-[#1A1A1A] p-4">
               <h3 className="font-semibold text-white">{tpl.name}</h3>
               <p className="text-sm text-[#888] mt-1">{tpl.description}</p>
-              <p className="text-xs text-[#666] mt-1">{tpl.daysPerWeek} días · {tpl.draft.days.length} sesiones</p>
+              <p className="text-xs text-[#666] mt-1">
+                {tpl.daysPerWeek} días · {tpl.draft.days.length} sesiones
+              </p>
               <Button
                 onClick={() => void applyTemplate(tpl)}
                 disabled={loadingId !== null}

@@ -96,8 +96,11 @@ export default function EditProfile() {
     if (formData.password) {
       if (formData.password.length < 8 || formData.password.length > 50) {
         errors.password = "La contraseña debe tener entre 8 y 50 caracteres";
-      } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#])[A-Za-z\d@$!%*?&.#]{8,50}$/.test(formData.password)) {
-        errors.password = "La contraseña debe incluir una mayúscula, una minúscula, un número y un carácter especial (@, $, !, %, *, ?, &, ., #)";
+      } else if (
+        !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#])[A-Za-z\d@$!%*?&.#]{8,50}$/.test(formData.password)
+      ) {
+        errors.password =
+          "La contraseña debe incluir una mayúscula, una minúscula, un número y un carácter especial (@, $, !, %, *, ?, &, ., #)";
       }
     }
 
@@ -110,7 +113,8 @@ export default function EditProfile() {
       formData.oldPassword &&
       !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#])[A-Za-z\d@$!%*?&.#]{8,50}$/.test(formData.oldPassword)
     ) {
-      errors.oldPassword = "La contraseña anterior debe incluir una mayúscula, una minúscula, un número y un carácter especial (@, $, !, %, *, ?, &, ., #)";
+      errors.oldPassword =
+        "La contraseña anterior debe incluir una mayúscula, una minúscula, un número y un carácter especial (@, $, !, %, *, ?, &, ., #)";
     }
 
     // Bio: opcional, máximo 500 caracteres
@@ -120,7 +124,10 @@ export default function EditProfile() {
 
     // Objetivos (solo user): opcional, 2-50 caracteres por objetivo, máximo 10
     if (user.role === "user" && formData.goals) {
-      const goalsArray = formData.goals.split(",").map((g) => g.trim()).filter((g) => g);
+      const goalsArray = formData.goals
+        .split(",")
+        .map((g) => g.trim())
+        .filter((g) => g);
       if (goalsArray.length > 10) {
         errors.goals = "No puedes tener más de 10 objetivos";
       } else if (goalsArray.some((g) => g.length < 2 || g.length > 50)) {
@@ -161,9 +168,7 @@ export default function EditProfile() {
       const errorMessage = typeof error === "string" ? error : "Error al guardar los cambios";
       setFormErrors({
         notes:
-          errorMessage === "Contraseña anterior incorrecta"
-            ? "La contraseña anterior es incorrecta"
-            : errorMessage,
+          errorMessage === "Contraseña anterior incorrecta" ? "La contraseña anterior es incorrecta" : errorMessage,
       });
     } finally {
       setSaving(false);
@@ -280,7 +285,13 @@ export default function EditProfile() {
               disabled={saving}
               className="w-full bg-[#66BB6A] text-black active:bg-[#4CAF50]/80 rounded-lg py-3 px-5 text-base font-semibold border border-[#4CAF50] shadow-md disabled:bg-[#4CAF50]/90 disabled:opacity-80 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 min-h-12"
             >
-              {saving ? <SmallLoader /> : <><CheckIcon className="w-6 h-6" /> Guardar Cambios</>}
+              {saving ? (
+                <SmallLoader />
+              ) : (
+                <>
+                  <CheckIcon className="w-6 h-6" /> Guardar Cambios
+                </>
+              )}
             </Button>
           </div>
         </Card>

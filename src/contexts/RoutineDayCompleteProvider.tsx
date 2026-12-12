@@ -1,16 +1,6 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import RoutineCompleteCelebrate from "../components/routine/RoutineCompleteCelebrate";
-
-export type RoutineDayCompletePayload = {
-  dayName: string;
-  exerciseCount: number;
-};
-
-type RoutineDayCompleteContextValue = {
-  notifyDayComplete: (payload: RoutineDayCompletePayload) => void;
-};
-
-const RoutineDayCompleteContext = createContext<RoutineDayCompleteContextValue | null>(null);
+import { RoutineDayCompleteContext, type RoutineDayCompletePayload } from "./RoutineDayCompleteContext";
 
 export function RoutineDayCompleteProvider({ children }: { children: ReactNode }) {
   const [celebration, setCelebration] = useState<RoutineDayCompletePayload | null>(null);
@@ -35,8 +25,4 @@ export function RoutineDayCompleteProvider({ children }: { children: ReactNode }
       ) : null}
     </RoutineDayCompleteContext.Provider>
   );
-}
-
-export function useRoutineDayCompleteNotify(): RoutineDayCompleteContextValue["notifyDayComplete"] | null {
-  return useContext(RoutineDayCompleteContext)?.notifyDayComplete ?? null;
 }

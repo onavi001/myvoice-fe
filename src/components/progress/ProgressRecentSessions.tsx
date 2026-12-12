@@ -37,10 +37,7 @@ export default function ProgressRecentSessions({ sessions, onViewAll }: Props) {
           const open = expandedKey === session.dateKey;
           const preview = session.entries.slice(0, 3);
           return (
-            <li
-              key={session.dateKey}
-              className="rounded-xl border border-[#3C3C3C] bg-[#252525] overflow-hidden"
-            >
+            <li key={session.dateKey} className="rounded-xl border border-[#3C3C3C] bg-[#252525] overflow-hidden">
               <button
                 type="button"
                 onClick={() => setExpandedKey(open ? null : session.dateKey)}
@@ -51,8 +48,7 @@ export default function ProgressRecentSessions({ sessions, onViewAll }: Props) {
                   <p className="text-sm font-semibold text-[#E0E0E0]">{session.label}</p>
                   <p className="text-xs text-[#888] truncate">
                     {session.dayName ? `${session.dayName} · ` : ""}
-                    {session.exerciseCount}{" "}
-                    {session.exerciseCount === 1 ? "ejercicio" : "ejercicios"}
+                    {session.exerciseCount} {session.exerciseCount === 1 ? "ejercicio" : "ejercicios"}
                   </p>
                 </div>
                 <ChevronDownIcon

@@ -45,10 +45,7 @@ export function saveUnlockTimestamps(routineId: string, timestamps: UnlockTimest
 }
 
 /** Registra fecha de desbloqueo para medallas recién obtenidas. */
-export function syncUnlockTimestamps(
-  routineId: string,
-  unlockedIds: string[]
-): UnlockTimestamps {
+export function syncUnlockTimestamps(routineId: string, unlockedIds: string[]): UnlockTimestamps {
   const meta = loadUnlockTimestamps(routineId);
   const now = new Date().toISOString();
   let changed = false;

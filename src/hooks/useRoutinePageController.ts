@@ -15,11 +15,9 @@ export function useRoutinePageController() {
   const navigate = useNavigate();
   const { token, loading: userLoading } = useSelector((state: RootState) => state.user);
   const routines = useSelector(selectPersonalRoutines);
-  const {
-    loading: routinesLoading,
-    error: routinesError,
-  } = useSelector((state: RootState) => state.routine);
-  const { loading, error, selectedRoutine, selectedDay, selectedDayId, setSelectedDay, setSelectedDayId } = useRoutineData();
+  const { loading: routinesLoading, error: routinesError } = useSelector((state: RootState) => state.routine);
+  const { loading, error, selectedRoutine, selectedDay, selectedDayId, setSelectedDay, setSelectedDayId } =
+    useRoutineData();
   const { handleNewExercise, handleSelectExercise } = useExerciseActions();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [generatedExercises, setGeneratedExercises] = useState<Partial<IExercise & { videoUrl: string }>[]>([]);
@@ -37,9 +35,7 @@ export function useRoutinePageController() {
   useEffect(() => {
     if (!selectedRoutine || selectedRoutine.days.length === 0) return;
 
-    const hasValidSelectedDay = selectedRoutine.days.some(
-      (day) => asId(day._id) === asId(selectedDayId)
-    );
+    const hasValidSelectedDay = selectedRoutine.days.some((day) => asId(day._id) === asId(selectedDayId));
 
     if (hasValidSelectedDay && selectedDay) return;
 
@@ -93,25 +89,16 @@ export function useRoutinePageController() {
         setGenerateError(error.message);
         return;
       }
-      setGenerateError(
-        error.message || "Error al generar alternativas. Comprueba tu conexión e inténtalo de nuevo."
-      );
+      setGenerateError(error.message || "Error al generar alternativas. Comprueba tu conexión e inténtalo de nuevo.");
     } finally {
       setLoadingGenerate(false);
     }
   };
 
-  const onSelectGeneratedExercise = async (
-    selectedExercise: Partial<IExercise & { videoUrl: string }>
-  ) => {
+  const onSelectGeneratedExercise = async (selectedExercise: Partial<IExercise & { videoUrl: string }>) => {
     if (!selectedRoutine || !selectedDayId || !exerciseToReplaceId) return;
     try {
-      await handleSelectExercise(
-        selectedRoutine._id.toString(),
-        selectedDayId,
-        exerciseToReplaceId,
-        selectedExercise
-      );
+      await handleSelectExercise(selectedRoutine._id.toString(), selectedDayId, exerciseToReplaceId, selectedExercise);
       setIsModalOpen(false);
       setGeneratedExercises([]);
       setExerciseToReplaceId(null);
@@ -147,4 +134,3 @@ export function useRoutinePageController() {
     exerciseToReplaceId,
   };
 }
-

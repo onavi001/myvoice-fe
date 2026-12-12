@@ -114,13 +114,8 @@ export function shieldPaths(): {
   circuit: string[];
 } {
   return {
-    outer:
-      "M40 4 L68 20 L68 52 L40 72 L12 52 L12 20 Z",
+    outer: "M40 4 L68 20 L68 52 L40 72 L12 52 L12 20 Z",
     inner: "M40 14 L60 26 L60 50 L40 62 L20 50 L20 26 Z",
-    circuit: [
-      "M12 20 L20 26 M68 20 L60 26",
-      "M20 50 L12 52 M60 50 L68 52",
-      "M40 4 L40 14 M40 62 L40 72",
-    ],
+    circuit: ["M12 20 L20 26 M68 20 L60 26", "M20 50 L12 52 M60 50 L68 52", "M40 4 L40 14 M40 62 L40 72"],
   };
 }

@@ -1,8 +1,4 @@
-import {
-  HAPPY_COACH_SHARE_URL,
-  MEDAL_SHARE_HEIGHT,
-  MEDAL_SHARE_WIDTH,
-} from "../medalShare/constants";
+import { HAPPY_COACH_SHARE_URL, MEDAL_SHARE_HEIGHT, MEDAL_SHARE_WIDTH } from "../medalShare/constants";
 import { canvasToBlob, loadImage } from "../medalShare/imageLoader";
 import { getRoutineShareCopy, type RoutineShareContext } from "./routineShareCopy";
 
@@ -86,17 +82,12 @@ export async function renderRoutineShareImage(ctx: RoutineShareContext): Promise
   const ctaH = ctaLines.length * 46;
 
   const textBlockH = headlineH + celebrateH + dayH + ctaH + 8;
-  const maxCoachH =
-    MEDAL_SHARE_HEIGHT - verticalPad * 2 - textBlockH - gapAfterText - gapAfterCoach - footerLineH;
-  const coachScale = Math.min(
-    (MEDAL_SHARE_WIDTH - 48) / coachImg.width,
-    maxCoachH / coachImg.height
-  );
+  const maxCoachH = MEDAL_SHARE_HEIGHT - verticalPad * 2 - textBlockH - gapAfterText - gapAfterCoach - footerLineH;
+  const coachScale = Math.min((MEDAL_SHARE_WIDTH - 48) / coachImg.width, maxCoachH / coachImg.height);
   const coachH = coachImg.height * coachScale;
   const coachW = coachImg.width * coachScale;
 
-  const contentH =
-    textBlockH + gapAfterText + coachH + gapAfterCoach + footerLineH;
+  const contentH = textBlockH + gapAfterText + coachH + gapAfterCoach + footerLineH;
   let y = Math.max(verticalPad, Math.round((MEDAL_SHARE_HEIGHT - contentH) / 2));
 
   c.font = "600 40px system-ui, -apple-system, Segoe UI, sans-serif";

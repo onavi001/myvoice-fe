@@ -47,10 +47,7 @@ export async function apiClient<T>(url: string, options: RequestOptions = {}): P
   }
 
   const controller = timeoutMs != null ? new AbortController() : undefined;
-  const timeoutId =
-    timeoutMs != null
-      ? window.setTimeout(() => controller?.abort(), timeoutMs)
-      : undefined;
+  const timeoutId = timeoutMs != null ? window.setTimeout(() => controller?.abort(), timeoutMs) : undefined;
 
   let response: Response;
   try {
@@ -71,9 +68,7 @@ export async function apiClient<T>(url: string, options: RequestOptions = {}): P
   }
 
   const contentType = response.headers.get("content-type") || "";
-  const payload = contentType.includes("application/json")
-    ? await response.json()
-    : await response.text();
+  const payload = contentType.includes("application/json") ? await response.json() : await response.text();
 
   if (!response.ok) {
     const message =
@@ -90,4 +85,3 @@ export async function apiClient<T>(url: string, options: RequestOptions = {}): P
 
   return payload as T;
 }
-

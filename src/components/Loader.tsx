@@ -17,7 +17,7 @@ interface SmallLoaderProps {
 
 export const SmallLoader: React.FC<SmallLoaderProps> = ({ classNameLoader }) => {
   return (
-    <div className={"flex flex-col items-center "+classNameLoader}>
+    <div className={"flex flex-col items-center " + classNameLoader}>
       <div className="animate-spin rounded-full h-8 w-8 border-t-4 border-[#34C759] border-solid"></div>
     </div>
   );
