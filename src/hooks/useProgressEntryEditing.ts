@@ -5,6 +5,7 @@ import { AppDispatch } from "../store";
 import { deleteProgress, editProgress } from "../store/progressSlice";
 import { ProgressData } from "../models/Progress";
 import { reportProgressError, type SetProgressToast } from "./progressFeedback";
+import { validateProgressValues } from "../utils/progressViewData";
 
 /** Tarjeta expandida del historial y edición/borrado de sus entradas. */
 export function useProgressEntryEditing(
@@ -30,9 +31,14 @@ export function useProgressEntryEditing(
   }, []);
 
   const handleSaveEdit = async (progressId: string) => {
-    setSavingProgress((prev) => ({ ...prev, [progressId]: true }));
     const originalEntry = progress.find((p) => p._id === progressId);
     const updatedEntry = { ...originalEntry, ...editData[progressId] } as ProgressData;
+    const [firstError] = Object.values(validateProgressValues(updatedEntry));
+    if (firstError) {
+      setToast({ message: firstError, variant: "error" });
+      return;
+    }
+    setSavingProgress((prev) => ({ ...prev, [progressId]: true }));
     try {
       await dispatch(editProgress({ progressId, updatedEntry })).unwrap();
       setToast({ message: "Progreso actualizado correctamente", variant: "success" });
@@ -49,6 +55,8 @@ export function useProgressEntryEditing(
   };
 
   const handleDelete = async (progressId: string) => {
+    const name = progress.find((p) => p._id === progressId)?.exerciseName ?? "este ejercicio";
+    if (!window.confirm(`¿Eliminar este registro de ${name}? No se puede deshacer.`)) return;
     setDeletingProgress((prev) => ({ ...prev, [progressId]: true }));
     try {
       await dispatch(deleteProgress(progressId)).unwrap();

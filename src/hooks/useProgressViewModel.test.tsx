@@ -129,7 +129,10 @@ describe("useProgressViewModel", () => {
     localStorage.clear();
     location = "";
   });
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
 
   it("filtra por rutina y periodo y ordena por fecha descendente", async () => {
     const { result } = renderViewModel();
@@ -236,13 +239,20 @@ describe("useProgressViewModel", () => {
 
   it("agrega progreso, cierra el formulario y lo reinicia", async () => {
     const { result, store } = renderViewModel();
-    apiClient.mockResolvedValueOnce(entry({ _id: "nuevo", exerciseName: "Remo", date: daysAgo(0) }));
+    apiClient.mockResolvedValueOnce(entry({ _id: "nuevo", exerciseName: "Sentadilla", date: daysAgo(0) }));
     act(() => {
       result.current.setShowAddForm(true);
-      result.current.handleAddChange("exerciseName", "Remo");
+      result.current.handleAddChange("exerciseName", "Sentadilla");
     });
     await act(() => result.current.handleAddSubmit(submitEvent));
     expect(apiClient).toHaveBeenCalledWith("/api/progress", expect.objectContaining({ method: "POST" }));
+    expect(JSON.parse(apiClient.mock.calls[0][1].body)).toMatchObject({
+      routineId: "r1",
+      dayId: "d1",
+      exerciseId: "e2",
+      exerciseName: "Sentadilla",
+      completed: true,
+    });
     expect(result.current.toast).toEqual({ message: "Progreso agregado correctamente", variant: "success" });
     expect(result.current.showAddForm).toBe(false);
     expect(result.current.newProgress.exerciseName).toBe("");
@@ -277,6 +287,7 @@ describe("useProgressViewModel", () => {
   it("elimina una entrada y colapsa la tarjeta abierta", async () => {
     const { result, store } = renderViewModel();
     apiClient.mockResolvedValueOnce(null);
+    vi.spyOn(window, "confirm").mockReturnValue(true);
     act(() => result.current.toggleExpandCard("p1"));
     expect(result.current.expandedCardKey).toBe("p1");
     await act(() => result.current.handleDelete("p1"));
@@ -288,6 +299,7 @@ describe("useProgressViewModel", () => {
   it("redirige a login si el borrado responde 401", async () => {
     const { result } = renderViewModel();
     apiClient.mockRejectedValueOnce({ message: "Unauthorized", status: 401 });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
     await act(() => result.current.handleDelete("p1"));
     expect(location).toBe("/login");
     expect(result.current.toast).toBeNull();

@@ -151,7 +151,7 @@ export function useProgressViewModel() {
   const handleCloseToast = () => setToast(null);
 
   const editing = useProgressEntryEditing(progress, navigate, setToast);
-  const addForm = useProgressAddForm(navigate, setToast);
+  const addForm = useProgressAddForm(navigate, setToast, routines, selectedRoutineId);
 
   const handleExport = async () => {
     let csv: string;
