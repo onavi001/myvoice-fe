@@ -1,5 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { canUseFeature, getUsageCount, recordFeatureUsage, setProEnabled, usageSummary } from "./freemium";
+import {
+  applyServerAiUsage,
+  canUseFeature,
+  getUsageCount,
+  isProUser,
+  markFeatureExhausted,
+  recordFeatureUsage,
+  setProEnabled,
+  usageSummary,
+} from "./freemium";
 
 describe("freemium", () => {
   beforeEach(() => {
@@ -37,5 +46,28 @@ describe("freemium", () => {
     expect(getUsageCount("aiGenerate")).toBe(0);
     expect(canUseFeature("aiGenerate")).toBe(true);
     expect(usageSummary()).toBe("My Voice Pro activo");
+  });
+
+  it("el uso del servidor reemplaza al contador local", () => {
+    recordFeatureUsage("aiGenerate");
+    applyServerAiUsage({ unlimited: false, counts: { aiGenerate: 5, aiImport: 1 } });
+    expect(getUsageCount("aiGenerate")).toBe(5);
+    expect(getUsageCount("aiImport")).toBe(1);
+    expect(getUsageCount("aiRegenerateExercise")).toBe(0);
+    expect(canUseFeature("aiGenerate")).toBe(false);
+  });
+
+  it("si el servidor marca ilimitado (admin) no hay límites, y se quita al dejar de serlo", () => {
+    applyServerAiUsage({ unlimited: true, counts: { aiGenerate: 99 } });
+    expect(isProUser()).toBe(true);
+    expect(canUseFeature("aiGenerate")).toBe(true);
+    applyServerAiUsage({ unlimited: false, counts: {} });
+    expect(isProUser()).toBe(false);
+  });
+
+  it("markFeatureExhausted bloquea la función hasta el próximo mes", () => {
+    markFeatureExhausted("aiImport");
+    expect(canUseFeature("aiImport")).toBe(false);
+    expect(canUseFeature("aiGenerate")).toBe(true);
   });
 });

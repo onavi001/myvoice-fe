@@ -21,7 +21,13 @@ import { IDay } from "../models/Day";
 import { useNavigate } from "react-router-dom";
 import { preloadRoutineInterstitial, showRoutineGeneratedInterstitial } from "../services/ads/admob";
 import FreemiumGateModal from "../components/FreemiumGateModal";
-import { canUseFeature, recordFeatureUsage, UsageFeature } from "../utils/freemium";
+import {
+  AI_QUOTA_EXCEEDED,
+  canUseFeature,
+  markFeatureExhausted,
+  recordFeatureUsage,
+  UsageFeature,
+} from "../utils/freemium";
 import { markAiRoutineCreated } from "../utils/achievementMilestones";
 import WebAdBanner from "../components/ads/WebAdBanner";
 import { isWebPlatform } from "../services/ads/admobConfig";
@@ -175,6 +181,9 @@ export default function RoutineAI() {
       const error = err as ThunkError;
       if (error.status === 401) {
         navigate("/login");
+      } else if (error.code === AI_QUOTA_EXCEEDED) {
+        markFeatureExhausted("aiGenerate");
+        setFreemiumFeature("aiGenerate");
       } else {
         setToast({
           message: error.message || "Error al generar la rutina",
@@ -208,6 +217,9 @@ export default function RoutineAI() {
       const error = err as ThunkError;
       if (error.status === 401) {
         navigate("/login");
+      } else if (error.code === AI_QUOTA_EXCEEDED) {
+        markFeatureExhausted("aiImport");
+        setFreemiumFeature("aiImport");
       } else {
         setToast({
           message: error.message || "No se pudo importar la rutina",

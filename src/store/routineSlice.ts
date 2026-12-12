@@ -10,6 +10,7 @@ import type { RootState } from "./index";
 export interface ThunkError {
   message: string;
   status?: number;
+  code?: string;
 }
 
 interface RoutineInput {

@@ -52,10 +52,11 @@ export function toThunkError(
   error: unknown,
   fallback: string,
   options?: { aiLongRunning?: boolean }
-): { message: string; status?: number } {
+): { message: string; status?: number; code?: string } {
   const apiError = error as ApiError;
   return {
     message: normalizeApiErrorMessage(error, fallback, options),
     status: apiError?.status,
+    code: apiError?.code,
   };
 }
