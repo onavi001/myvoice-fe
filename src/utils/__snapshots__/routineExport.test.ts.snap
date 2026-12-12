@@ -1,0 +1,32 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildRoutinePlainText > mantiene el formato de exportación 1`] = `
+"══════════════════════════════════════
+FUERZA ÑANDÚ
+Plan de entrenamiento · My Voice
+Generado: <fecha>
+══════════════════════════════════════
+
+▸ Pierna
+──────────────────────────────────────
+Enfoque: Piernas · Glúteos
+Calentamiento sugerido: Movilidad de cadera
+Día pesado.
+
+1. Sentadilla
+   4 series × 8 repeticiones · descanso 1 min 30 seg entre series
+   Peso sugerido: 60 kg
+   Músculos: Piernas
+   • Espalda neutra
+
+2. Plancha
+   1 bloque de 1 min 15 seg
+   Músculos: Piernas
+   Circuito: C1
+   Nota:
+   Pasos:
+      1) apoya antebrazos
+      2) alinea cadera
+      3) aguanta
+   Respira lento."
+`;
