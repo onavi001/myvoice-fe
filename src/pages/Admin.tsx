@@ -19,6 +19,7 @@ import Toast from "../components/Toast";
 import { m } from "framer-motion";
 import { ArrowLeftIcon, CheckIcon, XMarkIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { ThunkError } from "../store/userManagementSlice";
+import { setUser } from "../store/userSlice";
 import AdminFeedbackSection from "../components/admin/AdminFeedbackSection";
 
 /** Una solicitud puede quedar sin usuario si la cuenta se borró después de enviarla. */
@@ -49,13 +50,15 @@ const Admin: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
-  // Fetch data on mount
+  // Solo admins: sin sesión se pide login; con sesión pero sin rol admin (o tras quitárselo) se va al inicio.
   useEffect(() => {
-    if (token && user?.role === "admin") {
+    if (!token) {
+      navigate("/login");
+    } else if (user?.role !== "admin") {
+      navigate("/home");
+    } else {
       dispatch(fetchUsers());
       dispatch(fetchCoachRequests());
-    } else {
-      navigate("/login");
     }
   }, [token, user, dispatch, navigate]);
 
@@ -75,9 +78,21 @@ const Admin: React.FC = () => {
   }, []);
 
   const handleSaveUser = async (userId: string) => {
-    const user = users.find((u) => u._id === userId);
+    const target = users.find((u) => u._id === userId);
     const edits = editData[userId];
-    if (!user || !edits) return;
+    if (!target || !edits) return;
+
+    const role = edits.role ?? target.role;
+    // Quitarse el rol de admin deja sin acceso a esta pantalla y solo otro admin puede devolverlo.
+    const removesOwnAdmin = userId === user?._id && role !== "admin";
+    if (
+      removesOwnAdmin &&
+      !window.confirm(
+        "Vas a quitarte el rol de administrador. Perderás el acceso a esta pantalla y solo otro administrador podrá devolvértelo. ¿Continuar?"
+      )
+    ) {
+      return;
+    }
 
     setSavingUser((prev) => ({ ...prev, [userId]: true }));
     try {
@@ -85,12 +100,18 @@ const Admin: React.FC = () => {
         updateUser({
           userId,
           updatedUser: {
-            name: edits.userName ?? user.username,
-            email: edits.email ?? user.email,
-            role: edits.role ?? user.role,
+            name: edits.userName ?? target.username,
+            email: edits.email ?? target.email,
+            role,
           },
         })
       ).unwrap();
+      if (removesOwnAdmin && user && token) {
+        // La sesión guardaba el rol anterior: se actualiza para que la app deje de mostrar opciones de admin.
+        dispatch(setUser({ user: { ...user, role }, token }));
+        navigate("/home");
+        return;
+      }
       setToast({ message: "Usuario actualizado correctamente", variant: "success" });
       setEditData((prev) => {
         const newData = { ...prev };
