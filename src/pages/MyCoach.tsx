@@ -32,7 +32,8 @@ export default function MyCoach() {
       navigate("/home");
       return;
     }
-    void dispatch(fetchMyCoachOverview());
+    // Siempre se renueva al abrir: el coach pudo aceptar o asignar algo desde la última carga.
+    void dispatch(fetchMyCoachOverview({ force: true }));
   }, [token, user?.role, dispatch, navigate]);
 
   // El coach del resumen está recién cargado; user.coachId solo se renueva al iniciar o verificar la sesión.

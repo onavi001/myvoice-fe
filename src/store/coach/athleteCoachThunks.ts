@@ -8,21 +8,29 @@ import type { ThunkError } from "../thunkError";
 import { clearUserCoachLink } from "../userSlice";
 import { toCoachThunkError } from "./coachShared";
 
+let overviewInFlight = false;
+
+/** Sin `force` solo carga si aún no hay resumen; con `force` lo renueva (p. ej. al abrir "Mi coach"). */
 export const fetchMyCoachOverview = createAsyncThunk<
   MyCoachOverview,
-  void,
+  { force?: boolean } | void,
   { rejectValue: ThunkError; state: RootState }
 >(
   "coach/fetchMyCoachOverview",
   async (_, { rejectWithValue }) => {
+    overviewInFlight = true;
     try {
       return await apiClient<MyCoachOverview>("/api/coaches/my-coach", { method: "GET" });
     } catch (error) {
       return rejectWithValue(toCoachThunkError(error, "Error al cargar tu coach"));
+    } finally {
+      overviewInFlight = false;
     }
   },
   {
-    condition: (_, { getState }) => {
+    condition: (arg, { getState }) => {
+      if (overviewInFlight) return false;
+      if (arg?.force) return true;
       const { loading, myCoachOverview } = getState().coach;
       return !loading && myCoachOverview == null;
     },

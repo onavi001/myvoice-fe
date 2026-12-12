@@ -55,3 +55,31 @@ describe("cerrar sesión", () => {
     expect(apiClient).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("resumen de mi coach", () => {
+  it("sin force no repite la carga; con force la renueva", async () => {
+    apiClient.mockReset();
+    const store = setupStore();
+    apiClient.mockResolvedValueOnce({ status: "none" });
+    await store.dispatch(fetchMyCoachOverview());
+    await store.dispatch(fetchMyCoachOverview());
+    expect(apiClient).toHaveBeenCalledTimes(1);
+
+    apiClient.mockResolvedValueOnce({ status: "assigned", coach, assignedRoutineCount: 2 });
+    await store.dispatch(fetchMyCoachOverview({ force: true }));
+    expect(apiClient).toHaveBeenCalledTimes(2);
+    expect(store.getState().coach.myCoachOverview).toMatchObject({ status: "assigned", assignedRoutineCount: 2 });
+  });
+
+  it("no lanza una segunda petición mientras otra está en curso", async () => {
+    apiClient.mockReset();
+    const store = setupStore();
+    let resolve: (v: unknown) => void = () => {};
+    apiClient.mockReturnValueOnce(new Promise((r) => (resolve = r)));
+    const first = store.dispatch(fetchMyCoachOverview({ force: true }));
+    await store.dispatch(fetchMyCoachOverview({ force: true }));
+    resolve({ status: "none" });
+    await first;
+    expect(apiClient).toHaveBeenCalledTimes(1);
+  });
+});
