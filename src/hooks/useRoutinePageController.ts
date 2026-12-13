@@ -105,7 +105,8 @@ export function useRoutinePageController() {
     } catch (err) {
       const error = err as ThunkError;
       if (error.status === 401) navigate("/login");
-      setGenerateError(error.message || "Error al aplicar el ejercicio");
+      // La ventana de alternativas muestra el motivo y sigue abierta para reintentar.
+      throw new Error(error.message || "Error al aplicar el ejercicio");
     }
   };
 
