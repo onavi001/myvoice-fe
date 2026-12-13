@@ -1,5 +1,6 @@
 import { createListenerMiddleware } from "@reduxjs/toolkit";
 import { clearAuthToken, saveAuthToken } from "../utils/tokenStorage";
+import { clearAccountLocalData } from "../utils/accountStorage";
 import { persistUserCache } from "./userSlice";
 import type { IUser } from "../models/Users";
 
@@ -22,7 +23,11 @@ sessionPersistence.startListening({
     const before = (api.getOriginalState() as SessionState).user;
     if (now.token !== before.token) {
       if (now.token) saveAuthToken(now.token);
-      else clearAuthToken();
+      else {
+        // El token pasó a null: se cerró sesión.
+        clearAuthToken();
+        clearAccountLocalData();
+      }
     }
     if (now.user !== before.user) persistUserCache(now.user);
   },
