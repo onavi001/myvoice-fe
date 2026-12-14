@@ -51,6 +51,15 @@ export function sameProfileFields(a: TrainingProfileFields, b: TrainingProfileFi
   );
 }
 
+/** Descanso por defecto, el mismo que usa el backend. */
+const DEFAULT_REST_SECONDS = "60";
+
+/** El descanso se guarda en segundos ("90"); el temporizador no arranca con texto como "1-2 min". */
+const normalizeRest = (rest: unknown) => {
+  const value = typeof rest === "string" || typeof rest === "number" ? String(rest).trim() : "";
+  return /^\d+$/.test(value) ? String(Number(value)) : DEFAULT_REST_SECONDS;
+};
+
 const getDefaultExercise = (): Partial<IExercise> => ({
   name: "Ejercicio sin nombre",
   sets: 1,
@@ -58,7 +67,7 @@ const getDefaultExercise = (): Partial<IExercise> => ({
   weight: 0,
   weightUnit: "kg",
   repsUnit: "count",
-  rest: "",
+  rest: DEFAULT_REST_SECONDS,
   tips: [],
   muscleGroup: [],
   completed: false,
@@ -81,7 +90,7 @@ export const validateAndAdjustDay = (day: RoutineData["days"][number]): Partial<
             weight: typeof ex.weight === "number" && ex.weight > 0 ? ex.weight : 0,
             weightUnit: ex.weightUnit === "kg" || ex.weightUnit === "lb" ? ex.weightUnit : "kg",
             repsUnit: ex.repsUnit === "count" || ex.repsUnit === "seconds" ? ex.repsUnit : "count",
-            rest: ex.rest?.trim() || "",
+            rest: normalizeRest(ex.rest),
             tips: Array.isArray(ex.tips) ? ex.tips.filter((tip) => typeof tip === "string" && tip.trim()) : [],
             muscleGroup: Array.isArray(ex.muscleGroup)
               ? ex.muscleGroup.filter((mg) => typeof mg === "string" && mg.trim())
