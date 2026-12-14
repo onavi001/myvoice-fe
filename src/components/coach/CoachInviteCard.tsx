@@ -1,7 +1,8 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { LinkIcon, ClipboardDocumentIcon } from "@heroicons/react/24/outline";
 import type { CoachProfile } from "../../types/coach";
 import Button from "../Button";
+import { shareableOrigin } from "../../utils/publicUrl";
 
 type Props = {
   profile: CoachProfile | null;
@@ -10,25 +11,19 @@ type Props = {
 
 export default function CoachInviteCard({ profile, loading }: Props) {
   const inviteUrl = useMemo(() => {
-    if (!profile?.coachCode || typeof window === "undefined") return "";
-    return `${window.location.origin}/join-coach/${encodeURIComponent(profile.coachCode)}`;
+    if (!profile?.coachCode) return "";
+    return `${shareableOrigin()}/join-coach/${encodeURIComponent(profile.coachCode)}`;
   }, [profile?.coachCode]);
+  const [copyResult, setCopyResult] = useState<{ ok: boolean; message: string } | null>(null);
 
-  const copyCode = async () => {
-    if (!profile?.coachCode) return;
+  const copy = async (text: string, copiedMessage: string) => {
+    if (!text) return;
     try {
-      await navigator.clipboard.writeText(profile.coachCode);
+      await navigator.clipboard.writeText(text);
+      setCopyResult({ ok: true, message: copiedMessage });
     } catch {
-      /* ignore */
-    }
-  };
-
-  const copyLink = async () => {
-    if (!inviteUrl) return;
-    try {
-      await navigator.clipboard.writeText(inviteUrl);
-    } catch {
-      /* ignore */
+      // Sin permiso de portapapeles: el enlace queda visible abajo para copiarlo a mano.
+      setCopyResult({ ok: false, message: "No se pudo copiar. Mantén pulsado el texto para copiarlo." });
     }
   };
 
@@ -49,7 +44,7 @@ export default function CoachInviteCard({ profile, loading }: Props) {
         <Button
           type="button"
           variant="outline"
-          onClick={() => void copyCode()}
+          onClick={() => void copy(profile.coachCode, "Código copiado")}
           className="flex-1 min-h-10 text-xs rounded-lg"
         >
           <ClipboardDocumentIcon className="w-4 h-4 inline mr-1" aria-hidden />
@@ -58,13 +53,26 @@ export default function CoachInviteCard({ profile, loading }: Props) {
         <Button
           type="button"
           variant="outline"
-          onClick={() => void copyLink()}
+          onClick={() => void copy(inviteUrl, "Enlace copiado")}
           className="flex-1 min-h-10 text-xs rounded-lg"
         >
           <LinkIcon className="w-4 h-4 inline mr-1" aria-hidden />
           Copiar enlace
         </Button>
       </div>
+      {copyResult?.ok && (
+        <p role="status" className="text-xs text-[#34C759] mb-3">
+          {copyResult.message}
+        </p>
+      )}
+      {copyResult && !copyResult.ok && (
+        <div className="mb-3">
+          <p role="alert" className="text-xs text-[#FF8A80]">
+            {copyResult.message}
+          </p>
+          <p className="text-xs text-[#E0E0E0] break-all select-all mt-1">{inviteUrl}</p>
+        </div>
+      )}
       <p className="text-xs text-[#888]">
         Clientes:{" "}
         <span className={profile.atLimit ? "text-[#FF8A80] font-semibold" : "text-[#E0E0E0]"}>
