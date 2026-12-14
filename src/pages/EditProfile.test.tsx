@@ -57,13 +57,17 @@ const sentBody = () => JSON.parse(apiClient.mock.calls[0][1].body);
 describe("EditProfile", () => {
   beforeEach(() => {
     apiClient.mockReset();
-    // Como el backend: devuelve el usuario guardado; `goals` en texto se guarda como lista de un elemento.
+    // Como el backend (parseGoals): devuelve el usuario guardado; `goals` en texto se separa por comas.
     apiClient.mockImplementation(async (_url: string, init: { body: string }) => {
       const { goals, ...rest } = JSON.parse(init.body);
       return {
         ...baseUser(),
         ...rest,
-        ...(goals !== undefined && { goals: typeof goals === "string" ? [goals] : goals }),
+        ...(goals !== undefined && {
+          goals: (typeof goals === "string" ? goals.split(",") : (goals as string[]))
+            .map((g) => g.trim())
+            .filter(Boolean),
+        }),
       };
     });
   });
@@ -92,7 +96,7 @@ describe("EditProfile", () => {
   });
 
   it("guarda el perfil sin enviar contraseñas si no se cambian", async () => {
-    renderPage();
+    const store = renderPage();
     await setField("bio", "Corredora de fondo");
     await save();
     await waitFor(() => expect(apiClient).toHaveBeenCalledTimes(1));
@@ -104,6 +108,8 @@ describe("EditProfile", () => {
       goals: "Fuerza, Correr 10k",
       notes: "Rodilla sensible",
     });
+    await waitFor(() => expect(store.getState().user.user?.goals).toEqual(["Fuerza", "Correr 10k"]));
+    expect(field("goals").value).toBe("Fuerza, Correr 10k");
   });
 
   it("un coach solo envía nombre, correo y bio", async () => {
