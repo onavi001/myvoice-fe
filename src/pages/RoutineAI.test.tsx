@@ -276,22 +276,67 @@ describe("RoutineAI", () => {
     expect(
       await screen.findByText("Se guardó la rutina con 1 de 2 días. Completa el resto en Mis rutinas.")
     ).toBeTruthy();
+    expect((screen.getByRole("button", { name: /Guardar rutina|Guardando/ }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("avisa si la rutina quedó vacía", async () => {
+  it("si no se guarda ningún día, borra la rutina vacía y deja reintentar sin duplicarla", async () => {
+    const base = respond;
+    let created = 0;
+    let failDays = true;
+    respond = (url, init) => {
+      if (url === "/api/routines" && init?.method === "POST") {
+        created += 1;
+        return { ...generated, _id: `r${created}`, days: [] };
+      }
+      if (/^\/api\/routines\/r\d\/days$/.test(url)) {
+        if (failDays) throw { message: "Sin conexión", status: 0 };
+        return { _id: "nd", ...JSON.parse(init?.body ?? "{}") };
+      }
+      if (url === "/api/routines/r1" && init?.method === "DELETE") return {};
+      return base(url, init);
+    };
+    renderPage();
+    await generateDraft();
+    await userEvent.click(screen.getByRole("button", { name: "Guardar rutina" }));
+
+    expect(await screen.findByText("No se pudo guardar la rutina: Sin conexión. Inténtalo de nuevo.")).toBeTruthy();
+    expect(callsTo("/api/routines/r1", "DELETE")).toHaveLength(1);
+    expect(onboarding.complete).not.toHaveBeenCalled();
+
+    failDays = false;
+    await userEvent.click(screen.getByRole("button", { name: "Guardar rutina" }));
+    expect(await screen.findByText("Rutina guardada correctamente")).toBeTruthy();
+    expect(callsTo("/api/routines/r2/days")).toHaveLength(2);
+  });
+
+  it("si tampoco puede borrar la rutina vacía, lo dice", async () => {
     const base = respond;
     respond = (url, init) => {
       if (url === "/api/routines" && init?.method === "POST") return { ...generated, _id: "r9", days: [] };
       if (url === "/api/routines/r9/days") throw { message: "boom", status: 500 };
+      if (url === "/api/routines/r9" && init?.method === "DELETE") throw { message: "boom", status: 500 };
       return base(url, init);
     };
     renderPage();
     await generateDraft();
     await userEvent.click(screen.getByRole("button", { name: "Guardar rutina" }));
     expect(
-      await screen.findByText("Se creó la rutina vacía. Añade los días desde Mis rutinas o intenta guardar de nuevo.")
+      await screen.findByText("Se creó la rutina vacía. Bórrala o añade los días desde Mis rutinas.")
     ).toBeTruthy();
-    expect(onboarding.complete).not.toHaveBeenCalled();
+  });
+
+  it("tras guardar no deja guardar otra vez mientras vuelve a Mis rutinas", async () => {
+    const base = respond;
+    respond = (url, init) => {
+      if (url === "/api/routines" && init?.method === "POST") return { ...generated, _id: "r9", days: [] };
+      if (url === "/api/routines/r9/days") return { _id: "nd", ...JSON.parse(init?.body ?? "{}") };
+      return base(url, init);
+    };
+    renderPage();
+    await generateDraft();
+    await userEvent.click(screen.getByRole("button", { name: "Guardar rutina" }));
+    await screen.findByText("Rutina guardada correctamente");
+    expect((screen.getByRole("button", { name: /Guardar rutina|Guardando/ }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("descartar el borrador vuelve al formulario", async () => {

@@ -5,6 +5,7 @@ import { AppDispatch } from "../store";
 import {
   createDay,
   createRoutine,
+  deleteRoutine,
   generateRoutine,
   generateRoutineFromImport,
   ThunkError,
@@ -116,6 +117,8 @@ export function useRoutineAiDraft(formData: RoutineAIFormData) {
     setToast(null);
     let routineId: string | null = null;
     let daysSaved = 0;
+    // Al guardar (aunque sea en parte) se vuelve a Mis rutinas: el botón sigue desactivado para no crear otra copia.
+    let leaving = false;
     const totalDays = currentRoutine.days.length;
     try {
       const routineResult = await dispatch(
@@ -136,6 +139,7 @@ export function useRoutineAiDraft(formData: RoutineAIFormData) {
       markAiRoutineCreated();
       setToast({ message: "Rutina guardada correctamente", type: "success" });
       completeOnboarding();
+      leaving = true;
       setTimeout(() => navigate("/routine"), 1000);
     } catch (err) {
       const error = err as ThunkError;
@@ -146,12 +150,22 @@ export function useRoutineAiDraft(formData: RoutineAIFormData) {
           message: `Se guardó la rutina con ${daysSaved} de ${totalDays} días. Completa el resto en Mis rutinas.`,
           type: "error",
         });
+        leaving = true;
         setTimeout(() => navigate("/routine"), 2000);
       } else if (routineId && daysSaved === 0) {
-        setToast({
-          message: "Se creó la rutina vacía. Añade los días desde Mis rutinas o intenta guardar de nuevo.",
-          type: "error",
-        });
+        // Sin días la rutina no sirve: se borra para que reintentar no deje una copia vacía.
+        try {
+          await dispatch(deleteRoutine(routineId)).unwrap();
+          setToast({
+            message: `No se pudo guardar la rutina${error.message ? `: ${error.message}` : ""}. Inténtalo de nuevo.`,
+            type: "error",
+          });
+        } catch {
+          setToast({
+            message: "Se creó la rutina vacía. Bórrala o añade los días desde Mis rutinas.",
+            type: "error",
+          });
+        }
       } else {
         setToast({
           message: error.message || "Error al guardar la rutina",
@@ -159,7 +173,7 @@ export function useRoutineAiDraft(formData: RoutineAIFormData) {
         });
       }
     } finally {
-      setLoadingState((prev) => ({ ...prev, saving: false }));
+      if (!leaving) setLoadingState((prev) => ({ ...prev, saving: false }));
     }
   };
 
