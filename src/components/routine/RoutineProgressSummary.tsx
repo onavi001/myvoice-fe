@@ -181,7 +181,11 @@ export default function RoutineProgressSummary({ routine, day, dayId }: Props) {
                 />
               </div>
             )}
-            {status && <p className="text-xs text-[#888] mt-2">{status}</p>}
+            {status && (
+              <p className="text-xs text-[#888] mt-2" role="status">
+                {status}
+              </p>
+            )}
             {!native && enabled && (
               <p className="text-xs text-[#666] mt-1">En navegador web los recordatorios no están disponibles.</p>
             )}
