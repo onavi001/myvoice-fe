@@ -259,6 +259,11 @@ export default function EditProfile() {
             </div>
             {user.role === "user" && (
               <>
+                {user.coachId && (
+                  <p id="profile-shared-notice" className="text-xs text-[#B0B0B0]">
+                    Tu coach también ve y puede editar tus objetivos y notas.
+                  </p>
+                )}
                 <div>
                   <label htmlFor="profile-goals" className="block text-[#E0E0E0] text-base font-medium mb-1">
                     Objetivos
@@ -268,6 +273,7 @@ export default function EditProfile() {
                     name="goals"
                     value={formData.goals}
                     onChange={handleChange}
+                    describedBy={user.coachId ? "profile-shared-notice" : undefined}
                     placeholder="Fuerza, Resistencia, etc."
                     className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-4 text-base focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors"
                   />
@@ -282,6 +288,7 @@ export default function EditProfile() {
                     name="notes"
                     value={formData.notes}
                     onChange={handleChange}
+                    describedBy={user.coachId ? "profile-shared-notice" : undefined}
                     placeholder="Notas personales..."
                     className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-4 text-base focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors h-28 resize-none"
                   />

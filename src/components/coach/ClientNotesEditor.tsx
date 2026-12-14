@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { PencilIcon, CheckIcon, XMarkIcon } from "@heroicons/react/20/solid";
 import { IUser } from "../../models/Users";
 import Button from "../Button";
@@ -15,6 +15,7 @@ export default function ClientNotesEditor({ client, saving, onSave }: Props) {
   const [goals, setGoals] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const sharedNoticeId = useId();
 
   useEffect(() => {
     setGoals(client.goals?.join(", ") ?? "");
@@ -53,6 +54,10 @@ export default function ClientNotesEditor({ client, saving, onSave }: Props) {
           </button>
         )}
       </div>
+      {/* Son los mismos campos que el cliente edita en su perfil: el coach no debe tomarlos por privados. */}
+      <p id={sharedNoticeId} className="text-xs text-[#888] mb-3">
+        {client.username} también los ve y puede editarlos desde su perfil.
+      </p>
 
       {editing ? (
         <div className="space-y-3">
@@ -62,17 +67,19 @@ export default function ClientNotesEditor({ client, saving, onSave }: Props) {
               type="text"
               value={goals}
               onChange={(e) => setGoals(e.target.value)}
+              aria-describedby={sharedNoticeId}
               placeholder="Ej. ganar fuerza, perder peso"
               className="mt-1 w-full min-h-10 px-3 rounded-lg bg-[#1A1A1A] border border-[#4A4A4A] text-sm text-[#E0E0E0]"
             />
           </label>
           <label className="block">
-            <span className="text-xs text-[#888]">Notas del coach</span>
+            <span className="text-xs text-[#888]">Notas</span>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
+              aria-describedby={sharedNoticeId}
               rows={3}
-              placeholder="Observaciones, lesiones, preferencias…"
+              placeholder="Lesiones, preferencias, observaciones…"
               className="mt-1 w-full px-3 py-2 rounded-lg bg-[#1A1A1A] border border-[#4A4A4A] text-sm text-[#E0E0E0] resize-none"
             />
           </label>
@@ -101,9 +108,10 @@ export default function ClientNotesEditor({ client, saving, onSave }: Props) {
               variant="outline"
               onClick={handleCancel}
               disabled={saving}
+              aria-label="Cancelar"
               className="min-h-10 px-4 rounded-lg text-sm"
             >
-              <XMarkIcon className="w-4 h-4" />
+              <XMarkIcon className="w-4 h-4" aria-hidden="true" />
             </Button>
           </div>
         </div>

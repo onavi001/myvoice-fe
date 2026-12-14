@@ -79,6 +79,18 @@ describe("EditProfile", () => {
     expect(field("password").value).toBe("");
   });
 
+  it("con coach, avisa que el coach también ve y edita objetivos y notas", () => {
+    renderPage(baseUser("user", { coachId: "coach1" }));
+    const notice = "Tu coach también ve y puede editar tus objetivos y notas.";
+    for (const name of ["goals", "notes"]) {
+      const id = field(name).getAttribute("aria-describedby");
+      expect(id && document.getElementById(id)?.textContent).toBe(notice);
+    }
+    cleanup();
+    renderPage();
+    expect(screen.queryByText(notice)).toBeNull();
+  });
+
   it("guarda el perfil sin enviar contraseñas si no se cambian", async () => {
     renderPage();
     await setField("bio", "Corredora de fondo");
