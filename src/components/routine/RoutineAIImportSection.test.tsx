@@ -24,7 +24,7 @@ describe("RoutineAIImportSection", () => {
     await user.upload(input, txt("RUTINA.TXT", "Lunes: sentadilla 4x8", ""));
     await user.click(screen.getByRole("button", { name: "Importar rutina con IA" }));
 
-    expect(onImport).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(onImport).toHaveBeenCalledTimes(1));
     expect(onImport.mock.calls[0][0]).toMatchObject({
       name: "Rutina importada",
       extractedText: "--- RUTINA.TXT ---\nLunes: sentadilla 4x8",
