@@ -56,13 +56,12 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
 
   useEffect(() => {
     if (!hasFetchedVideos.current && (!exercise.videos || exercise.videos.length === 0)) {
-      handleFetchVideos(exercise.name, routineId, dayId, exerciseId)
-        .then(() => {
-          hasFetchedVideos.current = true;
-        })
-        .catch(() => {
-          hasFetchedVideos.current = true;
-        });
+      // Se marca antes de buscar: handleFetchVideos cambia en cada render y, si se marcara al terminar, cada render
+      // intermedio lanzaría otra búsqueda (y sin sesión, un bucle sin fin).
+      hasFetchedVideos.current = true;
+      handleFetchVideos(exercise.name, routineId, dayId, exerciseId).catch(() => {
+        // El error ya se registra en useExerciseActions; el ejercicio se queda sin videos.
+      });
     }
   }, [exercise.name, exercise.videos, routineId, dayId, exerciseId, handleFetchVideos]);
 

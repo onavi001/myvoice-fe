@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { XMarkIcon } from "@heroicons/react/24/outline";
@@ -8,6 +8,7 @@ import { ROUTINE_TEMPLATES, RoutineTemplate } from "../../data/routineTemplates"
 import { IExercise } from "../../models/Exercise";
 import { IRoutine } from "../../models/Routine";
 import Button from "../Button";
+import { useEscapeKey } from "../../hooks/useEscapeKey";
 
 type TemplateExercise = RoutineTemplate["draft"]["days"][number]["exercises"][number];
 
@@ -30,13 +31,9 @@ export default function RoutineTemplatesModal({ onClose }: Props) {
 
   const titleId = useId();
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && loadingId === null) onClose();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onClose, loadingId]);
+  useEscapeKey(() => {
+    if (loadingId === null) onClose();
+  });
 
   const applyTemplate = async (template: RoutineTemplate) => {
     setLoadingId(template.id);

@@ -92,4 +92,15 @@ describe("RoutineTemplatesModal", () => {
     await userEvent.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it("no se cierra con Escape mientras aplica una plantilla", async () => {
+    apiClient.mockImplementation(() => new Promise(() => {}));
+    const { onClose } = renderModal();
+    const user = userEvent.setup();
+    await user.click(screen.getAllByRole("button", { name: `Usar plantilla ${template.name}` })[0]);
+    await vi.waitFor(() => expect(calls("POST", /^\/api\/routines$/)).toHaveLength(1));
+
+    await user.keyboard("{Escape}");
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });

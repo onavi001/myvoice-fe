@@ -7,6 +7,7 @@ import { RoutineData } from "../../models/Routine";
 import ExerciseWorkoutDetail from "./ExerciseWorkoutDetail";
 import Button from "../Button";
 import useExerciseActions from "../../hooks/useExerciseActions";
+import { useEscapeKey } from "../../hooks/useEscapeKey";
 type Props = {
   routine: RoutineData;
   day: RoutineData["days"][number];
@@ -25,6 +26,7 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
   // El modo entrenamiento cubre la página: sus avisos de error quedarían ocultos detrás, así que se muestran aquí.
   const routineError = useSelector((state: RootState) => state.routine.error);
   const titleId = useId();
+  useEscapeKey(onClose);
 
   const current = exercises[index];
   const completedCount = exercises.filter((e) => e.completed).length;
@@ -47,7 +49,15 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
 
   if (!current) {
     return (
-      <div className="fixed inset-0 z-[60] bg-[#0A0A0A] flex flex-col items-center justify-center p-6">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="fixed inset-0 z-[60] bg-[#0A0A0A] flex flex-col items-center justify-center p-6"
+      >
+        <h1 id={titleId} className="text-lg font-bold text-[#E0E0E0] mb-2">
+          {day.dayName}
+        </h1>
         <p className="text-[#888]">No hay ejercicios en este día.</p>
         <Button onClick={onClose} className="mt-4">
           Cerrar

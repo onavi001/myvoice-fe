@@ -2,6 +2,7 @@ import { StopCircleIcon } from "@heroicons/react/16/solid";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { playTimerCue, primeTimerAudio } from "../utils/shortBeep";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 import HappyCoach from "./mascot/HappyCoach";
 
 const PREP_SECONDS = 10;
@@ -173,6 +174,7 @@ export default function Timer({ sets, restTime, setDurationSeconds, onComplete, 
     resetUi();
     onStop();
   };
+  useEscapeKey(handleStop, isActive);
 
   const radius = 50;
   const circumference = 2 * Math.PI * radius;
