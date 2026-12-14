@@ -17,6 +17,7 @@ import { ArrowLeftIcon, PlusIcon } from "@heroicons/react/20/solid";
 import AssignRoutineSheet from "../components/coach/AssignRoutineSheet";
 import ClientProgressDashboard from "../components/coach/ClientProgressDashboard";
 import ClientNotesEditor from "../components/coach/ClientNotesEditor";
+import CoachPrivateNotesEditor from "../components/coach/CoachPrivateNotesEditor";
 import { fetchRoutines } from "../store/routineSlice";
 import { selectCoachTemplates } from "../store/selectors";
 
@@ -37,6 +38,7 @@ export default function ClientProfile() {
   const [assignSheetOpen, setAssignSheetOpen] = useState(false);
   const [assigning, setAssigning] = useState(false);
   const [savingNotes, setSavingNotes] = useState(false);
+  const [savingPrivateNotes, setSavingPrivateNotes] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -88,6 +90,18 @@ export default function ClientProfile() {
       await dispatch(updateClientData({ clientId, ...payload })).unwrap();
     } finally {
       setSavingNotes(false);
+    }
+  };
+
+  const handleSavePrivateNotes = async (coachNotes: string) => {
+    if (!clientId) return;
+    setSavingPrivateNotes(true);
+    try {
+      await dispatch(updateClientData({ clientId, coachNotes })).unwrap();
+    } catch (err: unknown) {
+      throw new Error(messageOf(err, "No se pudieron guardar las notas privadas"));
+    } finally {
+      setSavingPrivateNotes(false);
     }
   };
 
@@ -164,6 +178,13 @@ export default function ClientProfile() {
         />
 
         <ClientNotesEditor client={selectedClient} saving={savingNotes} onSave={handleSaveNotes} />
+
+        <CoachPrivateNotesEditor
+          clientName={selectedClient.username}
+          notes={selectedClient.coachNotes ?? ""}
+          saving={savingPrivateNotes}
+          onSave={handleSavePrivateNotes}
+        />
 
         <div className="flex flex-col gap-2 mb-5">
           <Button

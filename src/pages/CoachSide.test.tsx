@@ -256,6 +256,52 @@ describe("lado del coach", () => {
       expect(await screen.findByText("Plan de Ana")).toBeTruthy();
     });
 
+    it("guarda notas privadas sin tocar los objetivos ni las notas compartidas", async () => {
+      fakeBackend({
+        ...base,
+        "GET /api/clients/u1": { ...ANA, coachNotes: "Revisar técnica" },
+        "PUT /api/clients/u1": (body: Record<string, unknown> | undefined) => ({
+          ...ANA,
+          coachNotes: body?.coachNotes,
+        }),
+      });
+      renderAt("/coach/client/u1");
+      const section = await screen.findByRole("region", { name: "Notas privadas" });
+      expect(section.textContent).toContain("Revisar técnica");
+      expect(section.textContent).toContain("Ana no las ve");
+
+      await userEvent.click(within(section).getByRole("button", { name: "Editar notas privadas" }));
+      const field = within(section).getByLabelText("Notas privadas");
+      await userEvent.clear(field);
+      await userEvent.type(field, "Bajar peso en press");
+      await userEvent.click(within(section).getByRole("button", { name: "Guardar" }));
+
+      expect(await within(section).findByText("Bajar peso en press")).toBeTruthy();
+      expect(within(section).queryByLabelText("Notas privadas")).toBeNull();
+      expect(calls("PUT", "/api/clients/u1")).toEqual([{ coachNotes: "Bajar peso en press" }]);
+    });
+
+    it("si guardar las notas privadas falla, muestra el motivo y conserva el texto", async () => {
+      fakeBackend({
+        ...base,
+        "PUT /api/clients/u1": () => fail("Las notas privadas no pueden superar 2000 caracteres"),
+      });
+      renderAt("/coach/client/u1");
+      const section = await screen.findByRole("region", { name: "Notas privadas" });
+      expect(section.textContent).toContain("Sin notas privadas");
+
+      await userEvent.click(within(section).getByRole("button", { name: "Editar notas privadas" }));
+      const field = within(section).getByLabelText("Notas privadas") as HTMLTextAreaElement;
+      expect(field.maxLength).toBe(2000);
+      await userEvent.type(field, "Algo");
+      await userEvent.click(within(section).getByRole("button", { name: "Guardar" }));
+
+      expect((await within(section).findByRole("alert")).textContent).toBe(
+        "Las notas privadas no pueden superar 2000 caracteres"
+      );
+      expect(field.value).toBe("Algo");
+    });
+
     it("asigna una plantilla con nombre y mensaje sin cerrar la ventana mientras espera", async () => {
       const pending = deferred();
       let assigned = false;

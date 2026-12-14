@@ -102,13 +102,14 @@ export const removeClient = createAsyncThunk<
 
 export const updateClientData = createAsyncThunk<
   IUser,
-  { clientId: string; goals?: string; notes?: string },
+  { clientId: string; goals?: string; notes?: string; coachNotes?: string },
   { rejectValue: ThunkError }
->("coach/updateClientData", async ({ clientId, goals, notes }, { rejectWithValue }) => {
+>("coach/updateClientData", async ({ clientId, goals, notes, coachNotes }, { rejectWithValue }) => {
   try {
+    // Los campos sin valor no se envían: guardar las notas privadas no toca objetivos ni notas.
     return await apiClient<IUser>(`/api/clients/${clientId}`, {
       method: "PUT",
-      body: JSON.stringify({ goals, notes }),
+      body: JSON.stringify({ goals, notes, coachNotes }),
     });
   } catch (error) {
     return rejectWithValue(toCoachThunkError(error, "Error updating client"));
