@@ -71,6 +71,12 @@ function dayError(day: DayFormData, dayNumber: number): string {
   return "";
 }
 
+/** Mensaje de un fallo al guardar: la acción y, si el servidor lo da, su motivo (los ThunkError ya son aptos para el usuario). */
+export function saveErrorMessage(action: string, error: { message?: string } | null | undefined): string {
+  const reason = error?.message?.trim();
+  return reason ? `${action}: ${reason}` : `${action}. Inténtalo de nuevo.`;
+}
+
 /** Valida nombre de rutina, días y ejercicios. Devuelve null si todo está bien. */
 export function validateRoutineForm(routineName: string, days: DayFormData[]): RoutineFormErrors | null {
   const errors: RoutineFormErrors = {};

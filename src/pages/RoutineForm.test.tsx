@@ -37,8 +37,24 @@ describe("RoutineForm (crear rutina)", () => {
     await user.click(screen.getByTestId("add-exercise"));
     await user.click(screen.getByRole("button", { name: "Crear rutina" }));
 
-    expect(await screen.findByText("El nombre de la rutina es obligatorio")).toBeTruthy();
+    await screen.findAllByRole("alert");
+    expect(screen.getAllByRole("alert").map((a) => a.textContent?.trim())).toContain(
+      "El nombre de la rutina es obligatorio"
+    );
     expect(apiClient).not.toHaveBeenCalled();
+  });
+
+  it("si el servidor rechaza la rutina, muestra su motivo", async () => {
+    apiClient.mockRejectedValue({ message: "Ya tienes una rutina con ese nombre", status: 400 });
+    const user = userEvent.setup();
+    renderPage();
+    await user.type(screen.getByPlaceholderText("Ejemplo: Rutina de Fuerza"), "Fuerza");
+    await user.click(screen.getByRole("button", { name: "Crear rutina" }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "No se pudo crear la rutina: Ya tienes una rutina con ese nombre"
+    );
+    expect(screen.queryByText("Pantalla de rutinas")).toBeNull();
   });
 
   it("crea la rutina con días y ejercicios limpios y vuelve a /routine", async () => {

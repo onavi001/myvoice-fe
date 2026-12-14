@@ -9,6 +9,7 @@ import {
   toRoutineApiDays,
   validateRoutineForm,
   type RoutineFormErrors,
+  saveErrorMessage,
 } from "../utils/routineFormData";
 import { useRoutineDaysEditor } from "./useRoutineDaysEditor";
 
@@ -41,7 +42,7 @@ export function useRoutineFormController() {
         if (error.message === "Unauthorized" && error.status === 401) {
           navigate("/login");
         } else {
-          setErrors({ routineName: "Error al crear la rutina" });
+          setErrors({ routineName: saveErrorMessage("No se pudo crear la rutina", error) });
         }
       } finally {
         setCreatingRoutine(false);

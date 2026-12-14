@@ -92,6 +92,16 @@ describe("RoutineEdit", () => {
     expect(routineData.days[0]).not.toHaveProperty("isOpen");
   });
 
+  it("si guardar falla, muestra el motivo del servidor", async () => {
+    apiClient.mockRejectedValue({ message: "Sin conexión", status: 0 });
+    const user = userEvent.setup();
+    renderPage(routine());
+    await user.click(screen.getByRole("button", { name: "Guardar rutina" }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain("No se pudo guardar la rutina: Sin conexión");
+    expect(screen.queryByText("Pantalla de rutinas")).toBeNull();
+  });
+
   it("bloquea la edición si la rutina la asignó un coach", () => {
     renderPage(routine({ couchId: "coach1" }));
     expect(screen.getByText("Esta rutina solo puede ser editada por el coach asignado.")).toBeTruthy();
