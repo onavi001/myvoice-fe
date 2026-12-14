@@ -85,7 +85,9 @@ export function useRoutineEditController() {
       const cleanedDays = toRoutineApiDays(days);
 
       try {
-        await dispatch(updateRoutine({ name: routineName, _id: routineId, days: cleanedDays } as RoutineData)).unwrap();
+        await dispatch(
+          updateRoutine({ name: routineName.trim(), _id: routineId, days: cleanedDays } as RoutineData)
+        ).unwrap();
         navigate("/routine");
       } catch (err) {
         const error = err as { message: string; status?: number };

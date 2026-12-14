@@ -54,8 +54,11 @@ const RoutineForm: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <Card className="p-3 sm:p-6 bg-[#252525] border-2 border-[#4A4A4A] rounded-lg shadow-md">
-            <label className="block text-[#E0E0E0] text-sm font-medium mb-2">Nombre de la Rutina</label>
+            <label htmlFor="routineName" className="block text-[#E0E0E0] text-sm font-medium mb-2">
+              Nombre de la Rutina
+            </label>
             <Input
+              id="routineName"
               name="routineName"
               value={routineName}
               onChange={(e) => setRoutineName(e.target.value)}

@@ -34,7 +34,7 @@ export function useRoutineFormController() {
       setCreatingRoutine(true);
       setErrors({});
       try {
-        await dispatch(createRoutine({ name: routineName, days: toRoutineApiDays(days) } as IRoutine)).unwrap();
+        await dispatch(createRoutine({ name: routineName.trim(), days: toRoutineApiDays(days) } as IRoutine)).unwrap();
         navigate("/routine");
       } catch (err) {
         const error = err as ThunkError;

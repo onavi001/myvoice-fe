@@ -60,6 +60,10 @@ export default function RoutineDayCard(props: Props) {
 
   const { circuits, standalone } = groupExercisesByCircuit(day.exercises);
   const circuitIds = getCircuitIdsForDay(dayIndex);
+  const dayError = errors?.[dayIndex];
+  /** Posición en `day.exercises`: la que usa la pantalla de videos (no la del grupo o circuito). */
+  const indexInDay = (exerciseId: string) => day.exercises.findIndex((ex) => ex._id === exerciseId);
+  const fieldId = (field: string) => `${field}-${day._id}`;
 
   return (
     <m.div
@@ -72,28 +76,41 @@ export default function RoutineDayCard(props: Props) {
       <Card
         className={`p-3 sm:p-6 bg-[#252525] border-2 border-[#4A4A4A] rounded-lg shadow-md transition-all duration-300 ${day.isOpen ? "shadow-lg" : "shadow-sm"}`}
       >
-        <m.div
-          className="flex justify-between items-center cursor-pointer mb-4"
-          onClick={(e) => {
-            e.stopPropagation();
-            toggleDay(dayIndex);
-          }}
-          whileHover={{ scale: 1.02 }}
-        >
-          <h2 className="text-lg sm:text-xl font-bold text-[#34C759]">
-            {day.dayName || `Día ${dayIndex + 1}`} ({day.exercises.length} ejercicios)
-          </h2>
-          <span className="text-[#34C759] text-sm font-bold">
-            {day.isOpen ? <ChevronUpIcon className="w-5 h-5" /> : <ChevronDownIcon className="w-5 h-5" />}
-          </span>
-        </m.div>
+        <h2 className="mb-4">
+          <m.button
+            type="button"
+            className="w-full flex justify-between items-center gap-2 text-left touch-manipulation"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleDay(dayIndex);
+            }}
+            aria-expanded={day.isOpen}
+            whileHover={{ scale: 1.02 }}
+          >
+            <span className="text-lg sm:text-xl font-bold text-[#34C759]">
+              {day.dayName || `Día ${dayIndex + 1}`} ({day.exercises.length} ejercicios)
+            </span>
+            <span className="text-[#34C759] text-sm font-bold" aria-hidden>
+              {day.isOpen ? <ChevronUpIcon className="w-5 h-5" /> : <ChevronDownIcon className="w-5 h-5" />}
+            </span>
+          </m.button>
+        </h2>
+        {dayError && (
+          <p role="alert" className="text-[#EF5350] text-xs -mt-2 mb-4 flex items-center gap-1">
+            <ExclamationCircleIcon className="w-4 h-4 shrink-0" aria-hidden /> {dayError}
+          </p>
+        )}
 
         {day.isOpen && (
           <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Nombre del Día</label>
+                <label htmlFor={fieldId("dayName")} className="block text-[#E0E0E0] text-sm font-medium mb-1">
+                  Nombre del Día
+                  <span className="sr-only"> {dayIndex + 1}</span>
+                </label>
                 <Input
+                  id={fieldId("dayName")}
                   name={`dayName-${dayIndex}`}
                   value={day.dayName}
                   onChange={(e) => handleDayChange(dayIndex, "dayName", e.target.value)}
@@ -101,15 +118,14 @@ export default function RoutineDayCard(props: Props) {
                   disabled={isCoachRestricted}
                   className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] disabled:bg-[#2D2D2D]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-12"
                 />
-                {errors?.[dayIndex]?.includes("nombre") && (
-                  <p className="text-[#EF5350] text-xs mt-1 flex items-center gap-1">
-                    <ExclamationCircleIcon className="w-4 h-4" /> El nombre del día es obligatorio
-                  </p>
-                )}
               </div>
               <div>
-                <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Músculos Trabajados</label>
+                <label htmlFor={fieldId("musclesWorked")} className="block text-[#E0E0E0] text-sm font-medium mb-1">
+                  Músculos Trabajados
+                  <span className="sr-only"> {dayIndex + 1}</span>
+                </label>
                 <Input
+                  id={fieldId("musclesWorked")}
                   name={`musclesWorked-${dayIndex}`}
                   value={formatListField(day.musclesWorked)}
                   onChange={(e) => handleDayChange(dayIndex, "musclesWorked", e.target.value)}
@@ -119,8 +135,12 @@ export default function RoutineDayCard(props: Props) {
                 />
               </div>
               <div>
-                <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Opciones de Calentamiento</label>
+                <label htmlFor={fieldId("warmupOptions")} className="block text-[#E0E0E0] text-sm font-medium mb-1">
+                  Opciones de Calentamiento
+                  <span className="sr-only"> {dayIndex + 1}</span>
+                </label>
                 <Input
+                  id={fieldId("warmupOptions")}
                   name={`warmupOptions-${dayIndex}`}
                   value={formatListField(day.warmupOptions)}
                   onChange={(e) => handleDayChange(dayIndex, "warmupOptions", e.target.value)}
@@ -130,8 +150,12 @@ export default function RoutineDayCard(props: Props) {
                 />
               </div>
               <div>
-                <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Explicación</label>
+                <label htmlFor={fieldId("explanation")} className="block text-[#E0E0E0] text-sm font-medium mb-1">
+                  Explicación
+                  <span className="sr-only"> {dayIndex + 1}</span>
+                </label>
                 <Input
+                  id={fieldId("explanation")}
                   name={`explanation-${dayIndex}`}
                   value={day.explanation}
                   onChange={(e) => handleDayChange(dayIndex, "explanation", e.target.value)}
@@ -152,6 +176,7 @@ export default function RoutineDayCard(props: Props) {
                       dayIndex={dayIndex}
                       exercise={exercise}
                       exerciseIndex={exerciseIndex}
+                      dayExerciseIndex={indexInDay(exercise._id)}
                       circuitIds={circuitIds}
                       onChange={handleExerciseChange}
                       onDelete={handleDeleteExercise}
@@ -178,6 +203,7 @@ export default function RoutineDayCard(props: Props) {
                       dayIndex={dayIndex}
                       exercise={exercise}
                       exerciseIndex={exerciseIndex}
+                      dayExerciseIndex={indexInDay(exercise._id)}
                       circuitIds={circuitIds}
                       onChange={handleExerciseChange}
                       onDelete={handleDeleteExercise}
