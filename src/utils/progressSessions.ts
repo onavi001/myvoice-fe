@@ -2,6 +2,7 @@ import { ProgressData } from "../models/Progress";
 import { RoutineData } from "../models/Routine";
 import {
   applyPlanSession,
+  planDaysDoneThisWeek,
   isoWeekKey,
   localDateKey,
   loadPlanStreakState,
@@ -72,7 +73,10 @@ export function inferSessionEventsFromProgress(
   for (const group of groups.values()) {
     const day = routine.days.find((d) => normalizeId(d._id) === group.dayId);
     const total = day?.exercises.length ?? 0;
-    const ratio = total > 0 ? group.exerciseIds.size / total : group.exerciseIds.size > 0 ? 1 : 0;
+    // Solo cuentan los ejercicios que siguen en el día: los cambiados por otros no completan la sesión.
+    const dayExerciseIds = new Set((day?.exercises ?? []).map((ex) => normalizeId(ex._id)));
+    const done = total > 0 ? [...group.exerciseIds].filter((id) => dayExerciseIds.has(id)).length : 0;
+    const ratio = total > 0 ? done / total : group.exerciseIds.size > 0 ? 1 : 0;
     if (ratio * 100 < SESSION_COMPLETE_THRESHOLD) continue;
 
     const dayIndex = routine.days.findIndex((d) => normalizeId(d._id) === group.dayId);
@@ -226,18 +230,13 @@ export function syncPlanStreakWithProgress(routine: RoutineData, progress: Progr
     mergedLog.length !== current.completionLog.length ||
     mergedLog.some((e, i) => current.completionLog[i]?.at !== e.at);
 
-  if (!logChanged && current.streak > 0) {
+  if (!logChanged && (current.streak > 0 || mergedLog.length === 0)) {
     return current;
   }
 
-  let next: PlanStreakState;
-
-  if (current.streak === 0 && mergedLog.length > 0) {
-    next = replayPlanStreakFromLog(routine, mergedLog);
-  } else {
-    next = { ...current, completionLog: mergedLog };
-  }
-
+  // La racha se recalcula con todo el historial: así suma también las sesiones hechas en otro
+  // dispositivo, que llegan por el servidor y no pasaron por este localStorage.
+  const next = replayPlanStreakFromLog(routine, mergedLog);
   savePlanStreakState(routineId, next);
   return next;
 }
@@ -262,18 +261,22 @@ function exerciseTotalForDay(dayId: string, entries: ProgressData[], routine?: R
   return historical > 0 ? historical : 1;
 }
 
-/** Días del plan: unión de historial + rutina actual (si existe). Sobrevive si borran la rutina. */
+/**
+ * Días del plan: los de la rutina actual. Si la rutina ya no existe (o no tiene días), los del historial.
+ * Antes se unían ambos y un día borrado de la rutina hacía imposible volver a completar una semana.
+ */
 function planDayIdsForRoutine(entries: ProgressData[], routine?: RoutineData): string[] {
   const ids = new Set<string>();
-  for (const e of entries) {
-    const d = normalizeId(e.dayId);
-    if (d) ids.add(d);
-  }
-  if (routine) {
+  if (routine && routine.days.length > 0) {
     for (const d of routine.days) {
       const id = normalizeId(d._id);
       if (id) ids.add(id);
     }
+    return [...ids];
+  }
+  for (const e of entries) {
+    const d = normalizeId(e.dayId);
+    if (d) ids.add(d);
   }
   return [...ids];
 }
@@ -362,9 +365,7 @@ export function countWeeklyPlanSessionsFromLog(
 ): { done: number; total: number } {
   const total = routine.days.length;
   if (total === 0) return { done: 0, total: 0 };
-  const week = isoWeekKey();
-  const doneIds = new Set(log.filter((e) => isoWeekKey(new Date(e.at)) === week).map((e) => e.dayId));
-  return { done: doneIds.size, total };
+  return { done: planDaysDoneThisWeek(log, routine), total };
 }
 
 /** Racha del plan inferida solo desde historial (sin localStorage). */
