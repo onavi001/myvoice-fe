@@ -26,7 +26,9 @@ function renderPage() {
 }
 
 describe("RoutineForm (crear rutina)", () => {
-  beforeEach(() => apiClient.mockReset());
+  beforeEach(() => {
+    apiClient.mockReset();
+  });
   afterEach(cleanup);
 
   it("muestra errores de validación sin llamar a la API", async () => {

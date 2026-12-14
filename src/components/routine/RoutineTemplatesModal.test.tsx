@@ -39,7 +39,9 @@ function renderModal() {
 const template = ROUTINE_TEMPLATES[0];
 
 describe("RoutineTemplatesModal", () => {
-  beforeEach(() => apiClient.mockReset());
+  beforeEach(() => {
+    apiClient.mockReset();
+  });
   afterEach(cleanup);
 
   it("crea la rutina y sus días sin mandar ids de ejercicio", async () => {
