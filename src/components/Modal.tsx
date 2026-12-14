@@ -1,4 +1,5 @@
 import React from "react";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 
 interface ModalProps {
   isOpen: boolean;
@@ -9,6 +10,7 @@ interface ModalProps {
 }
 
 const Modal: React.FC<ModalProps> = ({ isOpen, onClose, children, labelledBy }) => {
+  useEscapeKey(onClose, isOpen);
   if (!isOpen) return null;
 
   return (

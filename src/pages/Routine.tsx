@@ -125,7 +125,10 @@ export default function RoutinePage() {
       <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col">
         {loadingGenerate && <FuturisticLoader />}
         {generateError && (
-          <div className="mx-3 sm:mx-6 mb-3 p-3 rounded-xl bg-[#3d2a2a] border border-[#EF5350] text-sm text-[#FF8A80]">
+          <div
+            role="alert"
+            className="mx-3 sm:mx-6 mb-3 p-3 rounded-xl bg-[#3d2a2a] border border-[#EF5350] text-sm text-[#FF8A80]"
+          >
             {generateError}
             <button type="button" className="ml-2 underline" onClick={() => setGenerateError(null)}>
               Cerrar

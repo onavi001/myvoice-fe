@@ -5,6 +5,7 @@ import ModelWorkoutModal from "../ModelWorkoutModal";
 import { EyeIcon } from "@heroicons/react/16/solid";
 import { useState } from "react";
 import { IExercise } from "../../models/Exercise";
+import { Link } from "react-router-dom";
 
 export default function ExerciseList({
   day,
@@ -44,42 +45,65 @@ export default function ExerciseList({
     .filter((exercise): exercise is IExercise => exercise !== null);
 
   const { circuits, standalone } = groupExercisesByCircuit(normalizedExercises);
+  const muscles = day.musclesWorked ?? [];
+  const warmups = day.warmupOptions ?? [];
 
   return (
     <>
-      <Card className="mb-4 max-h-24 overflow-y-auto scrollbar-hidden">
-        <div className="mx-5 grid grid-cols-2 gap-1">
-          <div className="items-center">
-            <button
-              onClick={() => {
-                setOpenBodyModal(true);
-                setMusclesToShow(day.musclesWorked);
-              }}
-              className="flex text-[#B0B0B0] font-semibold text-xs min-w-[100px]"
-            >
-              🏋️ Músculos: <EyeIcon className="w-4 h-4 ml-2" />
-            </button>
-            <ul className="list-disc pl-3 text-[#FFFFFF] text-xs max-w-full">
-              <li>{day.musclesWorked.join(", ")}</li>
-            </ul>
-            {openBodyModal && (
-              <ModelWorkoutModal
-                musclesToShow={musclesToShow}
-                isOpen={openBodyModal}
-                onClose={() => setOpenBodyModal(false)}
-              />
+      {(muscles.length > 0 || warmups.length > 0) && (
+        <Card className="mb-4 max-h-24 overflow-y-auto scrollbar-hidden">
+          <div className="mx-5 grid grid-cols-2 gap-1">
+            {muscles.length > 0 && (
+              <div className="items-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenBodyModal(true);
+                    setMusclesToShow(muscles);
+                  }}
+                  aria-haspopup="dialog"
+                  aria-label="Ver músculos en el modelo"
+                  className="flex text-[#B0B0B0] font-semibold text-xs min-w-[100px]"
+                >
+                  🏋️ Músculos: <EyeIcon className="w-4 h-4 ml-2" aria-hidden="true" />
+                </button>
+                <ul className="list-disc pl-3 text-[#FFFFFF] text-xs max-w-full">
+                  <li>{muscles.join(", ")}</li>
+                </ul>
+              </div>
+            )}
+            {warmups.length > 0 && (
+              <div className="items-center">
+                <span className="text-[#B0B0B0] font-semibold text-xs min-w-[100px]">🔥 Calentamiento:</span>
+                <ul className="list-disc pl-3 text-[#FFFFFF] text-xs max-w-full">
+                  {warmups.map((option, index) => (
+                    <li key={index}>{option}</li>
+                  ))}
+                </ul>
+              </div>
             )}
           </div>
-          <div className="items-center">
-            <span className="text-[#B0B0B0] font-semibold text-xs min-w-[100px]">🔥 Calentamiento:</span>
-            <ul className="list-disc pl-3 text-[#FFFFFF] text-xs max-w-full">
-              {day.warmupOptions.map((option, index) => (
-                <li key={index}>{option}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </Card>
+        </Card>
+      )}
+      {openBodyModal && (
+        <ModelWorkoutModal
+          musclesToShow={musclesToShow}
+          isOpen={openBodyModal}
+          onClose={() => setOpenBodyModal(false)}
+        />
+      )}
+
+      {normalizedExercises.length === 0 && (
+        <Card className="mb-4 text-center space-y-2">
+          <p className="text-sm text-[#B0B0B0]">Este día todavía no tiene ejercicios.</p>
+          <Link
+            to={`/routine-edit/${routineId}`}
+            className="inline-block text-sm font-semibold text-[#5DD4F7] underline"
+          >
+            Editar rutina
+          </Link>
+        </Card>
+      )}
 
       {standalone.length > 0 && (
         <div className="mb-4">

@@ -1,6 +1,7 @@
 import modelImg from "../../../public/maleModel.jpg";
 import React, { useEffect, useMemo, useState } from "react";
 import { musclesData } from "./consts";
+import { useEscapeKey } from "../../hooks/useEscapeKey";
 
 interface Muscle {
   name: string;
@@ -33,6 +34,7 @@ const splitInputMuscle = (input: string): string[] => {
 
 const ModelWorkoutModal: React.FC<ModelWorkoutModalProps> = ({ isOpen, onClose, musclesToShow = [] }) => {
   const [muscles, setMuscles] = useState<Muscle[]>(musclesData);
+  useEscapeKey(onClose, isOpen);
   const [tooltip, setTooltip] = useState<{ text: string; x: number; y: number } | null>(null);
 
   const muscleLookup = useMemo(() => {
@@ -96,16 +98,29 @@ const ModelWorkoutModal: React.FC<ModelWorkoutModalProps> = ({ isOpen, onClose, 
     <div
       className="fixed inset-0 bg-[#2525258a] flex items-center justify-center z-50 p-2 sm:p-4 transition-opacity duration-300 ease-in-out"
       onClick={handleBackdropClick}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="muscle-model-title"
     >
       <div className="bg-white rounded-lg flex flex-col shadow-lg overflow-hidden transition-all duration-300 ease-in-out">
         {/* Header */}
         <div className="flex justify-between items-center p-3 sm:p-4 bg-gray-100 border-b border-gray-200">
-          <h2 className="text-base sm:text-lg font-semibold text-gray-800">Activación Muscular</h2>
+          <h2 id="muscle-model-title" className="text-base sm:text-lg font-semibold text-gray-800">
+            Activación muscular
+          </h2>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Cerrar"
             className="text-gray-600 hover:text-gray-800 p-1 rounded-full hover:bg-gray-200 transition-colors duration-200 focus:outline-none"
           >
-            <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              aria-hidden="true"
+              className="w-5 h-5 sm:w-6 sm:h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
