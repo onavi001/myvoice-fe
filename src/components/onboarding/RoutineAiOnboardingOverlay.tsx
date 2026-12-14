@@ -4,6 +4,7 @@ import type { RoutineAiOnboardingStep } from "../../contexts/RoutineAiOnboarding
 import { useRoutineAiOnboarding } from "../../contexts/RoutineAiOnboardingContext";
 import Button from "../Button";
 import HappyCoach from "../mascot/HappyCoach";
+import { useEscapeKey } from "../../hooks/useEscapeKey";
 
 type TargetId =
   | "onboarding-navbar-ai"
@@ -81,6 +82,7 @@ type Props = {
 
 export default function RoutineAiOnboardingOverlay({ step, pathname }: Props) {
   const { advance, skip } = useRoutineAiOnboarding();
+  useEscapeKey(skip);
   const config = STEP_CONFIG[step];
   const [rect, setRect] = useState<Rect | null>(null);
 
@@ -129,7 +131,8 @@ export default function RoutineAiOnboardingOverlay({ step, pathname }: Props) {
     <div
       className="fixed inset-0 z-[300] flex flex-col"
       role="dialog"
-      aria-modal="true"
+      // Los pasos que señalan algo de la pantalla piden tocarlo: no deben ocultarlo a los lectores de pantalla.
+      aria-modal={config.showSpotlight ? undefined : true}
       aria-labelledby="onboarding-title"
     >
       {config.showSpotlight && rect && (
