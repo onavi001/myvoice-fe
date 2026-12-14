@@ -1,4 +1,6 @@
-import { defineConfig } from "vite";
+import { rmSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
@@ -70,8 +72,25 @@ const pwaOptions: Partial<import("vite-plugin-pwa").VitePWAOptions> = {
 const isCI = process.env.CI === "true";
 const isCapacitorBuild = process.env.CAPACITOR === "true";
 
+/**
+ * El material promocional de public/assets/marketing (imágenes y vídeos para redes) no lo usa la app. En la web se
+ * sirve aparte, pero en Android se metería entero en el AAB, así que se quita de dist en el build de Capacitor.
+ */
+const dropMarketingFromNativeBuild: Plugin = {
+  name: "drop-marketing-from-native-build",
+  apply: "build",
+  closeBundle() {
+    rmSync(fileURLToPath(new URL("./dist/assets/marketing", import.meta.url)), { recursive: true, force: true });
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), ...(!isCI && !isCapacitorBuild ? [VitePWA(pwaOptions)] : [])],
+  plugins: [
+    react(),
+    tailwindcss(),
+    ...(!isCI && !isCapacitorBuild ? [VitePWA(pwaOptions)] : []),
+    ...(isCapacitorBuild ? [dropMarketingFromNativeBuild] : []),
+  ],
   build: {
     outDir: "dist",
     sourcemap: false, // Desactivar sourcemaps en producción
