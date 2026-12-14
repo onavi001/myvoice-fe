@@ -15,27 +15,24 @@ export async function fetchAppVersionConfig(platform: "android" | "ios"): Promis
   });
 }
 
-const PLAY_MARKET_PREFIX = "market://details?id=";
 const ANDROID_PACKAGE = "com.onavi001.myvoicefit";
+const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
 
-export function openAppStore(storeUrl: string): void {
-  const webUrl = storeUrl.trim() || `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
-
-  const marketUrl = `${PLAY_MARKET_PREFIX}${ANDROID_PACKAGE}`;
-
-  if (typeof window !== "undefined" && /android/i.test(navigator.userAgent)) {
-    const iframe = document.createElement("iframe");
-    iframe.style.display = "none";
-    iframe.src = marketUrl;
-    document.body.appendChild(iframe);
-    window.setTimeout(() => {
-      document.body.removeChild(iframe);
-      window.open(webUrl, "_blank", "noopener,noreferrer");
-    }, 600);
-    return;
+const httpsUrl = (raw: string) => {
+  try {
+    return new URL(raw.trim()).protocol === "https:" ? raw.trim() : null;
+  } catch {
+    return null;
   }
+};
 
-  window.open(webUrl, "_blank", "noopener,noreferrer");
+/**
+ * Abre la ficha de la app una sola vez. En la app de Android el WebView abre cualquier navegación externa
+ * como intent, y Android lleva los enlaces de play.google.com a la app de Google Play. Antes también se
+ * cargaba `market://` en un iframe, así que la tienda se abría dos veces.
+ */
+export function openAppStore(storeUrl: string): void {
+  window.open(httpsUrl(storeUrl) ?? PLAY_STORE_URL, "_blank", "noopener,noreferrer");
 }
 
 const DISMISS_KEY_PREFIX = "mv_app_update_dismissed_";
