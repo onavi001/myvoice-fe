@@ -245,7 +245,7 @@ describe("RoutineAI", () => {
             weight: 0,
             weightUnit: "kg",
             repsUnit: "count",
-            rest: "",
+            rest: "60",
             tips: [],
             muscleGroup: [],
             completed: false,
@@ -309,5 +309,96 @@ describe("RoutineAI", () => {
     expect(screen.queryByRole("button", { name: "Generar Rutina" })).toBeNull();
     await userEvent.click(screen.getByRole("tab", { name: "Desde cero" }));
     expect(screen.getByRole("button", { name: "Generar Rutina" })).toBeTruthy();
+  });
+
+  describe("editor del borrador", () => {
+    const saveResponder = () => {
+      const base = respond;
+      respond = (url, init) => {
+        if (url === "/api/routines" && init?.method === "POST") return { ...generated, _id: "r9", days: [] };
+        if (url === "/api/routines/r9/days") return { _id: "nd", ...JSON.parse(init?.body ?? "{}") };
+        return base(url, init);
+      };
+    };
+
+    it("los campos tienen etiqueta y los días se abren con aria-expanded", async () => {
+      renderPage();
+      await generateDraft();
+      const firstDay = screen.getByRole("button", { name: /Empuje/ });
+      const secondDay = screen.getByRole("button", { name: /Día 2/ });
+      expect(firstDay.getAttribute("aria-expanded")).toBe("true");
+      expect(secondDay.getAttribute("aria-expanded")).toBe("false");
+
+      expect((screen.getByLabelText("Nombre del día") as HTMLInputElement).value).toBe("  Empuje ");
+      expect((screen.getByLabelText("Nombre del ejercicio 1") as HTMLInputElement).value).toBe(" Press banca ");
+      expect(screen.getByLabelText("Notas del día")).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Eliminar Press banca" })).toBeNull();
+
+      await userEvent.click(screen.getByRole("button", { name: "Agregar ejercicio" }));
+      expect(screen.getByRole("button", { name: "Eliminar Press banca" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Eliminar Nuevo ejercicio" })).toBeTruthy();
+    });
+
+    it("las series y el peso se pueden borrar y reescribir", async () => {
+      saveResponder();
+      renderPage();
+      await generateDraft();
+      const sets = screen.getByLabelText("Series del ejercicio 1") as HTMLInputElement;
+      await userEvent.clear(sets);
+      expect(sets.value).toBe("");
+      await userEvent.type(sets, "5");
+      expect(sets.value).toBe("5");
+
+      const weight = screen.getByLabelText("Peso del ejercicio 1") as HTMLInputElement;
+      await userEvent.clear(weight);
+      await userEvent.type(weight, "42.5");
+      expect(weight.value).toBe("42.5");
+
+      const rest = screen.getByLabelText("Descanso en segundos del ejercicio 1") as HTMLInputElement;
+      await userEvent.clear(rest);
+      await userEvent.type(rest, "1 min");
+      await userEvent.tab();
+      expect(rest.value).toBe("1");
+
+      const reps = screen.getByLabelText("Repeticiones o segundos del ejercicio 1") as HTMLInputElement;
+      await userEvent.clear(reps);
+      await userEvent.tab();
+      expect(reps.value).toBe("10");
+
+      await userEvent.click(screen.getByRole("button", { name: "Guardar rutina" }));
+      expect(await screen.findByText("Rutina guardada correctamente")).toBeTruthy();
+      const [firstDay] = callsTo("/api/routines/r9/days").map(([, init]) => JSON.parse(init.body));
+      expect(firstDay.exercises[0]).toMatchObject({ sets: 5, reps: 10, weight: 42.5, rest: "1" });
+    });
+
+    it("no guarda una rutina sin nombre", async () => {
+      renderPage();
+      await generateDraft();
+      await userEvent.clear(screen.getByLabelText("Nombre de la rutina"));
+      await userEvent.type(screen.getByLabelText("Nombre de la rutina"), "   ");
+      expect(screen.getByText("Ponle un nombre a la rutina antes de guardar")).toBeTruthy();
+      const save = screen.getByRole("button", { name: "Guardar rutina" }) as HTMLButtonElement;
+      expect(save.disabled).toBe(true);
+      await userEvent.click(save);
+      expect(callsTo("/api/routines")).toHaveLength(0);
+    });
+
+    it("un descanso que no es un número se guarda como 60 s", async () => {
+      saveResponder();
+      respond = ((inner) => (url, init) => {
+        if (url === "/api/routines/generate") {
+          const draft = structuredClone(generated);
+          draft.days[0].exercises[0].rest = "1-2 min";
+          return draft;
+        }
+        return inner(url, init);
+      })(respond);
+      renderPage();
+      await generateDraft();
+      await userEvent.click(screen.getByRole("button", { name: "Guardar rutina" }));
+      expect(await screen.findByText("Rutina guardada correctamente")).toBeTruthy();
+      const [firstDay] = callsTo("/api/routines/r9/days").map(([, init]) => JSON.parse(init.body));
+      expect(firstDay.exercises[0].rest).toBe("60");
+    });
   });
 });

@@ -15,7 +15,10 @@ export type { ExerciseFormData };
 interface RoutineExerciseFormProps {
   dayIndex: number;
   exercise: ExerciseFormData;
+  /** Posición dentro del grupo (individuales o circuito): solo cambia el color de fondo. */
   exerciseIndex: number;
+  /** Posición en `day.exercises`, la que espera la pantalla de videos. */
+  dayExerciseIndex: number;
   circuitIds: string[];
   onChange: (dayIndex: number, exerciseId: string, field: string, value: string | number) => void;
   onDelete: (dayIndex: number, exerciseId: string) => void;
@@ -30,6 +33,7 @@ const RoutineExerciseForm = memo(
     dayIndex,
     exercise,
     exerciseIndex,
+    dayExerciseIndex,
     circuitIds,
     onChange,
     onDelete,
@@ -41,6 +45,7 @@ const RoutineExerciseForm = memo(
 
     return (
       <m.div
+        data-exercise-id={exercise._id}
         className="pt-3 first:pt-0"
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -49,21 +54,25 @@ const RoutineExerciseForm = memo(
         <Card
           className={`p-3 ${exerciseIndex % 2 === 0 ? "bg-[#252525]" : "bg-[#282828]"} border border-[#4A4A4A] rounded-lg transition-all duration-300 ${exercise.isOpen ? "shadow-md" : "shadow-sm"}`}
         >
-          <m.div
-            className="flex justify-between items-center cursor-pointer mb-2"
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggle();
-            }}
-            whileHover={{ scale: 1.02 }}
-          >
-            <h4 className="text-sm font-semibold text-[#42A5F5]">
-              {exercise.name || `Ejercicio ${exerciseIndex + 1}`}
-            </h4>
-            <span className="text-[#34C759] text-sm font-bold">
-              {exercise.isOpen ? <ChevronUpIcon className="w-5 h-5" /> : <ChevronDownIcon className="w-5 h-5" />}
-            </span>
-          </m.div>
+          <h4 className="mb-2">
+            <m.button
+              type="button"
+              className="w-full flex justify-between items-center gap-2 text-left touch-manipulation"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggle();
+              }}
+              aria-expanded={exercise.isOpen}
+              whileHover={{ scale: 1.02 }}
+            >
+              <span className="text-sm font-semibold text-[#42A5F5]">
+                {exercise.name || `Ejercicio ${exerciseIndex + 1}`}
+              </span>
+              <span className="text-[#34C759] text-sm font-bold" aria-hidden>
+                {exercise.isOpen ? <ChevronUpIcon className="w-5 h-5" /> : <ChevronDownIcon className="w-5 h-5" />}
+              </span>
+            </m.button>
+          </h4>
           {exercise.isOpen && (
             <m.div
               initial={{ opacity: 0 }}
@@ -73,8 +82,14 @@ const RoutineExerciseForm = memo(
             >
               <div className="grid grid-cols-1 gap-3">
                 <div>
-                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Nombre del Ejercicio</label>
+                  <label
+                    htmlFor={`exerciseName-${exercise._id}`}
+                    className="block text-[#E0E0E0] text-sm font-medium mb-1"
+                  >
+                    Nombre del Ejercicio
+                  </label>
                   <Input
+                    id={`exerciseName-${exercise._id}`}
                     name={`exerciseName-${exercise._id}`}
                     value={exercise.name}
                     onChange={(e) => onChange(dayIndex, exercise._id, "name", e.target.value)}
@@ -84,8 +99,14 @@ const RoutineExerciseForm = memo(
                   />
                 </div>
                 <div>
-                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Circuito (opcional)</label>
+                  <label
+                    htmlFor={`circuitId-${exercise._id}`}
+                    className="block text-[#E0E0E0] text-sm font-medium mb-1"
+                  >
+                    Circuito (opcional)
+                  </label>
                   <select
+                    id={`circuitId-${exercise._id}`}
                     name={`circuitId-${exercise._id}`}
                     value={exercise.circuitId || ""}
                     onChange={(e) => onChange(dayIndex, exercise._id, "circuitId", e.target.value)}
@@ -102,8 +123,14 @@ const RoutineExerciseForm = memo(
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Músculos Trabajados</label>
+                  <label
+                    htmlFor={`muscleGroup-${exercise._id}`}
+                    className="block text-[#E0E0E0] text-sm font-medium mb-1"
+                  >
+                    Músculos Trabajados
+                  </label>
                   <Input
+                    id={`muscleGroup-${exercise._id}`}
                     name={`muscleGroup-${exercise._id}`}
                     value={formatListField(exercise.muscleGroup)}
                     onChange={(e) => onChange(dayIndex, exercise._id, "muscleGroup", e.target.value)}
@@ -113,8 +140,11 @@ const RoutineExerciseForm = memo(
                   />
                 </div>
                 <div>
-                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Consejos</label>
+                  <label htmlFor={`tips-${exercise._id}`} className="block text-[#E0E0E0] text-sm font-medium mb-1">
+                    Consejos
+                  </label>
                   <Input
+                    id={`tips-${exercise._id}`}
                     name={`tips-${exercise._id}`}
                     value={formatListField(exercise.tips)}
                     onChange={(e) => onChange(dayIndex, exercise._id, "tips", e.target.value)}
@@ -126,8 +156,11 @@ const RoutineExerciseForm = memo(
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Series</label>
+                  <label htmlFor={`sets-${exercise._id}`} className="block text-[#E0E0E0] text-sm font-medium mb-1">
+                    Series
+                  </label>
                   <Input
+                    id={`sets-${exercise._id}`}
                     name={`sets-${exercise._id}`}
                     type="number"
                     value={exercise.sets}
@@ -137,8 +170,11 @@ const RoutineExerciseForm = memo(
                   />
                 </div>
                 <div>
-                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Repeticiones</label>
+                  <label htmlFor={`reps-${exercise._id}`} className="block text-[#E0E0E0] text-sm font-medium mb-1">
+                    Repeticiones
+                  </label>
                   <Input
+                    id={`reps-${exercise._id}`}
                     name={`reps-${exercise._id}`}
                     type="number"
                     value={exercise.reps}
@@ -148,8 +184,11 @@ const RoutineExerciseForm = memo(
                   />
                 </div>
                 <div>
-                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Unidad Reps</label>
+                  <label htmlFor={`repsUnit-${exercise._id}`} className="block text-[#E0E0E0] text-sm font-medium mb-1">
+                    Unidad Reps
+                  </label>
                   <select
+                    id={`repsUnit-${exercise._id}`}
                     name={`repsUnit-${exercise._id}`}
                     value={exercise.repsUnit || "count"}
                     onChange={(e) => onChange(dayIndex, exercise._id, "repsUnit", e.target.value)}
@@ -163,8 +202,11 @@ const RoutineExerciseForm = memo(
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Descanso (s)</label>
+                  <label htmlFor={`rest-${exercise._id}`} className="block text-[#E0E0E0] text-sm font-medium mb-1">
+                    Descanso (s)
+                  </label>
                   <Input
+                    id={`rest-${exercise._id}`}
                     name={`rest-${exercise._id}`}
                     type="number"
                     value={exercise.rest}
@@ -174,8 +216,11 @@ const RoutineExerciseForm = memo(
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-[#E0E0E0] text-sm font-medium mb-1">Notas</label>
+                  <label htmlFor={`notes-${exercise._id}`} className="block text-[#E0E0E0] text-sm font-medium mb-1">
+                    Notas
+                  </label>
                   <Textarea
+                    id={`notes-${exercise._id}`}
                     name={`notes-${exercise._id}`}
                     value={exercise.notes || ""}
                     onChange={(e) => onChange(dayIndex, exercise._id, "notes", e.target.value)}
@@ -196,7 +241,7 @@ const RoutineExerciseForm = memo(
                 {routineId && (
                   <Button
                     type="button"
-                    onClick={() => navigate(`/routine-edit/${routineId}/videos/${dayIndex}/${exerciseIndex}`)}
+                    onClick={() => navigate(`/routine-edit/${routineId}/videos/${dayIndex}/${dayExerciseIndex}`)}
                     disabled={isCoachRestricted}
                     className="w-full bg-[#42A5F5] text-black hover:bg-[#1E88E5] rounded-lg py-1.5 px-3 text-xs sm:text-sm font-semibold border border-[#1E88E5] shadow-md disabled:bg-[#1E88E5]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-10 sm:min-h-11"
                   >
@@ -212,6 +257,9 @@ const RoutineExerciseForm = memo(
   },
   (prevProps, nextProps) =>
     prevProps.dayIndex === nextProps.dayIndex &&
+    prevProps.exerciseIndex === nextProps.exerciseIndex &&
+    prevProps.dayExerciseIndex === nextProps.dayExerciseIndex &&
+    prevProps.circuitIds.join(",") === nextProps.circuitIds.join(",") &&
     prevProps.exercise._id === nextProps.exercise._id &&
     prevProps.exercise.isOpen === nextProps.exercise.isOpen &&
     prevProps.exercise.name === nextProps.exercise.name &&

@@ -70,10 +70,12 @@ export default function RoutineProgressSummary({ routine, day, dayId }: Props) {
   const hasProgress = dayPct > 0 || weekPct > 0;
 
   const handleResetDay = () => {
+    if (!window.confirm("¿Reiniciar el progreso del día actual? Los ejercicios quedarán sin marcar.")) return;
     void dispatch(resetDayProgress({ routineId, dayId }));
   };
 
   const handleResetWeek = () => {
+    if (!window.confirm("¿Reiniciar el progreso de toda la rutina? Todos los ejercicios quedarán sin marcar.")) return;
     void dispatch(resetRoutineProgress({ routineId }));
     resetPlanStreak(routineId);
   };
@@ -164,8 +166,11 @@ export default function RoutineProgressSummary({ routine, day, dayId }: Props) {
             </label>
             {enabled && (
               <div className="flex items-center gap-2 mt-3">
-                <label className="text-xs text-[#888]">Hora</label>
+                <label htmlFor="reminder-time" className="text-xs text-[#888]">
+                  Hora<span className="sr-only"> del recordatorio</span>
+                </label>
                 <input
+                  id="reminder-time"
                   type="time"
                   value={`${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`}
                   onChange={(e) => {

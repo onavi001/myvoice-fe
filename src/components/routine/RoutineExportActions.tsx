@@ -20,7 +20,7 @@ export default function RoutineExportActions({ routine }: { routine: RoutineData
       try {
         downloadRoutineAsText(routine);
         setToast({
-          message: "No se pudo generar el PDF; se descargo un archivo de texto.",
+          message: "No se pudo generar el PDF; se descargó un archivo de texto.",
           type: "success",
         });
       } catch {
@@ -37,7 +37,7 @@ export default function RoutineExportActions({ routine }: { routine: RoutineData
       const result = await shareRoutine(routine);
       if (!result.ok) {
         if (result.method === "cancelled") return;
-        setToast({ message: "Compartir no esta disponible en este dispositivo", type: "error" });
+        setToast({ message: "Compartir no está disponible en este dispositivo", type: "error" });
         return;
       }
       if (result.method === "file") {

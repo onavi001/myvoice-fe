@@ -109,6 +109,8 @@ export function useRoutineAiDraft(formData: RoutineAIFormData) {
 
   const handleSaveRoutine = async () => {
     if (!currentRoutine) return;
+    const routineName = currentRoutine.name.trim();
+    if (!routineName) return;
 
     setLoadingState((prev) => ({ ...prev, saving: true }));
     setToast(null);
@@ -118,7 +120,7 @@ export function useRoutineAiDraft(formData: RoutineAIFormData) {
     try {
       const routineResult = await dispatch(
         createRoutine({
-          name: currentRoutine.name,
+          name: routineName,
           days: [],
           notes: formData.notes,
         } as unknown as IRoutine)

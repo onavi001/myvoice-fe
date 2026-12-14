@@ -13,8 +13,6 @@ export interface DayFormData extends IDay {
   exercises: ExerciseFormData[];
 }
 
-export type RoutineFormErrors = { routineName?: string; days?: string[] };
-
 /** Prefijo de los IDs locales que todavía no existen en el backend. */
 const TEMP_ID_PREFIX = "temp";
 
@@ -53,19 +51,33 @@ export function createEmptyExercise(): ExerciseFormData {
   };
 }
 
-/** Valida nombre de rutina, nombres de días y de ejercicios. Devuelve null si todo está bien. */
+/** Errores del formulario. `days` va alineado con los días: "" si ese día está bien. */
+export type RoutineFormErrors = { routineName?: string; days?: string[] };
+
+const isPositiveInt = (value: unknown) => typeof value === "number" && Number.isInteger(value) && value >= 1;
+const isRestSeconds = (rest: unknown) => rest == null || /^\d*$/.test(String(rest).trim());
+
+function dayError(day: DayFormData, dayNumber: number): string {
+  if (!day.dayName?.trim()) return `El nombre del Día ${dayNumber} es obligatorio`;
+  if (day.exercises.some((ex) => !ex.name?.trim()))
+    return `Todos los ejercicios del Día ${dayNumber} deben tener un nombre`;
+  for (const ex of day.exercises) {
+    const name = ex.name.trim();
+    if (!isPositiveInt(ex.sets) || !isPositiveInt(ex.reps))
+      return `En el Día ${dayNumber}, "${name}" necesita series y repeticiones enteras mayores que 0`;
+    if (!isRestSeconds(ex.rest))
+      return `En el Día ${dayNumber}, el descanso de "${name}" debe ser un número entero de segundos`;
+  }
+  return "";
+}
+
+/** Valida nombre de rutina, días y ejercicios. Devuelve null si todo está bien. */
 export function validateRoutineForm(routineName: string, days: DayFormData[]): RoutineFormErrors | null {
   const errors: RoutineFormErrors = {};
-  if (!routineName) errors.routineName = "El nombre de la rutina es obligatorio";
+  if (!routineName.trim()) errors.routineName = "El nombre de la rutina es obligatorio";
 
-  const dayErrors = days
-    .map((day, i) => {
-      if (!day.dayName) return `El nombre del Día ${i + 1} es obligatorio`;
-      if (day.exercises.some((ex) => !ex.name)) return `Todos los ejercicios del Día ${i + 1} deben tener un nombre`;
-      return "";
-    })
-    .filter(Boolean);
-  if (dayErrors.length) errors.days = dayErrors;
+  const dayErrors = days.map((day, i) => dayError(day, i + 1));
+  if (dayErrors.some(Boolean)) errors.days = dayErrors;
 
   return Object.keys(errors).length ? errors : null;
 }
