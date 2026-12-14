@@ -49,6 +49,16 @@ const Navbar: React.FC<NavbarProps> = ({
     setIsMenuOpen(false);
   }, [navigate]);
 
+  // Escape cierra el menú, como cualquier menú desplegable.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isMenuOpen]);
+
   const handleCoachNavigation = () => {
     setIsMenuOpen(false);
     if (user?.role === "coach") {
@@ -115,7 +125,11 @@ const Navbar: React.FC<NavbarProps> = ({
                   aria-label="Cerrar menú"
                   onClick={() => setIsMenuOpen(false)}
                 />
-                <div className="fixed left-3 right-3 top-[calc(3.25rem+env(safe-area-inset-top,0px))] sm:absolute sm:left-auto sm:right-4 sm:top-full sm:mt-1 sm:w-56 max-h-[min(70vh,24rem)] overflow-y-auto bg-[#2D2D2D] rounded-xl shadow-xl p-2 space-y-0.5 z-[60]">
+                <div
+                  role="group"
+                  aria-label="Menú"
+                  className="fixed left-3 right-3 top-[calc(3.25rem+env(safe-area-inset-top,0px))] sm:absolute sm:left-auto sm:right-4 sm:top-full sm:mt-1 sm:w-56 max-h-[min(70vh,24rem)] overflow-y-auto bg-[#2D2D2D] rounded-xl shadow-xl p-2 space-y-0.5 z-[60]"
+                >
                   <button
                     type="button"
                     onClick={() => {
@@ -202,14 +216,17 @@ const Navbar: React.FC<NavbarProps> = ({
                       <PencilIcon className="w-4 h-4" /> Editar Rutina
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={handleCoachNavigation}
-                    className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
-                  >
-                    <UserIcon className="w-4 h-4" />
-                    {user?.role === "coach" ? "Mis clientes" : user?.coachId ? "Mi coach" : "Buscar coach"}
-                  </button>
+                  {/* Un admin no tiene coach: /my-coach lo devuelve a inicio, así que la opción no hacía nada. */}
+                  {user?.role !== "admin" && (
+                    <button
+                      type="button"
+                      onClick={handleCoachNavigation}
+                      className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-sm text-[#E0E0E0] hover:bg-[#4A4A4A] rounded-lg transition-colors touch-manipulation min-h-11"
+                    >
+                      <UserIcon className="w-4 h-4" />
+                      {user?.role === "coach" ? "Mis clientes" : user?.coachId ? "Mi coach" : "Buscar coach"}
+                    </button>
+                  )}
                   {user?.role === "user" && (
                     <button
                       type="button"

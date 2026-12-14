@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../store";
 import { ThunkError } from "../store/routineSlice";
 import { apiClient } from "../utils/apiClient";
+import { CHATBOT_STORAGE_KEY } from "../utils/accountStorage";
 
 import { TrashIcon, XMarkIcon, UserIcon, BoltIcon, PaperAirplaneIcon } from "@heroicons/react/24/solid";
 import { useNavigate } from "react-router-dom";
@@ -17,7 +18,6 @@ interface ChatbotProps {
   onClose: () => void;
 }
 
-const CHATBOT_STORAGE_KEY = "chatbotMessages";
 const MAX_QUERY_LENGTH = 300;
 
 const getInitialMessages = (): Message[] => {
@@ -145,7 +145,13 @@ export default function Chatbot({ onClose }: ChatbotProps) {
         </div>
       </div>
 
-      <div ref={messagesContainerRef} className="max-h-72 space-y-3 overflow-y-auto bg-[#161616] px-4 py-3 sm:max-h-80">
+      <div
+        ref={messagesContainerRef}
+        role="log"
+        aria-label="Conversación con el AI Coach"
+        aria-live="polite"
+        className="max-h-72 space-y-3 overflow-y-auto bg-[#161616] px-4 py-3 sm:max-h-80"
+      >
         {messages.length > 0 ? (
           messages.map((msg) => (
             <div key={msg.id} className="space-y-2">
@@ -178,6 +184,7 @@ export default function Chatbot({ onClose }: ChatbotProps) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Ejemplo: Dame una rutina de espalda para hoy"
+          aria-label="Mensaje para el AI Coach"
           className="min-h-[84px] w-full resize-none rounded-xl border border-[#3A3A3A] bg-[#171717] px-3 py-2 text-sm text-[#F9FAFB] placeholder:text-[#6B7280] focus:border-[#34C759] focus:outline-none"
           disabled={loading}
           maxLength={MAX_QUERY_LENGTH}
@@ -196,7 +203,7 @@ export default function Chatbot({ onClose }: ChatbotProps) {
           </button>
         </div>
         {errorMessage && (
-          <p className="rounded-md border border-[#7F1D1D] bg-[#2B1515] px-2 py-1 text-xs text-[#FCA5A5]">
+          <p role="alert" className="rounded-md border border-[#7F1D1D] bg-[#2B1515] px-2 py-1 text-xs text-[#FCA5A5]">
             {errorMessage}
           </p>
         )}
