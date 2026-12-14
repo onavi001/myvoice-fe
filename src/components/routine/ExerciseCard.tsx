@@ -10,7 +10,8 @@ import VideoPlayer from "./VideoPlayer";
 import ModelWorkoutModal from "../ModelWorkoutModal";
 import Loader, { SmallLoader } from "../Loader";
 import { PlayCircleIcon, EyeIcon } from "@heroicons/react/16/solid";
-import useExerciseActions from "../../hooks/useExerciseActions";
+import useExerciseActions, { type ExerciseEditData } from "../../hooks/useExerciseActions";
+import { numberFieldValue, parseRestSeconds, timerStartError } from "../../utils/exerciseFields";
 import ExerciseSecondaryActions from "./ExerciseSecondaryActions";
 import Timer from "../Timer";
 import { getProgressionHint } from "../../utils/progression";
@@ -31,13 +32,14 @@ export default function ExerciseCard({
 }) {
   const { selectedRoutineId, routines } = useSelector((state: RootState) => state.routine);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [editData, setEditData] = useState<Partial<IExercise>>({});
+  const [editData, setEditData] = useState<ExerciseEditData>({});
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const baseId = useId();
   const fieldId = (name: string) => `${baseId}-${name}`;
   const [isToggling, setIsToggling] = useState(false);
   const [isTimerActive, setIsTimerActive] = useState(false);
+  const [timerError, setTimerError] = useState<string | null>(null);
   const { loadingVideos, handleSave, handleToggleCompleted, handleFetchVideos } = useExerciseActions();
   const [openBodyModal, setOpenBodyModal] = useState(false);
   const [musclesToShow, setMusclesToShow] = useState<string[]>([]);
@@ -71,7 +73,7 @@ export default function ExerciseCard({
     setIsExpanded((prev) => !prev);
   };
 
-  const handleInputChange = (field: keyof IExercise, value: string | number) => {
+  const handleInputChange = (field: keyof ExerciseEditData, value: string) => {
     setEditData((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -101,18 +103,9 @@ export default function ExerciseCard({
   };
 
   const handleStartTimer = () => {
-    const sets = parseInt(String(currentExercise.sets || 0), 10);
-    const restTime = parseInt(String(currentExercise.rest || 0), 10);
-
-    if (isNaN(sets) || sets <= 0 || isNaN(restTime) || restTime <= 0) {
-      return;
-    }
-    if (currentExercise.repsUnit === "seconds") {
-      const repsAsSeconds = Number(currentExercise.reps);
-      if (!Number.isFinite(repsAsSeconds) || repsAsSeconds <= 0) {
-        return;
-      }
-    }
+    const problem = timerStartError(currentExercise);
+    setTimerError(problem);
+    if (problem) return;
     void primeTimerAudio();
     setIsTimerActive(true);
   };
@@ -160,10 +153,8 @@ export default function ExerciseCard({
           >
             <span className="min-w-0">
               <span className="text-sm font-semibold text-white truncate block">{exercise.name}</span>
-              {getProgressionHint(currentExercise) && (
-                <span className="text-[10px] text-[#888] line-clamp-1 block">
-                  {getProgressionHint(currentExercise)}
-                </span>
+              {getProgressionHint(exercise) && (
+                <span className="text-[10px] text-[#888] line-clamp-1 block">{getProgressionHint(exercise)}</span>
               )}
             </span>
             <span className="text-[#B0B0B0] text-xs" aria-hidden>
@@ -185,6 +176,11 @@ export default function ExerciseCard({
               <span>Iniciar ejercicio</span>
               <PlayCircleIcon className="w-5 h-5 shrink-0" />
             </Button>
+            {timerError && (
+              <p role="alert" className="text-[#FF8A80] text-xs">
+                {timerError}
+              </p>
+            )}
 
             <div className="grid grid-cols-2 gap-2 text-left">
               <div className="min-w-0">
@@ -240,8 +236,8 @@ export default function ExerciseCard({
                   name="sets"
                   id={fieldId("sets")}
                   type="number"
-                  value={currentExercise.sets || ""}
-                  onChange={(e) => handleInputChange("sets", Number(e.target.value))}
+                  value={numberFieldValue(currentExercise.sets)}
+                  onChange={(e) => handleInputChange("sets", e.target.value)}
                 />
               </div>
               <div>
@@ -252,8 +248,8 @@ export default function ExerciseCard({
                   name="reps"
                   id={fieldId("reps")}
                   type="number"
-                  value={currentExercise.reps || ""}
-                  onChange={(e) => handleInputChange("reps", Number(e.target.value))}
+                  value={numberFieldValue(currentExercise.reps)}
+                  onChange={(e) => handleInputChange("reps", e.target.value)}
                 />
               </div>
               <div>
@@ -292,8 +288,8 @@ export default function ExerciseCard({
                   name="weight"
                   id={fieldId("weight")}
                   type="number"
-                  value={currentExercise.weight || ""}
-                  onChange={(e) => handleInputChange("weight", Number(e.target.value))}
+                  value={numberFieldValue(currentExercise.weight)}
+                  onChange={(e) => handleInputChange("weight", e.target.value)}
                 />
               </div>
               <div>
@@ -355,8 +351,8 @@ export default function ExerciseCard({
       )}
       {isTimerActive && (
         <Timer
-          sets={parseInt(String(currentExercise.sets || 0), 10)}
-          restTime={parseInt(String(currentExercise.rest || 0), 10)}
+          sets={Number(currentExercise.sets)}
+          restTime={parseRestSeconds(currentExercise.rest) ?? 0}
           setDurationSeconds={setDurationSeconds}
           onComplete={handleTimerComplete}
           onStop={handleTimerStop}
