@@ -11,6 +11,8 @@ type Props = {
   progress: ProgressData[];
   routines: RoutineData[];
   loading?: boolean;
+  /** Si falló la carga: se avisa en vez de decir que no hay entrenamientos. */
+  error?: string | null;
 };
 
 function StatCell({ value, label }: { value: number | string; label: string }) {
@@ -32,7 +34,7 @@ function formatLastSession(iso: string | null): string {
   return date.toLocaleDateString("es-ES", { day: "numeric", month: "short" });
 }
 
-export default function ClientProgressDashboard({ progress, routines, loading }: Props) {
+export default function ClientProgressDashboard({ progress, routines, loading, error }: Props) {
   const dashboard = useMemo(() => buildCoachClientDashboard(progress, routines), [progress, routines]);
 
   if (loading) {
@@ -47,16 +49,25 @@ export default function ClientProgressDashboard({ progress, routines, loading }:
   }
 
   const hasData = dashboard.lastSessionAt != null || dashboard.weekProgressPct > 0 || dashboard.unlockedMedalCount > 0;
+  const loadFailed = Boolean(error) && !hasData;
 
   return (
     <section className="rounded-xl border border-[#3A3A3A] bg-[#252525] p-4 mb-4" aria-label="Progreso del cliente">
       <div className="flex items-center gap-2 mb-3">
         <ChartBarIcon className="w-5 h-5 text-[#34C759]" aria-hidden />
         <h2 className="text-sm font-semibold text-[#E0E0E0]">Progreso</h2>
-        <span className="ml-auto text-xs text-[#888]">Última sesión: {formatLastSession(dashboard.lastSessionAt)}</span>
+        {!loadFailed && (
+          <span className="ml-auto text-xs text-[#888]">
+            Última sesión: {formatLastSession(dashboard.lastSessionAt)}
+          </span>
+        )}
       </div>
 
-      {!hasData ? (
+      {loadFailed ? (
+        <p role="alert" className="text-sm text-[#FF8A80] text-center py-4">
+          {error}
+        </p>
+      ) : !hasData ? (
         <p className="text-sm text-[#888] text-center py-4">Aún no hay entrenamientos registrados.</p>
       ) : (
         <>

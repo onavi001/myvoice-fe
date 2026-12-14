@@ -65,12 +65,19 @@ function fakeBackend(routes: Record<string, Handler | unknown> = {}) {
 
 function renderAt(
   path: string,
-  { role = "coach", token = "t" as string | null, coachId = undefined as string | undefined } = {}
+  {
+    role = "coach",
+    token = "t" as string | null,
+    coachId = undefined as string | undefined,
+    seed = undefined as
+      ((store: { dispatch: (action: { type: string; payload: unknown }) => unknown }) => void) | undefined,
+  } = {}
 ) {
   const store = configureStore({
     reducer: { user: userReducer, coach: coachReducer, routine: routineReducer, userManagement: userManagementReducer },
   });
   if (token) store.dispatch({ type: "user/setUser", payload: { user: { ...COACH, role, coachId }, token } });
+  seed?.(store);
   function Where() {
     return <p>{`Página ${useLocation().pathname}`}</p>;
   }
@@ -213,6 +220,40 @@ describe("lado del coach", () => {
       expect(screen.queryByText("Cargando perfil…")).toBeNull();
       await userEvent.click(screen.getByRole("button", { name: "Clientes" }));
       expect(await screen.findByRole("heading", { name: "Mis clientes" })).toBeTruthy();
+    });
+
+    it("si fallan sus rutinas o su progreso lo dice en vez de mostrarlo vacío", async () => {
+      fakeBackend({
+        "GET /api/clients/u1": ANA,
+        "GET /api/clients/u1/routines": () => fail("Sin conexión", 0),
+        "GET /api/clients/u1/progress": () => fail("Sin conexión", 0),
+      });
+      renderAt("/coach/client/u1");
+      await screen.findByRole("heading", { name: "Ana" });
+
+      const alerts = (await screen.findAllByRole("alert")).map((a) => a.textContent);
+      expect(alerts).toContain("No se pudieron cargar las rutinas del cliente.");
+      expect(alerts).toContain("No se pudo cargar el progreso del cliente.");
+      expect(screen.queryByText("Aún no hay rutinas para este cliente.")).toBeNull();
+      expect(screen.queryByText("Aún no hay entrenamientos registrados.")).toBeNull();
+      expect(screen.queryByText(/Última sesión/)).toBeNull();
+    });
+
+    it("no muestra las rutinas del cliente anterior mientras carga las del nuevo", async () => {
+      const routines = deferred();
+      fakeBackend({ ...base, "GET /api/clients/u1/routines": () => routines.promise });
+      renderAt("/coach/client/u1", {
+        seed: (store) =>
+          store.dispatch({
+            type: "coach/fetchClientRoutines/fulfilled",
+            payload: [routine("b1", "Plan de Bea", "c1")],
+          }),
+      });
+      await screen.findByRole("heading", { name: "Ana" });
+      expect(screen.queryByText("Plan de Bea")).toBeNull();
+
+      routines.resolve([routine("a1", "Plan de Ana", "c1")]);
+      expect(await screen.findByText("Plan de Ana")).toBeTruthy();
     });
 
     it("asigna una plantilla con nombre y mensaje sin cerrar la ventana mientras espera", async () => {

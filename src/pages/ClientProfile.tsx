@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { AppDispatch, RootState } from "../store";
 import {
   assignRoutine,
+  clearClientData,
   fetchClientProfile,
   fetchClientProgress,
   fetchClientRoutines,
@@ -39,15 +40,25 @@ export default function ClientProfile() {
   const [removing, setRemoving] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [routinesError, setRoutinesError] = useState<string | null>(null);
+  const [progressError, setProgressError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!clientId) return;
+    // Sin esto, al pasar de un cliente a otro se verían las rutinas y el progreso del anterior mientras carga.
+    dispatch(clearClientData());
     setLoadError(null);
+    setRoutinesError(null);
+    setProgressError(null);
     dispatch(fetchClientProfile(clientId))
       .unwrap()
       .catch((err: unknown) => setLoadError(messageOf(err, "No se pudo cargar el cliente")));
-    dispatch(fetchClientRoutines(clientId));
-    dispatch(fetchClientProgress(clientId));
+    dispatch(fetchClientRoutines(clientId))
+      .unwrap()
+      .catch(() => setRoutinesError("No se pudieron cargar las rutinas del cliente."));
+    dispatch(fetchClientProgress(clientId))
+      .unwrap()
+      .catch(() => setProgressError("No se pudo cargar el progreso del cliente."));
   }, [clientId, dispatch]);
 
   useEffect(() => {
@@ -145,7 +156,12 @@ export default function ClientProfile() {
           <h1 className="text-xl font-bold truncate">{selectedClient.username}</h1>
         </header>
 
-        <ClientProgressDashboard progress={clientProgress} routines={clientRoutines} loading={clientProgressLoading} />
+        <ClientProgressDashboard
+          progress={clientProgress}
+          routines={clientRoutines}
+          loading={clientProgressLoading}
+          error={progressError}
+        />
 
         <ClientNotesEditor client={selectedClient} saving={savingNotes} onSave={handleSaveNotes} />
 
@@ -172,7 +188,11 @@ export default function ClientProfile() {
           <h2 className="text-sm font-semibold text-[#E0E0E0] mb-2">
             Rutinas asignadas ({clientRoutines?.length ?? 0})
           </h2>
-          {!clientRoutines?.length ? (
+          {routinesError && !clientRoutines?.length ? (
+            <p role="alert" className="text-sm text-[#FF8A80] text-center py-6">
+              {routinesError}
+            </p>
+          ) : !clientRoutines?.length ? (
             <p className="text-sm text-[#888] text-center py-6">Aún no hay rutinas para este cliente.</p>
           ) : (
             <ul className="space-y-2">
