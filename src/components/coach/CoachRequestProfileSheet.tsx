@@ -72,8 +72,13 @@ export default function CoachRequestProfileSheet({
 
   const title = coachName ? `Solicitar a ${coachName}` : "Confirmar tu perfil";
 
+  // Mientras se envía no se cierra: si falla, el motivo tiene que verse.
+  const close = () => {
+    if (!submitting) onClose();
+  };
+
   return (
-    <BottomSheet open={open} onClose={onClose} title={title}>
+    <BottomSheet open={open} onClose={close} title={title}>
       <p className="text-sm text-[#B0B0B0] mb-4 leading-relaxed">
         Tu coach verá esta información para personalizar tu entrenamiento. Revisa o completa los datos antes de enviar
         la solicitud.
@@ -115,7 +120,11 @@ export default function CoachRequestProfileSheet({
               placeholder="Experiencia, lesiones, horarios…"
               className="w-full bg-[#252525] border border-[#3A3A3A] text-[#E0E0E0] placeholder-[#666] rounded-xl p-3 text-sm min-h-[5rem] focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A]"
             />
-            {fieldErrors.bio && <p className="text-[#FF8A80] text-xs mt-1">{fieldErrors.bio}</p>}
+            {fieldErrors.bio && (
+              <p role="alert" className="text-[#FF8A80] text-xs mt-1">
+                {fieldErrors.bio}
+              </p>
+            )}
           </div>
 
           <div>
@@ -131,7 +140,11 @@ export default function CoachRequestProfileSheet({
               className="w-full bg-[#252525] border border-[#3A3A3A] text-[#E0E0E0] placeholder-[#666] rounded-xl p-3 text-sm min-h-[4rem] focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A]"
             />
             <p className="text-xs text-[#666] mt-1">Separa varios objetivos con comas.</p>
-            {fieldErrors.goals && <p className="text-[#FF8A80] text-xs mt-1">{fieldErrors.goals}</p>}
+            {fieldErrors.goals && (
+              <p role="alert" className="text-[#FF8A80] text-xs mt-1">
+                {fieldErrors.goals}
+              </p>
+            )}
           </div>
 
           <div>
@@ -146,7 +159,11 @@ export default function CoachRequestProfileSheet({
               placeholder="Material disponible, preferencias, limitaciones…"
               className="w-full bg-[#252525] border border-[#3A3A3A] text-[#E0E0E0] placeholder-[#666] rounded-xl p-3 text-sm min-h-[5rem] focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A]"
             />
-            {fieldErrors.notes && <p className="text-[#FF8A80] text-xs mt-1">{fieldErrors.notes}</p>}
+            {fieldErrors.notes && (
+              <p role="alert" className="text-[#FF8A80] text-xs mt-1">
+                {fieldErrors.notes}
+              </p>
+            )}
           </div>
         </div>
       )}
