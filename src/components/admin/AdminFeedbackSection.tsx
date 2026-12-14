@@ -58,8 +58,8 @@ export default function AdminFeedbackSection({ onUnauthorized }: Props) {
         onUnauthorized();
         return;
       }
+      // Si falla al actualizar, la lista ya cargada se queda y el aviso sale encima.
       setError(apiErr.message || "No se pudieron cargar los comentarios");
-      setItems([]);
     } finally {
       setLoading(false);
     }
@@ -136,7 +136,7 @@ export default function AdminFeedbackSection({ onUnauthorized }: Props) {
         <div className="flex justify-center py-6">
           <Loader />
         </div>
-      ) : error ? (
+      ) : error && !items.length ? (
         <p className="text-[#FF8A80] text-xs sm:text-sm text-center py-4" role="alert">
           {error}
         </p>
@@ -146,6 +146,11 @@ export default function AdminFeedbackSection({ onUnauthorized }: Props) {
         </p>
       ) : (
         <div className="space-y-2">
+          {error && (
+            <p className="text-[#FF8A80] text-xs sm:text-sm" role="alert">
+              {error}
+            </p>
+          )}
           <p className="text-[#B0B0B0] text-xs">
             Mostrando {filteredItems.length} de {items.length} (máx. 100 recientes)
           </p>
