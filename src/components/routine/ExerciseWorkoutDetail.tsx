@@ -11,7 +11,8 @@ import VideoPlayer from "./VideoPlayer";
 import ModelWorkoutModal from "../ModelWorkoutModal";
 import Loader, { SmallLoader } from "../Loader";
 import Timer from "../Timer";
-import useExerciseActions from "../../hooks/useExerciseActions";
+import useExerciseActions, { type ExerciseEditData } from "../../hooks/useExerciseActions";
+import { formatRest, numberFieldValue, parseRestSeconds, timerStartError } from "../../utils/exerciseFields";
 import ExerciseSecondaryActions from "./ExerciseSecondaryActions";
 import { getProgressionHint } from "../../utils/progression";
 import { primeTimerAudio } from "../../utils/shortBeep";
@@ -28,12 +29,13 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
   const exerciseId = exercise._id.toString();
   const { selectedRoutineId, routines } = useSelector((state: RootState) => state.routine);
   const { loadingVideos, handleSave, handleFetchVideos } = useExerciseActions();
-  const [editData, setEditData] = useState<Partial<IExercise>>({});
+  const [editData, setEditData] = useState<ExerciseEditData>({});
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const baseId = useId();
   const fieldId = (name: string) => `${baseId}-${name}`;
   const [isTimerActive, setIsTimerActive] = useState(false);
+  const [timerError, setTimerError] = useState<string | null>(null);
   const [openBodyModal, setOpenBodyModal] = useState(false);
   const [musclesToShow, setMusclesToShow] = useState<string[]>([]);
   const [editRoutine, setEditRoutine] = useState(false);
@@ -65,7 +67,8 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
   }, [exercise.name, exercise.videos, routineId, dayId, exerciseId, handleFetchVideos]);
 
   const currentExercise = { ...exercise, ...editData };
-  const hint = getProgressionHint(currentExercise);
+  // La pista y la prescripción muestran lo guardado, no lo que se está escribiendo.
+  const hint = getProgressionHint(exercise);
 
   const repsForTimer = currentExercise.repsUnit === "seconds" ? Number(currentExercise.reps) : NaN;
   const setDurationSeconds =
@@ -73,7 +76,7 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
       ? Math.floor(repsForTimer)
       : undefined;
 
-  const handleInputChange = (field: keyof IExercise, value: string | number) => {
+  const handleInputChange = (field: keyof ExerciseEditData, value: string) => {
     setEditData((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -92,22 +95,17 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
   };
 
   const handleStartTimer = () => {
-    const sets = parseInt(String(currentExercise.sets || 0), 10);
-    const restTime = parseInt(String(currentExercise.rest || 0), 10);
-    if (Number.isNaN(sets) || sets <= 0 || Number.isNaN(restTime) || restTime <= 0) return;
-    if (currentExercise.repsUnit === "seconds") {
-      const repsAsSeconds = Number(currentExercise.reps);
-      if (!Number.isFinite(repsAsSeconds) || repsAsSeconds <= 0) return;
-    }
+    const problem = timerStartError(currentExercise);
+    setTimerError(problem);
+    if (problem) return;
     void primeTimerAudio();
     setIsTimerActive(true);
   };
 
   const formatPrescription = () => {
-    const unit = currentExercise.repsUnit === "seconds" ? "s" : " reps";
-    const weight =
-      currentExercise.weight > 0 ? ` · ${currentExercise.weight} ${currentExercise.weightUnit || "kg"}` : "";
-    return `${currentExercise.sets} × ${currentExercise.reps}${unit}${weight}`;
+    const unit = exercise.repsUnit === "seconds" ? "s" : " reps";
+    const weight = exercise.weight > 0 ? ` · ${exercise.weight} ${exercise.weightUnit || "kg"}` : "";
+    return `${exercise.sets} × ${exercise.reps}${unit}${weight}`;
   };
 
   return (
@@ -117,7 +115,7 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
           <h2 className="text-xl sm:text-2xl font-bold text-white leading-tight">{currentExercise.name}</h2>
           <p className="text-lg text-[#34C759] font-semibold tabular-nums mt-2">{formatPrescription()}</p>
           {currentExercise.rest ? (
-            <p className="text-sm text-[#888] mt-1">Descanso: {currentExercise.rest}s entre series</p>
+            <p className="text-sm text-[#888] mt-1">Descanso: {formatRest(currentExercise.rest)} entre series</p>
           ) : null}
           {hint ? (
             <p className="text-sm text-[#B0B0B0] mt-3 bg-[#1A1A1A] rounded-xl p-3 border border-[#3C3C3C]">{hint}</p>
@@ -167,6 +165,11 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
             <PlayCircleIcon className="w-5 h-5" />
             Iniciar ejercicio
           </Button>
+          {timerError && (
+            <p role="alert" className="text-[#FF8A80] text-sm">
+              {timerError}
+            </p>
+          )}
 
           <div className="grid grid-cols-2 gap-3 text-left">
             <div className="min-w-0">
@@ -228,8 +231,8 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
                 name="sets"
                 id={fieldId("sets")}
                 type="number"
-                value={currentExercise.sets ?? ""}
-                onChange={(e) => handleInputChange("sets", Number(e.target.value))}
+                value={numberFieldValue(currentExercise.sets)}
+                onChange={(e) => handleInputChange("sets", e.target.value)}
               />
             </div>
             <div>
@@ -240,8 +243,8 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
                 name="reps"
                 id={fieldId("reps")}
                 type="number"
-                value={currentExercise.reps ?? ""}
-                onChange={(e) => handleInputChange("reps", Number(e.target.value))}
+                value={numberFieldValue(currentExercise.reps)}
+                onChange={(e) => handleInputChange("reps", e.target.value)}
               />
             </div>
             <div>
@@ -281,8 +284,8 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
                 name="weight"
                 id={fieldId("weight")}
                 type="number"
-                value={currentExercise.weight ?? ""}
-                onChange={(e) => handleInputChange("weight", Number(e.target.value))}
+                value={numberFieldValue(currentExercise.weight)}
+                onChange={(e) => handleInputChange("weight", e.target.value)}
               />
             </div>
             <div>
@@ -347,8 +350,8 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
 
       {isTimerActive && (
         <Timer
-          sets={parseInt(String(currentExercise.sets || 0), 10)}
-          restTime={parseInt(String(currentExercise.rest || 0), 10)}
+          sets={Number(currentExercise.sets)}
+          restTime={parseRestSeconds(currentExercise.rest) ?? 0}
           setDurationSeconds={setDurationSeconds}
           isActive={isTimerActive}
           onComplete={() => setIsTimerActive(false)}

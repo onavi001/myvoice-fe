@@ -1,5 +1,5 @@
 // Entrenar: editar un ejercicio desde su tarjeta y el modo entrenamiento guiado.
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router-dom";
@@ -78,10 +78,10 @@ function fakeBackend(overrides: Record<string, (body: Record<string, unknown>) =
   });
 }
 
-function renderRoutine() {
+function renderRoutine(routine: typeof ROUTINE = ROUTINE) {
   const store = setupStore();
   store.dispatch({ type: "user/setUser", payload: { user: { _id: "u1", role: "user" }, token: "t" } });
-  store.dispatch({ type: "routine/fetchRoutines/fulfilled", payload: [structuredClone(ROUTINE)] });
+  store.dispatch({ type: "routine/fetchRoutines/fulfilled", payload: [structuredClone(routine)] });
   store.dispatch({ type: "progress/fetchProgress/fulfilled", payload: [] });
   render(
     <Provider store={store}>
@@ -198,5 +198,115 @@ describe("modo entrenamiento", () => {
     await userEvent.click(dialog.getByRole("button", { name: "Guardar cambios" }));
     await vi.waitFor(() => expect(calls("PUT", "/api/exercises/")).toHaveLength(1));
     expect(calls("PUT", "/api/exercises/")[0].body).toMatchObject({ weight: 70, rest: "90" });
+  });
+});
+
+/** Rutina con el primer ejercicio cambiado. */
+const withFirstExercise = (patch: Record<string, unknown>) => {
+  const routine = structuredClone(ROUTINE);
+  Object.assign(routine.days[0].exercises[0], patch);
+  return routine;
+};
+
+describe("campos numéricos y descanso", () => {
+  beforeEach(() => {
+    apiClient.mockReset();
+    localStorage.clear();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it("en el modo entrenamiento el peso se puede borrar y reescribir sin un 0 delante", async () => {
+    fakeBackend();
+    renderRoutine();
+    await userEvent.click(await screen.findByRole("button", { name: /Empezar entrenamiento/ }));
+    const dialog = within(screen.getByRole("dialog", { name: "Lunes" }));
+    const weight = dialog.getByLabelText("Peso") as HTMLInputElement;
+    await userEvent.clear(weight);
+    expect(weight.value).toBe("");
+    await userEvent.type(weight, "62.5");
+    expect(weight.value).toBe("62.5");
+  });
+
+  it("la tarjeta muestra un peso de 0 en vez de dejar el campo vacío", async () => {
+    fakeBackend();
+    renderRoutine(withFirstExercise({ weight: 0 }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Press banca/ }));
+    expect((screen.getByLabelText(/^Peso/) as HTMLInputElement).value).toBe("0");
+  });
+
+  it("no guarda series vacías como 0", async () => {
+    fakeBackend();
+    renderRoutine();
+    await userEvent.click(await screen.findByRole("button", { name: /^Press banca/ }));
+    await userEvent.clear(screen.getByLabelText(/^Series/));
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
+
+    expect((await screen.findByRole("alert")).textContent).toBe("Indica cuántas series haces");
+    expect(calls("PUT", "/api/exercises/")).toHaveLength(0);
+  });
+
+  it("guarda el descanso en segundos aunque se escriba en minutos", async () => {
+    fakeBackend();
+    renderRoutine();
+    await userEvent.click(await screen.findByRole("button", { name: /^Press banca/ }));
+    await setField(/^Descanso/, "1:30");
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    await vi.waitFor(() => expect(calls("PUT", "/api/exercises/")).toHaveLength(1));
+    expect(calls("PUT", "/api/exercises/")[0].body).toMatchObject({ rest: "90" });
+  });
+
+  it("un descanso que no se entiende no se guarda", async () => {
+    fakeBackend();
+    renderRoutine();
+    await userEvent.click(await screen.findByRole("button", { name: /^Press banca/ }));
+    await setField(/^Descanso/, "un rato");
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
+
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "El descanso debe ser en segundos o minutos (por ejemplo 90 o 1:30)"
+    );
+    expect(calls("PUT", "/api/exercises/")).toHaveLength(0);
+  });
+
+  it("editar solo el peso no exige corregir un descanso antiguo", async () => {
+    fakeBackend();
+    renderRoutine(withFirstExercise({ rest: "1-2 min" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Press banca/ }));
+    await setField(/^Peso/, "70");
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    await vi.waitFor(() => expect(calls("PUT", "/api/exercises/")).toHaveLength(1));
+    expect(calls("PUT", "/api/exercises/")[0].body).toMatchObject({ weight: 70, rest: "1-2 min" });
+  });
+
+  it("el temporizador no arranca con un descanso que no se entiende y explica por qué", async () => {
+    fakeBackend();
+    renderRoutine(withFirstExercise({ rest: "1-2 min" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Press banca/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Iniciar ejercicio/ }));
+
+    expect(screen.queryByRole("dialog", { name: "Temporizador de ejercicio" })).toBeNull();
+    expect(screen.getByRole("alert").textContent).toBe(
+      "Indica el descanso en segundos (por ejemplo 90) para usar el temporizador"
+    );
+  });
+
+  it("el temporizador arranca con un descanso en minutos y descansa 90 s", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    fakeBackend();
+    renderRoutine(withFirstExercise({ rest: "1:30" }));
+    await userEvent.click(await screen.findByRole("button", { name: /Empezar entrenamiento/ }));
+    const dialog = within(screen.getByRole("dialog", { name: "Lunes" }));
+    expect(dialog.getByText("Descanso: 90 s entre series")).toBeTruthy();
+    await userEvent.click(dialog.getByRole("button", { name: /Iniciar ejercicio/ }));
+    const timer = within(screen.getByRole("dialog", { name: "Temporizador de ejercicio" }));
+    // 10 s de preparación y 30 s de serie: empieza el descanso entre la serie 1 y la 2.
+    act(() => vi.advanceTimersByTime(40_000));
+    expect(timer.getByText(/^Descanso · siguiente: serie 2/)).toBeTruthy();
+    expect(timer.getByText("90 s")).toBeTruthy();
   });
 });

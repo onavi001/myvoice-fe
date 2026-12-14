@@ -26,9 +26,19 @@ import {
   recordFeatureUsage,
 } from "../utils/freemium";
 import { useState } from "react";
+import { parseRestSeconds } from "../utils/exerciseFields";
 import { useNavigate } from "react-router-dom";
 import { showRegenerateVideosInterstitial } from "../services/ads/admob";
 import { isNativeAndroid } from "../services/ads/admobConfig";
+
+/** Cambios de un ejercicio en edición: los campos numéricos llevan el texto tal como se escribe. */
+export type ExerciseEditData = Omit<Partial<IExercise>, "sets" | "reps" | "weight"> & {
+  sets?: number | string;
+  reps?: number | string;
+  weight?: number | string;
+};
+
+const isBlank = (value: unknown) => typeof value === "string" && value.trim() === "";
 
 export default function useExerciseActions() {
   const notifyDayComplete = useRoutineDayCompleteNotify();
@@ -40,7 +50,7 @@ export default function useExerciseActions() {
 
   const [loadingVideos, setLoadingVideos] = useState(false);
 
-  const handleSave = async (routineId: string, dayId: string, exerciseId: string, editData: Partial<IExercise>) => {
+  const handleSave = async (routineId: string, dayId: string, exerciseId: string, editData: ExerciseEditData) => {
     if (!user || !selectedRoutineId) return;
     const routine = routines.find((r) => r._id === routineId);
     if (!routine) return;
@@ -52,10 +62,22 @@ export default function useExerciseActions() {
     // Los campos llegan como texto o número según el formulario; el servidor exige series y reps enteras, peso
     // numérico y descanso en texto. Antes el peso o el descanso de la tarjeta se mandaban con el tipo equivocado
     // y el servidor rechazaba el cambio.
+    if (isBlank(editData.sets)) throw new Error("Indica cuántas series haces");
+    if (isBlank(editData.reps)) throw new Error("Indica cuántas repeticiones haces");
     const sets = Number(editData.sets ?? currentExercise.sets);
     const reps = Number(editData.reps ?? currentExercise.reps);
-    const weight = Number(editData.weight ?? currentExercise.weight ?? 0);
-    const rest = String(editData.rest ?? currentExercise.rest ?? "");
+    const weight = isBlank(editData.weight) ? 0 : Number(editData.weight ?? currentExercise.weight ?? 0);
+
+    // El descanso se guarda en segundos ("90"). Solo se valida si se editó: un descanso antiguo como
+    // "1-2 min" no debe impedir guardar el peso.
+    let rest = String(currentExercise.rest ?? "");
+    if (editData.rest !== undefined) {
+      const restSeconds = parseRestSeconds(editData.rest);
+      if (!isBlank(editData.rest) && restSeconds === null) {
+        throw new Error("El descanso debe ser en segundos o minutos (por ejemplo 90 o 1:30)");
+      }
+      rest = restSeconds === null ? "" : String(restSeconds);
+    }
 
     if (!Number.isFinite(sets) || sets < 0) throw new Error("Las series no pueden ser negativas");
     if (!Number.isInteger(sets)) throw new Error("Las series deben ser un número entero");
