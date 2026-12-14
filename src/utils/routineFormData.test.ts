@@ -3,6 +3,7 @@ import {
   circuitIdsOf,
   createEmptyDay,
   createEmptyExercise,
+  saveErrorMessage,
   groupExercisesByCircuit,
   toRoutineApiDays,
   validateRoutineForm,
@@ -71,5 +72,22 @@ describe("circuitos", () => {
   it("lista los circuitos de un día sin repetir", () => {
     expect(circuitIdsOf({ ...createEmptyDay(1), exercises })).toEqual(["A", "B"]);
     expect(circuitIdsOf(undefined)).toEqual([]);
+  });
+});
+
+describe("saveErrorMessage", () => {
+  it("adds the server's reason when there is one", () => {
+    expect(saveErrorMessage("No se pudo crear la rutina", { message: "Nombre repetido" })).toBe(
+      "No se pudo crear la rutina: Nombre repetido"
+    );
+  });
+
+  it("asks to try again when there is no reason", () => {
+    expect(saveErrorMessage("No se pudo crear la rutina", { message: "  " })).toBe(
+      "No se pudo crear la rutina. Inténtalo de nuevo."
+    );
+    expect(saveErrorMessage("No se pudo crear la rutina", null)).toBe(
+      "No se pudo crear la rutina. Inténtalo de nuevo."
+    );
   });
 });

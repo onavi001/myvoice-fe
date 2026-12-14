@@ -66,8 +66,8 @@ const RoutineForm: React.FC = () => {
               className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors min-h-12"
             />
             {errors.routineName && (
-              <p className="text-[#EF5350] text-xs mt-1 flex items-center gap-1">
-                <ExclamationCircleIcon className="w-4 h-4" /> {errors.routineName}
+              <p role="alert" className="text-[#EF5350] text-xs mt-1 flex items-center gap-1">
+                <ExclamationCircleIcon className="w-4 h-4" aria-hidden /> {errors.routineName}
               </p>
             )}
           </Card>

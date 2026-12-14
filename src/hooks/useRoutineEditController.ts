@@ -4,7 +4,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store";
 import { updateRoutine, deleteRoutine, fetchRoutineById } from "../store/routineSlice";
 import { RoutineData } from "../models/Routine";
-import { toRoutineApiDays, validateRoutineForm, type RoutineFormErrors } from "../utils/routineFormData";
+import {
+  saveErrorMessage,
+  toRoutineApiDays,
+  validateRoutineForm,
+  type RoutineFormErrors,
+} from "../utils/routineFormData";
 import { useRoutineDaysEditor } from "./useRoutineDaysEditor";
 
 export type { DayFormData } from "../utils/routineFormData";
@@ -94,7 +99,7 @@ export function useRoutineEditController() {
         if (error.message === "Unauthorized" && error.status === 401) {
           navigate("/login");
         } else {
-          setErrors({ routineName: "Error al guardar la rutina" });
+          setErrors({ routineName: saveErrorMessage("No se pudo guardar la rutina", error) });
         }
       } finally {
         setSavingRoutine(false);
@@ -119,7 +124,7 @@ export function useRoutineEditController() {
       if (error.message === "Unauthorized" && error.status === 401) {
         navigate("/login");
       } else {
-        setErrors({ routineName: "Error al eliminar la rutina" });
+        setErrors({ routineName: saveErrorMessage("No se pudo eliminar la rutina", error) });
       }
     } finally {
       setDeletingRoutine(false);
