@@ -28,7 +28,8 @@ export async function shareMedalAchievement(achievement: ProgressAchievement): P
     const shareText = `${buildMedalShareText(achievement)}\n\n${PLAY_STORE_URL}`;
     const title = `${achievement.title} · ${APP_NAME}`;
 
-    return sharePngBlob({
+    // Con await: si no, un rechazo escaparía de este try/catch.
+    return await sharePngBlob({
       blob,
       filename,
       title,

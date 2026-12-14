@@ -23,7 +23,8 @@ export async function shareRoutineCompletion(ctx: RoutineShareContext): Promise<
     const shareText = `${buildRoutineShareText(ctx)}\n\n${PLAY_STORE_URL}`;
     const title = `Sesión completada · ${APP_NAME}`;
 
-    return sharePngBlob({
+    // Con await: si no, un rechazo escaparía de este try/catch.
+    return await sharePngBlob({
       blob,
       filename,
       title,

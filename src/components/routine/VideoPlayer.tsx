@@ -7,8 +7,8 @@ import { IVideo } from "../../models/Video";
 import Button from "../Button";
 import { SmallLoader } from "../Loader";
 import { m } from "framer-motion";
+import { toVideoUrl } from "../../utils/videoUrl";
 
-// Tipos para mayor claridad
 interface VideoPlayerProps {
   exercise: IExercise;
   routineId: string;
@@ -31,77 +31,66 @@ export default function VideoPlayer({ exercise, routineId, dayId, exerciseId }: 
   const dispatch = useDispatch<AppDispatch>();
   const [areVideosVisible, setAreVideosVisible] = useState(true);
   const [isSwitching, setIsSwitching] = useState(false);
-  const { loading } = useSelector((state: RootState) => state.routine);
+  const [switchError, setSwitchError] = useState<string | null>(null);
+  // Solo la búsqueda de videos de este ejercicio: el `loading` general de la rutina también se activa al
+  // guardar o marcar otros ejercicios y quitaba el reproductor, reiniciando el video.
+  // Al cambiar de video aquí también se marca la clave; en ese caso el botón ya muestra su propio indicador.
+  const savingVideos = useSelector(
+    (state: RootState) => state.routine.loadingVideos[`${routineId}-${dayId}-${exerciseId}`] ?? false
+  );
+  const searching = savingVideos && !isSwitching;
 
-  // Obtener el video actual
-  const getCurrentVideo = (): IVideo | undefined => {
-    if (!exercise.videos || exercise.videos.length === 0) return undefined;
-    return (
-      exercise.videos.find((v): v is IVideo => typeof v === "object" && v !== null && v.isCurrent) ||
-      exercise.videos.find((v): v is IVideo => typeof v === "object" && v !== null)
-    );
-  };
+  const videos = (exercise.videos ?? []).filter((v): v is IVideo => typeof v === "object" && v !== null);
+  // Si ninguno está marcado como actual se muestra el primero: es el punto de partida para cambiar.
+  const currentIndex = Math.max(
+    0,
+    videos.findIndex((v) => v.isCurrent)
+  );
+  const currentVideo = videos[currentIndex];
+  const embedUrl = currentVideo ? toVideoUrl(currentVideo.url) : null;
 
-  // Cambiar el video actual (siguiente o anterior)
   const switchVideo = async (direction: "next" | "prev") => {
-    if (!exercise.videos || exercise.videos.length <= 1 || isSwitching) return;
-
+    if (videos.length <= 1 || isSwitching) return;
     setIsSwitching(true);
+    setSwitchError(null);
     try {
-      const currentIndex =
-        exercise.videos.filter((v): v is IVideo => typeof v === "object" && v !== null).findIndex((v) => v.isCurrent) ??
-        0;
-      const newIndex =
-        direction === "next"
-          ? (currentIndex + 1) % exercise.videos.length
-          : (currentIndex - 1 + exercise.videos.length) % exercise.videos.length;
-
-      const updatedVideos = exercise.videos
-        .filter((v): v is IVideo => typeof v === "object" && v !== null)
-        .map((v, idx) => ({
-          ...v,
-          isCurrent: idx === newIndex,
-        }));
-
+      const newIndex = (currentIndex + (direction === "next" ? 1 : -1) + videos.length) % videos.length;
       await dispatch(
         setExerciseVideos({
           routineId,
           dayId,
           exerciseId,
-          videos: updatedVideos,
+          videos: videos.map((v, idx) => ({ ...v, isCurrent: idx === newIndex })),
         })
       ).unwrap();
-    } catch (error) {
-      console.error("Error al cambiar video:", error);
+    } catch {
+      setSwitchError("No se pudo cambiar de video. Inténtalo de nuevo.");
     } finally {
       setIsSwitching(false);
     }
   };
 
-  // Alternar visibilidad del video
   const toggleVideosVisibility = () => {
     setAreVideosVisible((prev) => !prev);
   };
 
-  const currentVideo = getCurrentVideo();
-
   return (
     <m.div className="space-y-2" variants={containerVariants} initial="hidden" animate="visible">
       {/* Estado de carga o sin videos */}
-      {loading ? (
+      {searching ? (
         <div className="text-center space-y-2">
           <SmallLoader />
-          <p className="text-[#B0B0B0] text-sm italic">Cargando video...</p>
+          <p className="text-[#B0B0B0] text-sm italic">Buscando videos...</p>
         </div>
-      ) : !exercise.videos || exercise.videos.length === 0 ? (
+      ) : !embedUrl ? (
         <p className="text-[#B0B0B0] text-sm italic text-center">Video no disponible</p>
       ) : (
         <>
           {/* Reproductor de video */}
-          {areVideosVisible && currentVideo && (
+          {areVideosVisible && (
             <m.div variants={iframeVariants}>
               <iframe
-                src={currentVideo.url}
+                src={embedUrl}
                 title={`Demostración de ${exercise.name}`}
                 className="w-full h-48 rounded-md border border-[#4A4A4A] shadow-sm"
                 frameBorder="0"
@@ -113,10 +102,11 @@ export default function VideoPlayer({ exercise, routineId, dayId, exerciseId }: 
 
           {/* Controles */}
           <div className="flex justify-center gap-2">
-            {exercise.videos.length > 1 && areVideosVisible && (
+            {videos.length > 1 && areVideosVisible && (
               <Button
                 onClick={() => switchVideo("prev")}
                 disabled={isSwitching}
+                aria-label="Video anterior"
                 className="bg-[#252525] text-white hover:bg-[#4A4A4A] rounded-md py-1 px-3 text-sm font-semibold border border-[#4A4A4A] shadow-sm disabled:opacity-50 flex items-center gap-1"
               >
                 {isSwitching ? <SmallLoader /> : "◄ Anterior"}
@@ -130,16 +120,22 @@ export default function VideoPlayer({ exercise, routineId, dayId, exerciseId }: 
               {areVideosVisible ? "Ocultar video" : "Mostrar video"}
             </Button>
 
-            {exercise.videos.length > 1 && areVideosVisible && (
+            {videos.length > 1 && areVideosVisible && (
               <Button
                 onClick={() => switchVideo("next")}
                 disabled={isSwitching}
+                aria-label="Siguiente video"
                 className="bg-[#252525] text-white hover:bg-[#4A4A4A] rounded-md py-1 px-3 text-sm font-semibold border border-[#4A4A4A] shadow-sm disabled:opacity-50 flex items-center gap-1"
               >
                 {isSwitching ? <SmallLoader /> : "Siguiente ►"}
               </Button>
             )}
           </div>
+          {switchError && (
+            <p role="alert" className="text-[#FF8A80] text-xs text-center">
+              {switchError}
+            </p>
+          )}
         </>
       )}
     </m.div>

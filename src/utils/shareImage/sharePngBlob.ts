@@ -20,40 +20,47 @@ function downloadBlob(blob: Blob, filename: string) {
   a.href = url;
   a.download = filename;
   a.click();
-  URL.revokeObjectURL(url);
+  // Revocar en el mismo momento puede cancelar la descarga en algunos navegadores.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
+
+const isCancel = (err: unknown) => {
+  const error = err as { name?: string; message?: string } | null;
+  return error?.name === "AbortError" || /cancel/i.test(error?.message ?? "");
+};
 
 async function shareNativeImage(
   bytes: Uint8Array,
   filename: string,
   text: string,
   dialogTitle: string
-): Promise<boolean> {
-  if (!Capacitor.isNativePlatform()) return false;
-
+): Promise<SharePngResult> {
   const [{ Filesystem, Directory }, { Share }] = await Promise.all([
     import("@capacitor/filesystem"),
     import("@capacitor/share"),
   ]);
 
-  const { uri } = await Filesystem.writeFile({
-    path: filename,
-    data: toBase64(bytes),
-    directory: Directory.Cache,
-    recursive: true,
-  });
-
-  await Share.share({
-    title: dialogTitle,
-    text,
-    url: uri,
-    files: [uri],
-    dialogTitle,
-  });
-
-  return true;
+  try {
+    const { uri } = await Filesystem.writeFile({
+      path: filename,
+      data: toBase64(bytes),
+      directory: Directory.Cache,
+      recursive: true,
+    });
+    await Share.share({ title: dialogTitle, text, url: uri, files: [uri], dialogTitle });
+    return { ok: true, method: "native" };
+  } catch (err) {
+    // Cerrar el menú de compartir rechaza la promesa ("Share canceled"): no es un error para el usuario.
+    if (isCancel(err)) return { ok: false, method: "cancelled" };
+    const detail = err instanceof Error && err.message ? `: ${err.message}` : "";
+    return { ok: false, method: "error", message: `No se pudo compartir la imagen${detail}` };
+  }
 }
 
+/**
+ * Comparte una imagen PNG: menú nativo en la app, Web Share con el archivo en el navegador y, si no se puede,
+ * descarga la imagen y copia el texto. Nunca rechaza: los fallos vuelven como resultado.
+ */
 export async function sharePngBlob(options: {
   blob: Blob;
   filename: string;
@@ -62,36 +69,32 @@ export async function sharePngBlob(options: {
   dialogTitle: string;
 }): Promise<SharePngResult> {
   const { blob, filename, title, shareText, dialogTitle } = options;
-  const bytes = new Uint8Array(await blob.arrayBuffer());
 
-  if (await shareNativeImage(bytes, filename, shareText, dialogTitle)) {
-    return { ok: true, method: "native" };
+  if (Capacitor.isNativePlatform()) {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    return shareNativeImage(bytes, filename, shareText, dialogTitle);
   }
 
   if (typeof navigator !== "undefined" && navigator.share) {
-    try {
-      const file = new File([blob], filename, { type: "image/png" });
-      const canShareFile = typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
-
-      if (canShareFile) {
+    const file = new File([blob], filename, { type: "image/png" });
+    const canShareFile = typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
+    // Sin soporte de archivos, compartir solo el texto dejaba fuera la imagen: se descarga más abajo.
+    if (canShareFile) {
+      try {
         await navigator.share({ title, text: shareText, files: [file] });
         return { ok: true, method: "file" };
+      } catch (err) {
+        if (isCancel(err)) return { ok: false, method: "cancelled" };
+        // Otros fallos (p. ej. NotAllowedError) caen a la descarga.
       }
-
-      await navigator.share({ title, text: shareText });
-      return { ok: true, method: "file" };
-    } catch (err) {
-      const error = err as Error;
-      if (error.name === "AbortError") return { ok: false, method: "cancelled" };
     }
   }
 
   downloadBlob(blob, filename);
-
-  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(shareText);
-    return { ok: true, method: "download" };
+  try {
+    await navigator.clipboard?.writeText(shareText);
+  } catch {
+    // Sin permiso de portapapeles la imagen ya está descargada.
   }
-
   return { ok: true, method: "download" };
 }
