@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import Modal from "../Modal";
 import Button from "../Button";
 import Input from "../Input";
@@ -21,6 +21,7 @@ export default function RegenerateVideosConfirmModal({
   onConfirm,
 }: Props) {
   const [searchQuery, setSearchQuery] = useState(exerciseName);
+  const titleId = useId();
 
   useEffect(() => {
     if (isOpen) setSearchQuery(exerciseName);
@@ -30,9 +31,11 @@ export default function RegenerateVideosConfirmModal({
   const nameChanged = trimmed.length > 0 && trimmed !== exerciseName.trim();
 
   return (
-    <Modal isOpen={isOpen} onClose={() => !loading && onClose()}>
+    <Modal isOpen={isOpen} onClose={() => !loading && onClose()} labelledBy={titleId}>
       <div className="pt-1 pr-8 text-[#E0E0E0]">
-        <h2 className="text-lg font-semibold text-[#42A5F5] mb-2">Buscar videos</h2>
+        <h2 id={titleId} className="text-lg font-semibold text-[#42A5F5] mb-2">
+          Buscar videos
+        </h2>
         <p className="text-sm text-[#B0B0B0] mb-4 leading-relaxed">
           ¿El nombre del ejercicio es correcto para YouTube? Si no, edita la búsqueda abajo. Solo cambia esta búsqueda,
           no el nombre guardado en la rutina.

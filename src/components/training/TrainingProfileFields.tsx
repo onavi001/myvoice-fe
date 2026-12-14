@@ -112,7 +112,11 @@ function MobileMeasureInput({
         className={FIELD_CLASS}
         aria-invalid={Boolean(error)}
       />
-      {error && <p className="text-[#FF8A80] text-xs mt-1">{error}</p>}
+      {error && (
+        <p role="alert" className="text-[#FF8A80] text-xs mt-1">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -230,7 +234,11 @@ export default function TrainingProfileFields({ value, onChange, errors, compact
           onChange={(v) => onChange("sessionDurationMin", Number(v))}
           options={DURATION_OPTIONS}
         />
-        {errors?.sessionDurationMin && <p className="text-[#FF8A80] text-xs mt-1">{errors.sessionDurationMin}</p>}
+        {errors?.sessionDurationMin && (
+          <p role="alert" className="text-[#FF8A80] text-xs mt-1">
+            {errors.sessionDurationMin}
+          </p>
+        )}
       </div>
     </section>
   );

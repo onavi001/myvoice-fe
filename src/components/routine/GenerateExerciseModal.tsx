@@ -1,7 +1,7 @@
 import Modal from "../Modal";
 import Button from "../Button";
 import { IExercise } from "../../models/Exercise";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { isYouTubeUrl, toVideoUrl } from "../../utils/videoUrl";
 
 type Alternative = Partial<IExercise & { videoUrl?: string }>;
@@ -28,6 +28,19 @@ export default function GenerateExerciseModal({
   const [applying, setApplying] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // La ventana sigue montada al cerrarse: al reabrirla para otro ejercicio no debe arrastrar el error ni los videos
+  // desplegados de la vez anterior.
+  useEffect(() => {
+    if (isOpen) return;
+    setError(null);
+    setExpandedVideos({});
+  }, [isOpen]);
+
+  // Mientras se aplica no se puede cerrar: si falla, el motivo tiene que verse.
+  const close = () => {
+    if (applying === null) onClose();
+  };
+
   const toggleVideoExpansion = (index: number) => {
     setExpandedVideos((prev) => ({
       ...prev,
@@ -49,7 +62,7 @@ export default function GenerateExerciseModal({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} labelledBy={titleId}>
+    <Modal isOpen={isOpen} onClose={close} labelledBy={titleId}>
       <h3 id={titleId} className="text-sm font-bold text-[#34C759] mb-1">
         Alternativas para reemplazar
       </h3>
