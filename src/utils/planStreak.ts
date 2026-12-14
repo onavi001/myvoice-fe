@@ -208,10 +208,16 @@ export function countWeeklyPlanSessions(
   const total = routine.days.length;
   if (total === 0) return { done: 0, total: 0 };
 
-  const week = isoWeekKey();
   const entries = log ?? loadPlanStreakState(routine._id.toString()).completionLog;
-  const doneIds = new Set(entries.filter((e) => isoWeekKey(new Date(e.at)) === week).map((e) => e.dayId));
-  return { done: doneIds.size, total };
+  return { done: planDaysDoneThisWeek(entries, routine), total };
+}
+
+/** Días distintos de la rutina completados esta semana ISO (los días borrados no cuentan). */
+export function planDaysDoneThisWeek(log: SessionCompletionEvent[], routine: RoutineData, now = new Date()): number {
+  const week = isoWeekKey(now);
+  const dayIds = new Set(routine.days.map((d) => d._id.toString()));
+  return new Set(log.filter((e) => dayIds.has(e.dayId) && isoWeekKey(new Date(e.at)) === week).map((e) => e.dayId))
+    .size;
 }
 
 /**
