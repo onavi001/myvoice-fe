@@ -84,6 +84,8 @@ export function usageSummary(): string {
 export type ServerAiUsage = {
   unlimited: boolean;
   counts: Partial<Record<UsageFeature, number>>;
+  /** Si la cuenta generó o importó una rutina con IA alguna vez. Los backends anteriores no lo envían. */
+  hasCreatedAiRoutine?: boolean;
 };
 
 /**
@@ -99,6 +101,14 @@ export function applyServerAiUsage(usage: ServerAiUsage): void {
     next[feature] = usage.counts[feature] ?? 0;
   }
   writeUsage(next);
+}
+
+/** Uso de IA y modo ilimitado son de la cuenta: se borran al cerrar sesión (ver accountStorage). */
+export function clearAccountAiUsage(): void {
+  localStorage.removeItem(SERVER_UNLIMITED_KEY);
+  for (const key of Object.keys(localStorage)) {
+    if (key.startsWith("mv_usage_")) localStorage.removeItem(key);
+  }
 }
 
 /** El servidor rechazó la petición por límite: marcar la función como agotada este mes. */
