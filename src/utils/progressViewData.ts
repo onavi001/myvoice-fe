@@ -2,7 +2,12 @@ import { ProgressData } from "../models/Progress";
 import { RoutineData } from "../models/Routine";
 import type { DaySessionGroup } from "./progressInsights";
 
-export type ProgressFormData = Omit<ProgressData, "_id" | "userId">;
+export type ProgressNumberField = "sets" | "reps" | "weight";
+/** Mientras se edita, un campo numérico guarda el texto escrito ("" al borrarlo) para poder reescribirlo. */
+export type ProgressNumberDrafts = Record<ProgressNumberField, number | string>;
+export type ProgressFormData = Omit<ProgressData, "_id" | "userId" | ProgressNumberField> & ProgressNumberDrafts;
+/** Cambios sin guardar de un registro del historial. */
+export type ProgressEditData = Partial<Omit<ProgressData, ProgressNumberField> & ProgressNumberDrafts>;
 export type ProgressFormErrors = Partial<Record<keyof ProgressFormData, string>>;
 export type ProgressSortBy = "date" | "weight" | "reps";
 export type ProgressSortOrder = "asc" | "desc";
@@ -25,15 +30,32 @@ export const INITIAL_PROGRESS_FORM: ProgressFormData = {
   exerciseId: "",
 };
 
-/** Mismas reglas que el servidor: series y reps enteras, nada negativo. */
-export function validateProgressValues(data: Pick<ProgressFormData, "sets" | "reps" | "weight">): ProgressFormErrors {
+const toNumber = (value: number | string) => (typeof value === "number" ? value : Number(value.trim()));
+const isBlank = (value: number | string) => typeof value === "string" && value.trim() === "";
+
+/** Mismas reglas que el servidor: series y reps enteras, nada negativo ni vacío. */
+export function validateProgressValues(data: ProgressNumberDrafts): ProgressFormErrors {
   const errors: ProgressFormErrors = {};
-  if (data.sets < 0) errors.sets = "Series no pueden ser negativas";
-  else if (!Number.isInteger(data.sets)) errors.sets = "Las series deben ser un número entero";
-  if (data.reps < 0) errors.reps = "Reps no pueden ser negativos";
-  else if (!Number.isInteger(data.reps)) errors.reps = "Las reps deben ser un número entero";
-  if (data.weight < 0) errors.weight = "Peso no puede ser negativo";
+  const sets = toNumber(data.sets);
+  const reps = toNumber(data.reps);
+  const weight = toNumber(data.weight);
+  if (isBlank(data.sets)) errors.sets = "Indica las series";
+  else if (sets < 0) errors.sets = "Series no pueden ser negativas";
+  else if (!Number.isInteger(sets)) errors.sets = "Las series deben ser un número entero";
+  if (isBlank(data.reps)) errors.reps = "Indica las reps";
+  else if (reps < 0) errors.reps = "Reps no pueden ser negativos";
+  else if (!Number.isInteger(reps)) errors.reps = "Las reps deben ser un número entero";
+  if (isBlank(data.weight)) errors.weight = "Indica el peso (0 si no usas peso)";
+  else if (!Number.isFinite(weight)) errors.weight = "El peso debe ser un número";
+  else if (weight < 0) errors.weight = "Peso no puede ser negativo";
   return errors;
+}
+
+/** Convierte los campos numéricos ya validados a número, que es lo que exige el servidor. */
+export function toProgressNumbers<T extends ProgressNumberDrafts>(
+  data: T
+): Omit<T, ProgressNumberField> & Record<ProgressNumberField, number> {
+  return { ...data, sets: toNumber(data.sets), reps: toNumber(data.reps), weight: toNumber(data.weight) };
 }
 
 export function validateProgressForm(data: ProgressFormData): ProgressFormErrors {

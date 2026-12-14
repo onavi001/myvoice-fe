@@ -5,7 +5,7 @@ import { AppDispatch } from "../store";
 import { deleteProgress, editProgress } from "../store/progressSlice";
 import { ProgressData } from "../models/Progress";
 import { reportProgressError, type SetProgressToast } from "./progressFeedback";
-import { validateProgressValues } from "../utils/progressViewData";
+import { toProgressNumbers, validateProgressValues, type ProgressEditData } from "../utils/progressViewData";
 
 /** Tarjeta expandida del historial y edición/borrado de sus entradas. */
 export function useProgressEntryEditing(
@@ -15,7 +15,7 @@ export function useProgressEntryEditing(
 ) {
   const dispatch = useDispatch<AppDispatch>();
   const [expandedCardKey, setExpandedCardKey] = useState<string | null>(null);
-  const [editData, setEditData] = useState<Record<string, Partial<ProgressData>>>({});
+  const [editData, setEditData] = useState<Record<string, ProgressEditData>>({});
   const [savingProgress, setSavingProgress] = useState<Record<string, boolean>>({});
   const [deletingProgress, setDeletingProgress] = useState<Record<string, boolean>>({});
 
@@ -32,12 +32,14 @@ export function useProgressEntryEditing(
 
   const handleSaveEdit = async (progressId: string) => {
     const originalEntry = progress.find((p) => p._id === progressId);
-    const updatedEntry = { ...originalEntry, ...editData[progressId] } as ProgressData;
-    const [firstError] = Object.values(validateProgressValues(updatedEntry));
+    if (!originalEntry) return;
+    const edited = { ...originalEntry, ...editData[progressId] };
+    const [firstError] = Object.values(validateProgressValues(edited));
     if (firstError) {
       setToast({ message: firstError, variant: "error" });
       return;
     }
+    const updatedEntry: ProgressData = toProgressNumbers(edited);
     setSavingProgress((prev) => ({ ...prev, [progressId]: true }));
     try {
       await dispatch(editProgress({ progressId, updatedEntry })).unwrap();
