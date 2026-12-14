@@ -1,3 +1,4 @@
+import type { ProgressEditData } from "../../utils/progressViewData";
 import { useState } from "react";
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import type { DaySessionGroup } from "../../utils/progressInsights";
@@ -7,7 +8,7 @@ import { ProgressData } from "../../models/Progress";
 type Props = {
   group: DaySessionGroup;
   expandedCardKey: string | null;
-  editData: Record<string, Partial<ProgressData>>;
+  editData: Record<string, ProgressEditData>;
   savingProgress: Record<string, boolean>;
   deletingProgress: Record<string, boolean>;
   toggleExpandCard: (key: string) => void;

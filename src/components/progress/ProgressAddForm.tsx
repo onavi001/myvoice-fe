@@ -5,18 +5,19 @@ import DatePicker from "../datePicker/LazyDatePicker";
 import Button from "../Button";
 import Input from "../Input";
 import Loader from "../Loader";
-import { ProgressData } from "../../models/Progress";
+import { numberFieldValue } from "../../utils/exerciseFields";
+import type { ProgressFormData, ProgressFormErrors } from "../../utils/progressViewData";
 
 interface ProgressAddFormProps {
   showAddForm: boolean;
   onToggleShowAddForm: () => void;
   onCloseForm: () => void;
   onSubmit: (e: React.FormEvent) => void;
-  newProgress: Omit<ProgressData, "_id" | "userId">;
-  formErrors: Partial<Record<keyof Omit<ProgressData, "_id" | "userId">, string>>;
+  newProgress: ProgressFormData;
+  formErrors: ProgressFormErrors;
   exercises: string[];
   addingProgress: boolean;
-  onChange: (field: keyof Omit<ProgressData, "_id" | "userId">, value: string | number | Date) => void;
+  onChange: (field: keyof ProgressFormData, value: string | number | Date) => void;
 }
 
 export default function ProgressAddForm({
@@ -80,7 +81,11 @@ export default function ProgressAddForm({
                       </option>
                     ))}
                 </select>
-                {formErrors.exerciseName && <p className="text-[#E0E0E0] text-xs mt-1">{formErrors.exerciseName}</p>}
+                {formErrors.exerciseName && (
+                  <p role="alert" className="text-[#FF8A80] text-xs mt-1">
+                    {formErrors.exerciseName}
+                  </p>
+                )}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                 <div>
@@ -91,12 +96,16 @@ export default function ProgressAddForm({
                     name="sets"
                     id={fieldId("sets")}
                     type="number"
-                    value={newProgress.sets}
-                    onChange={(e) => onChange("sets", Number(e.target.value))}
+                    value={numberFieldValue(newProgress.sets)}
+                    onChange={(e) => onChange("sets", e.target.value)}
                     className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                     min="0"
                   />
-                  {formErrors.sets && <p className="text-[#E0E0E0] text-xs mt-1">{formErrors.sets}</p>}
+                  {formErrors.sets && (
+                    <p role="alert" className="text-[#FF8A80] text-xs mt-1">
+                      {formErrors.sets}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label htmlFor={fieldId("reps")} className="block text-xs sm:text-sm text-[#E0E0E0]">
@@ -106,12 +115,16 @@ export default function ProgressAddForm({
                     name="reps"
                     id={fieldId("reps")}
                     type="number"
-                    value={newProgress.reps}
-                    onChange={(e) => onChange("reps", Number(e.target.value))}
+                    value={numberFieldValue(newProgress.reps)}
+                    onChange={(e) => onChange("reps", e.target.value)}
                     className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                     min="0"
                   />
-                  {formErrors.reps && <p className="text-[#E0E0E0] text-xs mt-1">{formErrors.reps}</p>}
+                  {formErrors.reps && (
+                    <p role="alert" className="text-[#FF8A80] text-xs mt-1">
+                      {formErrors.reps}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label htmlFor={fieldId("repsUnit")} className="block text-xs sm:text-sm text-[#E0E0E0]">
@@ -136,13 +149,17 @@ export default function ProgressAddForm({
                     name="weight"
                     id={fieldId("weight")}
                     type="number"
-                    value={newProgress.weight}
-                    onChange={(e) => onChange("weight", Number(e.target.value))}
+                    value={numberFieldValue(newProgress.weight)}
+                    onChange={(e) => onChange("weight", e.target.value)}
                     className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                     min="0"
                     step="0.1"
                   />
-                  {formErrors.weight && <p className="text-[#E0E0E0] text-xs mt-1">{formErrors.weight}</p>}
+                  {formErrors.weight && (
+                    <p role="alert" className="text-[#FF8A80] text-xs mt-1">
+                      {formErrors.weight}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label htmlFor={fieldId("weightUnit")} className="block text-xs sm:text-sm text-[#E0E0E0]">

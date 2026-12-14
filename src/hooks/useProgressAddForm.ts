@@ -7,6 +7,7 @@ import type { RoutineData } from "../models/Routine";
 import {
   findExerciseContext,
   INITIAL_PROGRESS_FORM,
+  toProgressNumbers,
   validateProgressForm,
   type ProgressFormData,
   type ProgressFormErrors,
@@ -50,7 +51,7 @@ export function useProgressAddForm(
     setAddingProgress(true);
     try {
       // Registrar a mano es haberlo entrenado: cuenta para rachas y estadísticas como al marcarlo en la rutina.
-      await dispatch(addProgress({ ...newProgress, ...context, completed: true })).unwrap();
+      await dispatch(addProgress({ ...toProgressNumbers(newProgress), ...context, completed: true })).unwrap();
       setToast({ message: "Progreso agregado correctamente", variant: "success" });
       setShowAddForm(false);
       setNewProgress({ ...INITIAL_PROGRESS_FORM, date: new Date() });

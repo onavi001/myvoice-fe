@@ -5,13 +5,15 @@ import { ChevronUpIcon, ChevronDownIcon, TrashIcon, CheckIcon } from "@heroicons
 import Button from "../Button";
 import Input from "../Input";
 import Loader from "../Loader";
+import { numberFieldValue } from "../../utils/exerciseFields";
 import { ProgressData } from "../../models/Progress";
+import type { ProgressEditData } from "../../utils/progressViewData";
 
 interface ProgressCardProps {
   entry: ProgressData;
   index: number;
   expandedCardKey: string | null;
-  editData: Record<string, Partial<ProgressData>>;
+  editData: Record<string, ProgressEditData>;
   savingProgress: Record<string, boolean>;
   deletingProgress: Record<string, boolean>;
   toggleExpandCard: (key: string) => void;
@@ -103,8 +105,8 @@ const ProgressCard = React.memo(
                     name="sets"
                     id={fieldId("sets")}
                     type="number"
-                    value={currentEntry.sets}
-                    onChange={(e) => handleEditChange(cardKey, "sets", Number(e.target.value))}
+                    value={numberFieldValue(currentEntry.sets)}
+                    onChange={(e) => handleEditChange(cardKey, "sets", e.target.value)}
                     className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                     min="0"
                   />
@@ -117,8 +119,8 @@ const ProgressCard = React.memo(
                     name="reps"
                     id={fieldId("reps")}
                     type="number"
-                    value={currentEntry.reps}
-                    onChange={(e) => handleEditChange(cardKey, "reps", Number(e.target.value))}
+                    value={numberFieldValue(currentEntry.reps)}
+                    onChange={(e) => handleEditChange(cardKey, "reps", e.target.value)}
                     className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                     min="0"
                   />
@@ -146,8 +148,8 @@ const ProgressCard = React.memo(
                     name="weight"
                     id={fieldId("weight")}
                     type="number"
-                    value={currentEntry.weight}
-                    onChange={(e) => handleEditChange(cardKey, "weight", Number(e.target.value))}
+                    value={numberFieldValue(currentEntry.weight)}
+                    onChange={(e) => handleEditChange(cardKey, "weight", e.target.value)}
                     className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                     min="0"
                     step="0.1"
