@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { DocumentTextIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import Input from "../Input";
 import Button from "../Button";
-import { prepareRoutineImportFiles } from "../../utils/routineImportFiles";
+import { MAX_IMPORT_FILES, prepareRoutineImportFiles, validateImportFile } from "../../utils/routineImportFiles";
 
 const FIELD_CLASS =
   "w-full min-h-12 px-4 py-3 bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#888] rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#252525] transition-colors touch-manipulation";
@@ -28,11 +28,28 @@ export default function RoutineAIImportSection({ disabled, onImport }: Props) {
   const [preparing, setPreparing] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
+  /** Agrega los archivos válidos que no estaban ya elegidos, hasta el máximo, y explica lo que se dejó fuera. */
   const appendFiles = (incoming: File[]) => {
     if (incoming.length === 0) return;
-    setLocalError(null);
-    const merged = [...files, ...incoming].slice(0, 4);
-    setFiles(merged);
+    const next = [...files];
+    const problems: string[] = [];
+    const leftOut: string[] = [];
+    for (const file of incoming) {
+      if (next.some((f) => f.name === file.name && f.size === file.size)) continue;
+      const error = validateImportFile(file);
+      if (error) {
+        problems.push(error);
+      } else if (next.length >= MAX_IMPORT_FILES) {
+        leftOut.push(file.name);
+      } else {
+        next.push(file);
+      }
+    }
+    if (leftOut.length) {
+      problems.push(`Máximo ${MAX_IMPORT_FILES} archivos por importación. No se agregó: ${leftOut.join(", ")}.`);
+    }
+    setFiles(next);
+    setLocalError(problems.length ? problems.join(" ") : null);
   };
 
   const handleFileChange = (list: FileList | null) => {
@@ -69,21 +86,22 @@ export default function RoutineAIImportSection({ disabled, onImport }: Props) {
   return (
     <div className="space-y-5">
       <p className="text-sm text-[#B0B0B0] leading-relaxed">
-        Sube un PDF o TXT de tu rutina. La IA leera el contenido y creara la rutina en My Voice para que la revises
+        Sube un PDF o TXT de tu rutina. La IA leerá el contenido y creará la rutina en My Voice para que la revises
         antes de guardar.
       </p>
 
-      <label className="block text-[#E0E0E0] text-sm font-medium mb-2">Archivos</label>
+      <p className="block text-[#E0E0E0] text-sm font-medium mb-2">Archivos</p>
 
       <button
         type="button"
         disabled={busy}
         onClick={() => inputRef.current?.click()}
+        aria-label={`Elegir archivos PDF o TXT (hasta ${MAX_IMPORT_FILES})`}
         className="w-full min-h-[6rem] rounded-xl border-2 border-dashed border-[#4A4A4A] bg-[#222] flex flex-col items-center justify-center gap-2 text-[#B0B0B0] active:bg-[#2A2A2A] transition-colors touch-manipulation disabled:opacity-50"
       >
         <DocumentTextIcon className="w-7 h-7 text-[#34C759]" aria-hidden />
         <span className="text-sm font-medium text-[#E0E0E0]">PDF o TXT</span>
-        <span className="text-xs px-4 text-center">Hasta 4 archivos</span>
+        <span className="text-xs px-4 text-center">Hasta {MAX_IMPORT_FILES} archivos</span>
       </button>
       <input
         ref={inputRef}
@@ -110,7 +128,7 @@ export default function RoutineAIImportSection({ disabled, onImport }: Props) {
                 className="p-2 rounded-lg text-[#B0B0B0] active:bg-[#383838] touch-manipulation"
                 aria-label={`Quitar ${file.name}`}
               >
-                <XMarkIcon className="w-5 h-5" />
+                <XMarkIcon className="w-5 h-5" aria-hidden />
               </button>
             </li>
           ))}
@@ -140,7 +158,7 @@ export default function RoutineAIImportSection({ disabled, onImport }: Props) {
           id="import-routine-notes"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Ej: ignora secciones de nutricion, solo ejercicios"
+          placeholder="Ej: ignora secciones de nutrición, solo ejercicios"
           rows={3}
           className={TEXTAREA_CLASS}
         />

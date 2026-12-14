@@ -3,7 +3,7 @@ export type PreparedRoutineImport = {
   fileNames: string[];
 };
 
-const MAX_FILES = 4;
+export const MAX_IMPORT_FILES = 4;
 const MAX_PDF_PAGES = 10;
 
 function readFileAsText(file: File): Promise<string> {
@@ -41,24 +41,30 @@ export async function extractPdfText(file: File): Promise<string> {
   return chunks.join("\n\n");
 }
 
+/** Tipo de archivo por MIME o por extensión (sin distinguir mayúsculas: Android a veces no da el MIME). */
+export function importFileKind(file: File): "pdf" | "txt" | null {
+  const name = file.name.toLowerCase();
+  if (file.type === "application/pdf" || name.endsWith(".pdf")) return "pdf";
+  if (file.type === "text/plain" || name.endsWith(".txt")) return "txt";
+  return null;
+}
+
+/** Error de un archivo suelto (tipo o tamaño), o null si se puede importar. */
+export function validateImportFile(file: File): string | null {
+  const kind = importFileKind(file);
+  if (kind === "pdf" && file.size > 15 * 1024 * 1024) return `"${file.name}" supera 15 MB.`;
+  if (kind === "txt" && file.size > 2 * 1024 * 1024) return `"${file.name}" supera 2 MB.`;
+  if (!kind) return `"${file.name}" no es compatible. Usa PDF o TXT.`;
+  return null;
+}
+
 export function validateImportFiles(files: File[]): string | null {
   if (files.length === 0) return "Selecciona al menos un archivo.";
-  if (files.length > MAX_FILES) return `Maximo ${MAX_FILES} archivos por importacion.`;
-
+  if (files.length > MAX_IMPORT_FILES) return `Máximo ${MAX_IMPORT_FILES} archivos por importación.`;
   for (const file of files) {
-    if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
-      if (file.size > 15 * 1024 * 1024) {
-        return `"${file.name}" supera 15 MB.`;
-      }
-    } else if (file.type === "text/plain" || file.name.endsWith(".txt")) {
-      if (file.size > 2 * 1024 * 1024) {
-        return `"${file.name}" supera 2 MB.`;
-      }
-    } else {
-      return `"${file.name}" no es compatible. Usa PDF o TXT.`;
-    }
+    const error = validateImportFile(file);
+    if (error) return error;
   }
-
   return null;
 }
 
@@ -72,15 +78,10 @@ export async function prepareRoutineImportFiles(files: File[]): Promise<Prepared
   for (const file of files) {
     fileNames.push(file.name);
 
-    if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+    if (importFileKind(file) === "pdf") {
       const pdfText = await extractPdfText(file);
-      if (pdfText.trim()) {
-        textParts.push(`--- ${file.name} ---\n${pdfText}`);
-      }
-      continue;
-    }
-
-    if (file.type === "text/plain" || file.name.toLowerCase().endsWith(".txt")) {
+      if (pdfText.trim()) textParts.push(`--- ${file.name} ---\n${pdfText}`);
+    } else {
       const txt = (await readFileAsText(file)).trim();
       if (txt) textParts.push(`--- ${file.name} ---\n${txt}`);
     }
@@ -89,7 +90,7 @@ export async function prepareRoutineImportFiles(files: File[]): Promise<Prepared
   const extractedText = textParts.join("\n\n").trim();
 
   if (!extractedText) {
-    throw new Error("No se detecto contenido util. Prueba otro PDF o un documento con texto.");
+    throw new Error("No se detectó contenido útil. Prueba otro PDF o un documento con texto.");
   }
 
   return { extractedText, fileNames };
