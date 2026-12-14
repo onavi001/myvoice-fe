@@ -1,15 +1,18 @@
 import { PROGRESS_ROUTINE_STORAGE_KEY } from "./progressOverview";
+import { AI_ROUTINE_KEY } from "./achievementMilestones";
+import { clearAccountAiUsage } from "./freemium";
 
 export const CHATBOT_STORAGE_KEY = "chatbotMessages";
 
 /**
  * Datos de la cuenta guardados en el dispositivo que no se vuelven a pedir al servidor. Se borran al cerrar
  * sesión: si no, quien entre después en el mismo navegador o teléfono vería la conversación con el AI Coach
- * de la cuenta anterior y heredaría su rutina y día elegidos. Las preferencias del dispositivo (recordatorios)
+ * de la cuenta anterior y heredaría su rutina y día elegidos, su uso de IA y su medalla "Rutina con IA". Las preferencias del dispositivo (recordatorios)
  * y lo que va por id de rutina (medallas, rachas) se mantienen.
  */
-const ACCOUNT_KEYS = [CHATBOT_STORAGE_KEY, "routineId", "dayId", PROGRESS_ROUTINE_STORAGE_KEY];
+const ACCOUNT_KEYS = [CHATBOT_STORAGE_KEY, "routineId", "dayId", PROGRESS_ROUTINE_STORAGE_KEY, AI_ROUTINE_KEY];
 
 export function clearAccountLocalData(): void {
   for (const key of ACCOUNT_KEYS) localStorage.removeItem(key);
+  clearAccountAiUsage();
 }
