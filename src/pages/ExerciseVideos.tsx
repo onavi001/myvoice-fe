@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store";
@@ -18,7 +18,7 @@ export default function ExerciseVideosPage() {
     dayIndex: string;
     exerciseIndex: string;
   }>();
-  const { routines, loading: reduxLoading } = useSelector((state: RootState) => state.routine);
+  const { routines, loading: reduxLoading, status } = useSelector((state: RootState) => state.routine);
   const { token, loading: userLoading } = useSelector((state: RootState) => state.user);
 
   const [videos, setVideos] = useState<IVideo[]>([]);
@@ -27,46 +27,55 @@ export default function ExerciseVideosPage() {
   const [error, setError] = useState<string | null>(null);
   const [selectedVideo, setSelectedVideo] = useState<string | null>(null);
 
-  // Cargar videos iniciales desde la rutina
+  const routine = routines.find((r) => r._id === routineId);
+  const day = routine?.days[Number(dayIndex)];
+  const exercise = day?.exercises[Number(exerciseIndex)];
+  const routinesLoaded = status === "succeeded" || routines.length > 0;
+
+  // Los videos se copian del store una sola vez por ejercicio: si no, cualquier cambio en las rutinas
+  // borraría lo que el usuario agregó y todavía no guardó.
+  const loadedFor = useRef<string | null>(null);
   useEffect(() => {
     if (!token) {
       navigate("/login");
       return;
     }
+    const key = `${routineId}-${dayIndex}-${exerciseIndex}`;
+    if (!exercise || loadedFor.current === key) return;
+    loadedFor.current = key;
+    setVideos(exercise.videos || []);
+    const currentVideo = exercise.videos?.find((v) => v.isCurrent);
+    if (currentVideo) setSelectedVideo(currentVideo.url);
+  }, [exercise, routineId, dayIndex, exerciseIndex, token, navigate]);
 
-    if (routineId && dayIndex !== undefined && exerciseIndex !== undefined && routines.length > 0) {
-      const routine = routines.find((r) => r._id === routineId);
-      if (routine) {
-        const day = routine.days[Number(dayIndex)];
-        if (day) {
-          const exercise = day.exercises[Number(exerciseIndex)];
-          if (exercise) {
-            setVideos(exercise.videos || []);
-            const currentVideo = exercise.videos?.find((v) => v.isCurrent);
-            if (currentVideo) setSelectedVideo(currentVideo.url);
-          }
-        }
-      }
-    }
-  }, [routines, routineId, dayIndex, exerciseIndex, token, navigate]);
-
-  const handleAddVideo = () => {
+  /** Valida la URL escrita y devuelve la lista con el video agregado, o null (con el error ya mostrado). */
+  const withNewVideo = (): IVideo[] | null => {
     if (!newVideoUrl.trim()) {
       setError("La URL del video no puede estar vacía");
-      return;
+      return null;
     }
     const videoUrl = toVideoUrl(newVideoUrl);
     if (!videoUrl) {
       setError("Ingresa una URL válida (YouTube o .mp4, .webm, .ogg)");
-      return;
+      return null;
     }
-    setVideos([
+    if (videos.some((v) => toVideoUrl(v.url) === videoUrl)) {
+      setError("Ese video ya está en la lista");
+      return null;
+    }
+    const next = [
       ...videos,
       { _id: `temp-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`, url: videoUrl, isCurrent: false },
-    ]);
+    ];
+    setVideos(next);
     setNewVideoUrl("");
     setError(null);
     setSelectedVideo(videoUrl);
+    return next;
+  };
+
+  const handleAddVideo = () => {
+    withNewVideo();
   };
 
   const handleRemoveVideo = (videoId: string) => {
@@ -90,22 +99,18 @@ export default function ExerciseVideosPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Una URL escrita sin pulsar "Agregar" también se guarda; si no es válida, no se guarda nada.
+    const toSave = newVideoUrl.trim() ? withNewVideo() : videos;
+    if (!toSave) return;
     setLoading(true);
     setError(null);
 
     try {
-      const routine = routines.find((r) => r._id === routineId);
-      if (!routine || dayIndex === undefined || exerciseIndex === undefined) {
-        throw new Error("Datos inválidos");
-      }
-
-      const day = routine.days[Number(dayIndex)];
-      const exercise = day?.exercises[Number(exerciseIndex)];
-      if (!exercise) throw new Error("Datos inválidos");
+      if (!routine || !day || !exercise) throw new Error("Datos inválidos");
 
       // Los ids temporales no están guardados en el ejercicio: el thunk crea esos videos y reutiliza el resto.
       await dispatch(
-        setExerciseVideos({ routineId: routine._id, dayId: day._id, exerciseId: exercise._id, videos })
+        setExerciseVideos({ routineId: routine._id, dayId: day._id, exerciseId: exercise._id, videos: toSave })
       ).unwrap();
 
       navigate(`/routine-edit/${routineId}`);
@@ -130,6 +135,19 @@ export default function ExerciseVideosPage() {
     return <div className="min-h-screen bg-[#1A1A1A] text-white flex items-center justify-center">Datos inválidos</div>;
   }
 
+  if (routinesLoaded && !exercise) {
+    return (
+      <div className="min-h-screen bg-[#1A1A1A] text-white flex flex-col items-center justify-center gap-3 p-4">
+        <p className="text-sm text-[#D1D1D1]">No encontramos este ejercicio.</p>
+        <Button type="button" onClick={() => navigate(`/routine-edit/${routineId}`)} className="text-xs">
+          Volver a la rutina
+        </Button>
+      </div>
+    );
+  }
+
+  const previewUrl = selectedVideo ? toVideoUrl(selectedVideo) : null;
+
   return (
     <div className="min-h-screen bg-[#1A1A1A] text-white flex flex-col">
       <div className="p-4 max-w-md mx-auto flex-1 mt-10">
@@ -139,9 +157,11 @@ export default function ExerciseVideosPage() {
         {selectedVideo && (
           <div className="mb-4">
             <h2 className="text-sm font-semibold text-[#34C759] mb-2">Previsualización</h2>
-            {isYouTubeUrl(selectedVideo) ? (
+            {!previewUrl ? (
+              <p className="text-[#B0B0B0] text-sm italic">Video no disponible</p>
+            ) : isYouTubeUrl(previewUrl) ? (
               <iframe
-                src={selectedVideo}
+                src={previewUrl}
                 title="YouTube Video Preview"
                 className="w-full h-64 rounded-md border border-[#4A4A4A] bg-[#2D2D2D]"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -150,7 +170,7 @@ export default function ExerciseVideosPage() {
             ) : (
               <video
                 controls
-                src={selectedVideo}
+                src={previewUrl}
                 className="w-full rounded-md border border-[#4A4A4A] bg-[#2D2D2D]"
                 onError={() => setError("Error al cargar el video seleccionado")}
               >
@@ -226,6 +246,13 @@ export default function ExerciseVideosPage() {
               id="new-video-url"
               value={newVideoUrl}
               onChange={(e) => setNewVideoUrl(e.target.value)}
+              onKeyDown={(e) => {
+                // Enter agrega el video a la lista; sin esto enviaba el formulario y salía de la página.
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleAddVideo();
+                }
+              }}
               placeholder="https://youtube.com/watch?v=... o https://ejemplo.com/video.mp4"
               className="bg-[#2D2D2D] border border-[#4A4A4A] text-white placeholder-[#B0B0B0] rounded-md p-2 text-xs w-full focus:ring-1 focus:ring-[#34C759] focus:border-transparent"
             />
@@ -257,7 +284,11 @@ export default function ExerciseVideosPage() {
             </Button>
           </div>
 
-          {error && <p className="text-red-500 text-xs font-medium">{error}</p>}
+          {error && (
+            <p role="alert" className="text-red-500 text-xs font-medium">
+              {error}
+            </p>
+          )}
         </form>
       </div>
     </div>
