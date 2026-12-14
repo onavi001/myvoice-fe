@@ -1,4 +1,5 @@
 import { openAppStore } from "../services/appUpdate";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 
 type Props = {
   visible: boolean;
@@ -17,6 +18,8 @@ export default function AppUpdateModal({
   storeUrl,
   onDismiss,
 }: Props) {
+  // Una actualización obligatoria no se puede descartar.
+  useEscapeKey(onDismiss, visible && !forceUpdate);
   if (!visible) return null;
 
   return (
