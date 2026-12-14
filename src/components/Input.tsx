@@ -17,6 +17,8 @@ interface InputProps {
   step?: string | number;
   inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   autoComplete?: string;
+  /** id del texto que explica el campo. */
+  describedBy?: string;
 }
 
 const Input: React.FC<InputProps> = ({
@@ -36,6 +38,7 @@ const Input: React.FC<InputProps> = ({
   step,
   inputMode,
   autoComplete,
+  describedBy,
 }) => {
   return (
     <input
@@ -55,6 +58,7 @@ const Input: React.FC<InputProps> = ({
       step={step}
       inputMode={inputMode}
       autoComplete={autoComplete}
+      aria-describedby={describedBy}
       // Con id, el nombre accesible lo da su <label htmlFor>; sin id, el placeholder o el name.
       aria-label={id ? undefined : placeholder || name}
     />

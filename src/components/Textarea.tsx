@@ -8,9 +8,20 @@ interface TextareaProps {
   onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   className?: string;
   disabled?: boolean;
+  /** id del texto que explica el campo. */
+  describedBy?: string;
 }
 
-const Textarea: React.FC<TextareaProps> = ({ name, id, placeholder, value, onChange, className, disabled }) => {
+const Textarea: React.FC<TextareaProps> = ({
+  name,
+  id,
+  placeholder,
+  value,
+  onChange,
+  className,
+  disabled,
+  describedBy,
+}) => {
   return (
     <textarea
       name={name}
@@ -23,6 +34,7 @@ const Textarea: React.FC<TextareaProps> = ({ name, id, placeholder, value, onCha
       // Con id, el nombre accesible lo da su <label htmlFor>; sin id, el placeholder o el name.
       aria-label={id ? undefined : placeholder || name}
       role="textbox"
+      aria-describedby={describedBy}
     />
   );
 };
