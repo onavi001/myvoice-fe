@@ -12,6 +12,9 @@ import type { ExerciseFormData } from "../../utils/routineFormData";
 
 export type { ExerciseFormData };
 
+/** Vacío se queda vacío para poder borrar y volver a escribir; la validación del formulario avisa antes de guardar. */
+const wholeNumberInput = (raw: string): string | number => (raw.trim() === "" ? "" : Number(raw));
+
 interface RoutineExerciseFormProps {
   dayIndex: number;
   exercise: ExerciseFormData;
@@ -164,7 +167,7 @@ const RoutineExerciseForm = memo(
                     name={`sets-${exercise._id}`}
                     type="number"
                     value={exercise.sets}
-                    onChange={(e) => onChange(dayIndex, exercise._id, "sets", Number(e.target.value))}
+                    onChange={(e) => onChange(dayIndex, exercise._id, "sets", wholeNumberInput(e.target.value))}
                     disabled={isCoachRestricted}
                     className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] disabled:bg-[#2D2D2D]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-12"
                   />
@@ -178,7 +181,7 @@ const RoutineExerciseForm = memo(
                     name={`reps-${exercise._id}`}
                     type="number"
                     value={exercise.reps}
-                    onChange={(e) => onChange(dayIndex, exercise._id, "reps", Number(e.target.value))}
+                    onChange={(e) => onChange(dayIndex, exercise._id, "reps", wholeNumberInput(e.target.value))}
                     disabled={isCoachRestricted}
                     className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] disabled:bg-[#2D2D2D]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-12"
                   />

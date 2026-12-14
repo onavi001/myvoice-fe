@@ -69,6 +69,38 @@ describe("RoutineForm (crear rutina)", () => {
     expect(body.days[1]).toMatchObject({ dayName: "Día 2", exercises: [] });
   });
 
+  it("series y repeticiones se pueden borrar y volver a escribir", async () => {
+    apiClient.mockResolvedValue({ _id: "r1", name: "Fuerza", days: [] });
+    const user = userEvent.setup();
+    renderPage();
+    await user.type(screen.getByPlaceholderText("Ejemplo: Rutina de Fuerza"), "Fuerza");
+    await user.click(screen.getByTestId("add-exercise"));
+    await user.type(screen.getByPlaceholderText("Nombre del ejercicio"), "Sentadilla");
+
+    const sets = screen.getByLabelText("Series") as HTMLInputElement;
+    const reps = screen.getByLabelText("Repeticiones") as HTMLInputElement;
+    await user.clear(sets);
+    expect(sets.value).toBe("");
+    await user.type(sets, "4");
+    expect(sets.value).toBe("4");
+
+    // Vacío no se guarda: avisa en vez de mandar un 0.
+    await user.clear(reps);
+    expect(reps.value).toBe("");
+    await user.click(screen.getByRole("button", { name: "Crear rutina" }));
+    expect(
+      await screen.findByText('En el Día 1, "Sentadilla" necesita series y repeticiones enteras mayores que 0')
+    ).toBeTruthy();
+    expect(apiClient).not.toHaveBeenCalled();
+
+    await user.type(reps, "12");
+    expect(reps.value).toBe("12");
+    await user.click(screen.getByRole("button", { name: "Crear rutina" }));
+    await screen.findByText("Pantalla de rutinas");
+    const body = JSON.parse((apiClient.mock.calls[0] as [string, { body: string }])[1].body);
+    expect(body.days[0].exercises[0]).toMatchObject({ sets: 4, reps: 12 });
+  });
+
   it("al crear no muestra el botón de videos (la rutina aún no existe)", async () => {
     const user = userEvent.setup();
     renderPage();
