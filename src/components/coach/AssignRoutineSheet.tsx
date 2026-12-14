@@ -41,15 +41,21 @@ export default function AssignRoutineSheet({ open, onClose, routines, assigning,
       setError(err instanceof Error && err.message ? err.message : "No se pudo asignar la rutina");
       return;
     }
-    handleClose();
+    resetAndClose();
   };
 
-  const handleClose = () => {
+  const resetAndClose = () => {
     setSelectedId(null);
     setRoutineName("");
     setMessage("");
     setError(null);
     onClose();
+  };
+
+  const handleClose = () => {
+    // Mientras asigna no se cierra: si falla, el error se muestra aquí y se puede reintentar.
+    if (assigning) return;
+    resetAndClose();
   };
 
   return (
