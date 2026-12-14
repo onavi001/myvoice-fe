@@ -185,6 +185,16 @@ export function computeMaxCalendarWeekStreak(log: SessionCompletionEvent[]): num
   return max;
 }
 
+/**
+ * Mayor racha de semanas seguidas con actividad (cualquier ejercicio registrado), como la racha de días y el
+ * resumen de la rutina. Antes solo contaban las semanas con una sesión completa y las medallas no salían.
+ */
+function maxWeekStreakFromDayKeys(dayKeys: Set<string>): number {
+  return computeMaxCalendarWeekStreak(
+    [...dayKeys].map((key) => ({ dayId: "", dayIndex: 0, at: new Date(`${key}T12:00:00`).toISOString() }))
+  );
+}
+
 /** Mayor racha histórica de días consecutivos con actividad. */
 export function computeMaxCalendarDayStreak(dayKeys: string[]): number {
   if (dayKeys.length === 0) return 0;
@@ -283,7 +293,7 @@ export function buildAchievementStats(
   return {
     totalTrainingDays: dayKeys.size,
     perfectWeeksCount: countPerfectPlanWeeksGlobal(allProgress, routines),
-    maxWeekStreak: computeMaxCalendarWeekStreak(globalLog),
+    maxWeekStreak: maxWeekStreakFromDayKeys(dayKeys),
     maxDayStreak: computeMaxCalendarDayStreak([...dayKeys]),
     maxPlanStreak,
     hasAnyRoutine: totalRoutines >= 1,
@@ -314,7 +324,7 @@ export function buildCoachAchievementStats(
   return {
     totalTrainingDays: dayKeys.size,
     perfectWeeksCount: countPerfectPlanWeeksGlobal(allProgress, routines),
-    maxWeekStreak: computeMaxCalendarWeekStreak(globalLog),
+    maxWeekStreak: maxWeekStreakFromDayKeys(dayKeys),
     maxDayStreak: computeMaxCalendarDayStreak([...dayKeys]),
     maxPlanStreak,
     hasAnyRoutine: routines.length >= 1,
