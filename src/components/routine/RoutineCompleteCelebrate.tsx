@@ -3,6 +3,9 @@ import { ShareIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import HappyCoach from "../mascot/HappyCoach";
 import Button from "../Button";
 import { shareRoutineCompletion } from "../../utils/routineShare/shareRoutineCompletion";
+import { shareFeedback, type ShareFeedback } from "../../utils/shareImage/shareFeedback";
+import ShareFeedbackMessage from "../ShareFeedbackMessage";
+import { useEscapeKey } from "../../hooks/useEscapeKey";
 
 type Props = {
   dayName: string;
@@ -12,26 +15,15 @@ type Props = {
 
 export default function RoutineCompleteCelebrate({ dayName, exerciseCount, onDismiss }: Props) {
   const [busy, setBusy] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<ShareFeedback | null>(null);
+  useEscapeKey(onDismiss);
 
   const handleShare = async () => {
     setBusy(true);
     setFeedback(null);
     try {
       const result = await shareRoutineCompletion({ dayName, exerciseCount });
-      if (result.ok) {
-        if (result.method === "download") {
-          setFeedback("Imagen guardada. Elige la app en tu galería o pega el texto copiado.");
-        } else if (result.method === "clipboard") {
-          setFeedback("Texto copiado al portapapeles.");
-        } else {
-          setFeedback("Elige Instagram, TikTok, WhatsApp, Facebook u otra app.");
-        }
-      } else if (result.method === "cancelled") {
-        setFeedback(null);
-      } else {
-        setFeedback(result.message ?? "No se pudo compartir en este dispositivo.");
-      }
+      setFeedback(shareFeedback(result));
     } finally {
       setBusy(false);
     }
@@ -89,11 +81,7 @@ export default function RoutineCompleteCelebrate({ dayName, exerciseCount, onDis
           <p className="text-[10px] text-[#666] text-center leading-snug">
             Historia, publicación, estado o mensaje · incluye a Happy en la imagen
           </p>
-          {feedback ? (
-            <p className="text-[10px] text-[#34C759] text-center leading-snug" role="status">
-              {feedback}
-            </p>
-          ) : null}
+          <ShareFeedbackMessage feedback={feedback} />
 
           <Button type="button" variant="outline" onClick={onDismiss} className="w-full min-h-11 rounded-xl text-sm">
             Continuar

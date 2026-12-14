@@ -2,6 +2,8 @@ import { useState } from "react";
 import { ShareIcon } from "@heroicons/react/24/outline";
 import type { ProgressAchievement } from "../../utils/progressAchievements";
 import { shareMedalAchievement } from "../../utils/medalShare/shareMedalAchievement";
+import { shareFeedback, type ShareFeedback } from "../../utils/shareImage/shareFeedback";
+import ShareFeedbackMessage from "../ShareFeedbackMessage";
 
 type Props = {
   achievement: ProgressAchievement;
@@ -10,7 +12,7 @@ type Props = {
 
 export default function MedalShareButton({ achievement, className = "" }: Props) {
   const [busy, setBusy] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<ShareFeedback | null>(null);
 
   if (!achievement.unlocked) return null;
 
@@ -19,19 +21,7 @@ export default function MedalShareButton({ achievement, className = "" }: Props)
     setFeedback(null);
     try {
       const result = await shareMedalAchievement(achievement);
-      if (result.ok) {
-        if (result.method === "download") {
-          setFeedback("Imagen guardada. Elige la app en tu galería o pega el texto copiado.");
-        } else if (result.method === "clipboard") {
-          setFeedback("Texto copiado al portapapeles.");
-        } else {
-          setFeedback("Elige Instagram, TikTok, WhatsApp, Facebook u otra app.");
-        }
-      } else if (result.method === "cancelled") {
-        setFeedback(null);
-      } else {
-        setFeedback(result.message ?? "No se pudo compartir en este dispositivo.");
-      }
+      setFeedback(shareFeedback(result));
     } finally {
       setBusy(false);
     }
@@ -52,11 +42,7 @@ export default function MedalShareButton({ achievement, className = "" }: Props)
       <p className="text-[10px] text-[#666] mt-1.5 text-center leading-snug">
         Historia, publicación, estado o mensaje · Instagram, TikTok, WhatsApp, Facebook y más
       </p>
-      {feedback ? (
-        <p className="text-[10px] text-[#34C759] mt-1 text-center leading-snug" role="status">
-          {feedback}
-        </p>
-      ) : null}
+      <ShareFeedbackMessage feedback={feedback} className="mt-1" />
     </div>
   );
 }

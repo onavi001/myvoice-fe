@@ -1,7 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 
 export type SharePngResult =
-  | { ok: true; method: "native" | "file" | "download" | "clipboard" }
+  | { ok: true; method: "native" | "file" | "download" }
   | { ok: false; method: "cancelled" | "unsupported" | "error"; message?: string };
 
 function toBase64(bytes: Uint8Array): string {
