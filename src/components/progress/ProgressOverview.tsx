@@ -81,11 +81,12 @@ export default function ProgressOverview({
         )}
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Periodo" className="flex flex-wrap gap-2">
         {PERIOD_OPTIONS.map((opt) => (
           <button
             key={opt.id}
             type="button"
+            aria-pressed={period === opt.id}
             onClick={() => onPeriodChange(opt.id)}
             className={`min-h-10 px-4 rounded-full text-sm font-medium touch-manipulation transition-colors ${
               period === opt.id ? "bg-[#34C759] text-black" : "bg-[#2D2D2D] text-[#E0E0E0] border border-[#4A4A4A]"

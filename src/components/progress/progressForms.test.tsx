@@ -8,6 +8,7 @@ import ProgressAddForm from "./ProgressAddForm";
 import ProgressCard from "./ProgressCard";
 import ProgressFiltersPanel from "./ProgressFiltersPanel";
 import ProgressPagination from "./ProgressPagination";
+import ProgressOverview from "./ProgressOverview";
 
 const entry: ProgressData = {
   _id: "p1",
@@ -139,6 +140,33 @@ describe("formularios de progreso", () => {
     await userEvent.click(screen.getByRole("button", { name: "Página siguiente" }));
     await userEvent.click(screen.getByRole("button", { name: "Página anterior" }));
     expect(onPage.mock.calls).toEqual([[3], [1]]);
+  });
+
+  it("el periodo elegido se anuncia, no solo con color", async () => {
+    const onPeriodChange = vi.fn();
+    render(
+      <ProgressOverview
+        routines={[]}
+        selectedRoutineId={null}
+        onRoutineChange={vi.fn()}
+        overview={null}
+        period="30d"
+        onPeriodChange={onPeriodChange}
+        entriesInPeriod={0}
+        uniqueExercisesInPeriod={0}
+        personalRecords={[]}
+        lastWorkoutLabel=""
+        topExerciseName={null}
+        consistencyInsights={[]}
+        progressAchievements={[]}
+      />
+    );
+    const group = screen.getByRole("group", { name: "Periodo" });
+    expect(group.contains(screen.getByRole("button", { name: "30 días" }))).toBe(true);
+    expect(screen.getByRole("button", { name: "30 días" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "7 días" }).getAttribute("aria-pressed")).toBe("false");
+    await userEvent.click(screen.getByRole("button", { name: "Todo" }));
+    expect(onPeriodChange).toHaveBeenCalledWith("all");
   });
 
   it("los filtros usan nombres en español", async () => {
