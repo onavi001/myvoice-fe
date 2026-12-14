@@ -13,6 +13,7 @@ import {
 } from "../store/userManagementSlice";
 import Button from "../components/Button";
 import Input from "../components/Input";
+import PageNumberInput from "../components/PageNumberInput";
 import Select from "../components/Select";
 import Loader from "../components/Loader";
 import Toast from "../components/Toast";
@@ -321,15 +322,11 @@ const Admin: React.FC = () => {
                     <label htmlFor="admin-page" className="sr-only">
                       Ir a la página
                     </label>
-                    <Input
-                      name="page"
+                    <PageNumberInput
                       id="admin-page"
-                      type="number"
-                      value={currentPage}
-                      onChange={(e) => {
-                        const page = Number(e.target.value);
-                        if (page >= 1 && page <= totalPages) setCurrentPage(page);
-                      }}
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      onPageChange={setCurrentPage}
                       className="w-16 bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm text-center h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                     />
                     <span className="text-xs sm:text-sm text-[#B0B0B0]">de {totalPages}</span>

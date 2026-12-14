@@ -8,6 +8,7 @@ interface InputProps {
   value: string | number;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
   className?: string;
   ref?: React.Ref<HTMLInputElement>;
   required?: boolean;
@@ -29,6 +30,7 @@ const Input: React.FC<InputProps> = ({
   value,
   onChange,
   onKeyDown,
+  onBlur,
   className,
   ref,
   required,
@@ -49,6 +51,7 @@ const Input: React.FC<InputProps> = ({
       value={value}
       onChange={onChange}
       onKeyDown={onKeyDown}
+      onBlur={onBlur}
       className={`w-full min-h-11 p-2.5 bg-[var(--surface-0)] border border-[var(--border-1)] rounded-lg text-[var(--text-primary)] text-sm placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] ${className || ""}`}
       ref={ref}
       required={required}
