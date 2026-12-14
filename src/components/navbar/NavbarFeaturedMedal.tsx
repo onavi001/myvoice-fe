@@ -5,6 +5,7 @@ import MyVoiceMedal from "../progress/medals/MyVoiceMedal";
 import EmptyNavbarMedalSlot from "./EmptyNavbarMedalSlot";
 import { useFeaturedMedalOptional } from "../../contexts/FeaturedMedalContext";
 import { navigateToProgressMedals } from "../../utils/progressRoutes";
+import { useEscapeKey } from "../../hooks/useEscapeKey";
 
 export default function NavbarFeaturedMedal() {
   const ctx = useFeaturedMedalOptional();
@@ -24,6 +25,7 @@ export default function NavbarFeaturedMedal() {
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
+  useEscapeKey(() => setOpen(false), open);
 
   if (!ctx) return null;
 

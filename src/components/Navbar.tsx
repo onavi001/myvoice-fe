@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../store";
 import { useNavigate } from "react-router-dom";
 import NavbarFeaturedMedal from "./navbar/NavbarFeaturedMedal";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 import { navigateToProgressMedals } from "../utils/progressRoutes";
 import {
   Bars3Icon,
@@ -50,14 +51,7 @@ const Navbar: React.FC<NavbarProps> = ({
   }, [navigate]);
 
   // Escape cierra el menú, como cualquier menú desplegable.
-  useEffect(() => {
-    if (!isMenuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsMenuOpen(false);
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [isMenuOpen]);
+  useEscapeKey(() => setIsMenuOpen(false), isMenuOpen);
 
   const handleCoachNavigation = () => {
     setIsMenuOpen(false);
