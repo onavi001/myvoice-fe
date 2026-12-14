@@ -26,6 +26,8 @@ export default function Timer({ sets, restTime, setDurationSeconds, onComplete, 
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
   const [showCongrats, setShowCongrats] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  /** Pausa de la felicitación antes de onComplete; se cancela al detener o desmontar. */
+  const completeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mountedRef = useRef(true);
 
   const perSetSeconds = setDurationSeconds != null && setDurationSeconds > 0 ? setDurationSeconds : 30;
@@ -34,6 +36,10 @@ export default function Timer({ sets, restTime, setDurationSeconds, onComplete, 
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
+    }
+    if (completeTimeoutRef.current) {
+      clearTimeout(completeTimeoutRef.current);
+      completeTimeoutRef.current = null;
     }
   };
 
@@ -79,7 +85,8 @@ export default function Timer({ sets, restTime, setDurationSeconds, onComplete, 
         playTimerCue("workout-complete");
         setAlertMessage("¡Ejercicio terminado!");
         setShowCongrats(true);
-        window.setTimeout(() => {
+        completeTimeoutRef.current = setTimeout(() => {
+          completeTimeoutRef.current = null;
           if (!mountedRef.current) return;
           setShowCongrats(false);
           onComplete();
@@ -219,7 +226,9 @@ export default function Timer({ sets, restTime, setDurationSeconds, onComplete, 
           </div>
         )}
         {alertMessage && (
-          <div className="text-[#FFD700] bg-[#2D2D2D] p-4 rounded-xl mt-4 text-lg font-medium">{alertMessage}</div>
+          <div role="status" className="text-[#FFD700] bg-[#2D2D2D] p-4 rounded-xl mt-4 text-lg font-medium">
+            {alertMessage}
+          </div>
         )}
         {showCongrats && (
           <div className="bg-[#2D2D2D] p-4 rounded-xl mt-4">
