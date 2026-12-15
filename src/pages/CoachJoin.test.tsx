@@ -40,10 +40,20 @@ type Backend = {
   requestError?: string;
   coaches?: unknown[];
   slowRequest?: Promise<unknown>;
+  /** Cuántas veces falla GET /api/coaches antes de responder. */
+  coachesFailures?: number;
 };
 
 /** Responde como el backend: buscar código es público; unirse y solicitar devuelven 400 con su mensaje. */
-function fakeBackend({ codes = {}, joinError, requestError, coaches = [], slowRequest }: Backend = {}) {
+function fakeBackend({
+  codes = {},
+  joinError,
+  requestError,
+  coaches = [],
+  slowRequest,
+  coachesFailures = 0,
+}: Backend = {}) {
+  let failuresLeft = coachesFailures;
   apiClient.mockImplementation(async (url: string, init?: Init) => {
     const method = init?.method ?? "GET";
     const body = init?.body ? JSON.parse(init.body) : undefined;
@@ -58,7 +68,13 @@ function fakeBackend({ codes = {}, joinError, requestError, coaches = [], slowRe
       if (!codes[body.code]) throw Object.assign(new Error("Coach no encontrado con ese código"), { status: 404 });
       return { id: "req1" };
     }
-    if (url === "/api/coaches" && method === "GET") return coaches;
+    if (url === "/api/coaches" && method === "GET") {
+      if (failuresLeft > 0) {
+        failuresLeft -= 1;
+        throw Object.assign(new Error("Error del servidor"), { status: 500 });
+      }
+      return coaches;
+    }
     if (url === "/api/coaches/requests" && method === "POST") {
       if (slowRequest) await slowRequest;
       if (requestError) throw Object.assign(new Error(requestError), { status: 400 });
@@ -220,6 +236,18 @@ describe("elegir coach de la lista", () => {
     expect(screen.queryByText("Cargando datos...")).toBeNull();
     release();
     expect((await sheet().findByRole("alert")).textContent).toBe("Ya tienes un coach asignado");
+  });
+
+  it("si no puede cargar la lista lo dice en vez de decir que no hay coaches, y permite reintentar", async () => {
+    fakeBackend({ coaches: [LEO], coachesFailures: 1 });
+    renderAt("/coaches");
+    expect((await screen.findByRole("alert")).textContent).toContain("Error del servidor");
+    expect(screen.queryByText("No hay coaches disponibles.")).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByText("Coach Leo")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
   });
 
   it("ofrece unirse con código", async () => {

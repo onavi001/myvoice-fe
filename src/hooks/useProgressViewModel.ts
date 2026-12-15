@@ -38,8 +38,18 @@ import {
 } from "../utils/progressViewData";
 
 export function useProgressViewModel() {
-  const { progress, progressLoading, routines, exerciseOptions, muscleOptions, routineLoading, userLoading, navigate } =
-    useProgressBootstrap();
+  const {
+    progress,
+    progressLoading,
+    progressLoadError,
+    retryProgressLoad,
+    routines,
+    exerciseOptions,
+    muscleOptions,
+    routineLoading,
+    userLoading,
+    navigate,
+  } = useProgressBootstrap();
 
   const [toast, setToast] = useState<ProgressToast>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -207,6 +217,9 @@ export function useProgressViewModel() {
   return {
     routines,
     progressLoading,
+    progressLoadError,
+    retryProgressLoad,
+    hasProgress: progress.length > 0,
     routineLoading,
     userLoading,
     periodPreset,
