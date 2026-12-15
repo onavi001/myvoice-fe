@@ -91,7 +91,7 @@ export const fetchUserCoachRequest = createAsyncThunk<IAdminCoachRequest | null,
       });
       return data || null;
     } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error fetching user request"));
+      return rejectWithValue(toThunkError(error, "No se pudo cargar tu solicitud de coach."));
     }
   }
 );
@@ -107,7 +107,7 @@ export const createCoachRequest = createAsyncThunk<
       body: JSON.stringify({ message }),
     });
   } catch (error) {
-    return rejectWithValue(toThunkError(error, "Error creating request"));
+    return rejectWithValue(toThunkError(error, "No se pudo enviar la solicitud."));
   }
 });
 
@@ -207,7 +207,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(fetchUserCoachRequest.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Error fetching user request";
+        state.error = action.payload?.message || "No se pudo cargar tu solicitud de coach.";
       })
       .addCase(createCoachRequest.pending, (state) => {
         state.loading = true;
@@ -219,7 +219,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(createCoachRequest.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Error creating request";
+        state.error = action.payload?.message || "No se pudo enviar la solicitud.";
       })
       .addCase(approveCoachRequest.pending, (state) => {
         state.loading = true;
