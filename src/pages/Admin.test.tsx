@@ -61,14 +61,22 @@ type Backend = {
   items?: AdminFeedbackItem[];
   feedbackError?: { status: number; message: string };
   updateError?: string;
+  /** Se lee en cada petición: una prueba puede arreglarlo antes de pulsar "Reintentar". */
+  loadFailures?: { users?: boolean; requests?: boolean };
 };
 
 /** Responde como el backend: PUT /users devuelve el usuario y approve/reject la solicitud con userId poblado. */
-function fakeBackend({ users = [], requests = [], items = [], feedbackError, updateError }: Backend) {
+function fakeBackend({ users = [], requests = [], items = [], feedbackError, updateError, loadFailures }: Backend) {
   apiClient.mockImplementation(async (url: string, init?: Init) => {
     const method = init?.method ?? "GET";
-    if (url === "/api/admin/users" && method === "GET") return users;
-    if (url === "/api/admin/coach-requests" && method === "GET") return requests;
+    if (url === "/api/admin/users" && method === "GET") {
+      if (loadFailures?.users) throw Object.assign(new Error("Error al obtener usuarios"), { status: 500 });
+      return users;
+    }
+    if (url === "/api/admin/coach-requests" && method === "GET") {
+      if (loadFailures?.requests) throw Object.assign(new Error("Error al obtener solicitudes"), { status: 500 });
+      return requests;
+    }
     if (url === "/api/feedback/admin") {
       if (feedbackError) throw Object.assign(new Error(feedbackError.message), { status: feedbackError.status });
       return items;
@@ -141,6 +149,37 @@ describe("Admin", () => {
     expect(screen.getByText("Quiero ser coach (r1)")).toBeTruthy();
     expect(screen.queryByText(/Quiero ser coach \(r2\)/)).toBeNull();
     expect(screen.queryByText(/Quiero ser coach \(r3\)/)).toBeNull();
+  });
+
+  it("mientras carga no dice que no hay usuarios ni solicitudes", async () => {
+    renderPage({ users: [ANA], requests: [request("r1", JOSE)] });
+
+    expect(screen.queryByText("No se encontraron usuarios.")).toBeNull();
+    expect(screen.queryByText("No hay solicitudes pendientes.")).toBeNull();
+    expect(await screen.findByRole("button", { name: "Guardar cambios de Ana" })).toBeTruthy();
+  });
+
+  it("si fallan los usuarios lo dice en vez de mostrar la lista vacía, y Reintentar los carga", async () => {
+    const loadFailures = { users: true };
+    renderPage({ users: [ANA], requests: [request("r1", JOSE)], loadFailures });
+
+    expect((await screen.findByRole("alert")).textContent).toContain("No se pudieron cargar los usuarios.");
+    expect(screen.queryByText("No se encontraron usuarios.")).toBeNull();
+    expect(screen.getByRole("button", { name: "Aprobar solicitud de José Núñez" })).toBeTruthy();
+
+    loadFailures.users = false;
+    await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+
+    expect(await screen.findByRole("button", { name: "Guardar cambios de Ana" })).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("si fallan las solicitudes lo dice en vez de decir que no hay pendientes", async () => {
+    renderPage({ users: [ANA], requests: [request("r1", JOSE)], loadFailures: { requests: true } });
+
+    expect((await screen.findByRole("alert")).textContent).toContain("No se pudieron cargar las solicitudes.");
+    expect(screen.queryByText("No hay solicitudes pendientes.")).toBeNull();
+    expect(screen.getByRole("button", { name: "Guardar cambios de Ana" })).toBeTruthy();
   });
 
   it("los campos y botones se nombran en español con el usuario", async () => {

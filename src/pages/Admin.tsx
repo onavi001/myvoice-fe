@@ -29,6 +29,9 @@ const requesterName = (request: { userId: { username: string } | null }) =>
 
 const PAGE_SIZES = [5, 10, 20];
 
+type LoadFailures = { users: boolean; requests: boolean };
+const NO_FAILURES: LoadFailures = { users: false, requests: false };
+
 interface UserEditData {
   userName: string;
   email: string;
@@ -50,6 +53,19 @@ const Admin: React.FC = () => {
   const [toast, setToast] = useState<{ message: string; variant: "success" | "error" } | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [loadingLists, setLoadingLists] = useState(true);
+  const [loadFailures, setLoadFailures] = useState<LoadFailures>(NO_FAILURES);
+
+  const loadLists = useCallback(async () => {
+    setLoadingLists(true);
+    setLoadFailures(NO_FAILURES);
+    const [usersResult, requestsResult] = await Promise.allSettled([
+      dispatch(fetchUsers()).unwrap(),
+      dispatch(fetchCoachRequests()).unwrap(),
+    ]);
+    setLoadFailures({ users: usersResult.status === "rejected", requests: requestsResult.status === "rejected" });
+    setLoadingLists(false);
+  }, [dispatch]);
 
   // Solo admins: sin sesión se pide login; con sesión pero sin rol admin (o tras quitárselo) se va al inicio.
   useEffect(() => {
@@ -58,10 +74,9 @@ const Admin: React.FC = () => {
     } else if (user?.role !== "admin") {
       navigate("/home");
     } else {
-      dispatch(fetchUsers());
-      dispatch(fetchCoachRequests());
+      void loadLists();
     }
-  }, [token, user, dispatch, navigate]);
+  }, [token, user, navigate, loadLists]);
 
   const handleBack = () => navigate("/routine");
   const handleUnauthorized = useCallback(() => navigate("/login"), [navigate]);
@@ -211,10 +226,31 @@ const Admin: React.FC = () => {
           </div>
         )}
 
+        {(loadFailures.users || loadFailures.requests) && (
+          <div
+            role="alert"
+            className="mb-4 rounded-xl border border-[#EF5350]/30 bg-[#3d2a2a] px-3 py-3 text-center space-y-2"
+          >
+            {loadFailures.users && <p className="text-sm text-[#FF8A80]">No se pudieron cargar los usuarios.</p>}
+            {loadFailures.requests && <p className="text-sm text-[#FF8A80]">No se pudieron cargar las solicitudes.</p>}
+            <button
+              type="button"
+              onClick={() => void loadLists()}
+              disabled={loadingLists}
+              className="min-h-10 px-4 rounded-lg border border-[#3A3A3A] text-sm text-[#E0E0E0] disabled:opacity-60 touch-manipulation"
+            >
+              {loadingLists ? "Reintentando…" : "Reintentar"}
+            </button>
+          </div>
+        )}
+
         <div className="space-y-4">
           <h2 className="text-base sm:text-lg text-[#E0E0E0]">Usuarios</h2>
           {filteredUsers.length === 0 ? (
-            <p className="text-[#B0B0B0] text-xs sm:text-sm text-center">No se encontraron usuarios.</p>
+            !loadingLists &&
+            !loadFailures.users && (
+              <p className="text-[#B0B0B0] text-xs sm:text-sm text-center">No se encontraron usuarios.</p>
+            )
           ) : (
             <>
               <div className="space-y-2">
@@ -346,7 +382,10 @@ const Admin: React.FC = () => {
 
           <h2 className="text-base sm:text-lg text-[#E0E0E0] mt-6">Solicitudes de Coach</h2>
           {filteredRequests.length === 0 ? (
-            <p className="text-[#B0B0B0] text-xs sm:text-sm text-center">No hay solicitudes pendientes.</p>
+            !loadingLists &&
+            !loadFailures.requests && (
+              <p className="text-[#B0B0B0] text-xs sm:text-sm text-center">No hay solicitudes pendientes.</p>
+            )
           ) : (
             <div className="space-y-2">
               {filteredRequests.map((request) => (
