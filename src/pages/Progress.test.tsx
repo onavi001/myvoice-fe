@@ -273,6 +273,56 @@ describe("página de progreso", () => {
     expect(screen.getByRole("button", { name: /Sentadilla/ })).toBeTruthy();
   });
 
+  it("si no pudo cargar el progreso lo dice en vez de mostrarlo vacío, y permite reintentar", async () => {
+    const reload = deferred();
+    apiClient.mockImplementation(async (url: string, init?: Init) => {
+      if (url === "/api/progress" && (init?.method ?? "GET") === "GET") {
+        await reload.promise;
+        return [entry("p1")];
+      }
+      throw new Error(`inesperado: ${url}`);
+    });
+    const store = configureStore({
+      reducer: { user: userReducer, routine: routineReducer, progress: progressReducer },
+    });
+    store.dispatch({ type: "user/setUser", payload: { user: { _id: "u1", role: "user" }, token: "t" } });
+    store.dispatch({ type: "routine/fetchRoutines/fulfilled", payload: ROUTINES });
+    store.dispatch({
+      type: "progress/fetchProgress/rejected",
+      payload: { message: "Error del servidor", status: 500 },
+    });
+    render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <Progress />
+        </MemoryRouter>
+      </Provider>
+    );
+
+    expect((await screen.findByRole("alert")).textContent).toContain("No se pudo cargar tu progreso");
+    expect(screen.getByRole("alert").textContent).toContain("Error del servidor");
+    expect(screen.queryByText("Aún no tienes progreso registrado.")).toBeNull();
+    expect(screen.queryByText("No hay registros con este filtro.")).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(screen.getByRole("button", { name: "Reintentando…" })).toHaveProperty("disabled", true);
+    expect(screen.queryByText("No hay registros con este filtro.")).toBeNull();
+
+    await act(async () => reload.resolve());
+    expect((await screen.findAllByRole("button", { name: /Hoy.*registros?/ })).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("un cambio que falla después de cargar no oculta el historial", async () => {
+    apiClient.mockImplementation(async () => fail("Datos de progreso inválidos"));
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    renderProgress([entry("p1")]);
+    await openEntry("Press banca");
+    await userEvent.click(screen.getByRole("button", { name: "Eliminar registro de Press banca" }));
+    await screen.findByText("Error al eliminar el progreso");
+    expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
+  });
+
   it("si el servidor rechaza un cambio lo avisa", async () => {
     apiClient.mockImplementation(async () => fail("Datos de progreso inválidos"));
     vi.spyOn(window, "confirm").mockReturnValue(true);

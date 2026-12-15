@@ -13,6 +13,8 @@ interface ProgressState {
   loading: boolean;
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
+  /** Motivo por el que falló la carga de la lista: `error` y `status` también los cambian añadir, editar o borrar. */
+  loadError: string | null;
 }
 
 const normalizeProgressDate = (date: string | Date | undefined): string => {
@@ -31,6 +33,7 @@ const initialState: ProgressState = {
   loading: false,
   status: "idle",
   error: null,
+  loadError: null,
 };
 
 let fetchProgressInFlight: Promise<ProgressData[]> | null = null;
@@ -159,14 +162,18 @@ const progressSlice = createSlice({
         setAsyncFailed(state, (action.payload as ThunkError | undefined)?.message ?? "Error desconocido");
       })
       .addCase(fetchProgress.pending, (state) => {
+        // `loadError` se mantiene durante el reintento: el aviso sigue visible hasta que llegue el progreso.
         setAsyncLoading(state);
       })
       .addCase(fetchProgress.fulfilled, (state, action: PayloadAction<ProgressData[]>) => {
         setAsyncSucceeded(state);
         state.progress = action.payload;
+        state.loadError = null;
       })
       .addCase(fetchProgress.rejected, (state, action) => {
-        setAsyncFailed(state, (action.payload as ThunkError | undefined)?.message ?? "Error desconocido");
+        const message = (action.payload as ThunkError | undefined)?.message ?? "Error desconocido";
+        setAsyncFailed(state, message);
+        state.loadError = message;
       })
       .addCase(editProgress.pending, (state) => {
         setAsyncLoading(state);
