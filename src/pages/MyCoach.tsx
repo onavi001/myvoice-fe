@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeftIcon, ArrowRightIcon, ClockIcon, UserPlusIcon } from "@heroicons/react/24/outline";
@@ -13,11 +13,22 @@ import { calculateWeekProgress } from "../utils/calculateProgress";
 
 export default function MyCoach() {
   const [leaving, setLeaving] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { user, token } = useSelector((state: RootState) => state.user);
   const { myCoachOverview, loading, error } = useSelector((state: RootState) => state.coach);
   const { routines } = useSelector((state: RootState) => state.routine);
+
+  // Siempre se renueva al abrir: el coach pudo aceptar o asignar algo desde la última carga.
+  const loadOverview = useCallback(async () => {
+    setLoadFailed(false);
+    try {
+      await dispatch(fetchMyCoachOverview({ force: true })).unwrap();
+    } catch {
+      setLoadFailed(true);
+    }
+  }, [dispatch]);
 
   useEffect(() => {
     if (!token) {
@@ -32,9 +43,8 @@ export default function MyCoach() {
       navigate("/home");
       return;
     }
-    // Siempre se renueva al abrir: el coach pudo aceptar o asignar algo desde la última carga.
-    void dispatch(fetchMyCoachOverview({ force: true }));
-  }, [token, user?.role, dispatch, navigate]);
+    void loadOverview();
+  }, [token, user?.role, loadOverview, navigate]);
 
   // El coach del resumen está recién cargado; user.coachId solo se renueva al iniciar o verificar la sesión.
   const currentCoachId = myCoachOverview?.status === "assigned" ? myCoachOverview.coach._id : user?.coachId;
@@ -102,6 +112,19 @@ export default function MyCoach() {
           <p className="text-sm text-[#FF8A80] mb-4 text-center" role="alert">
             {error}
           </p>
+        )}
+        {loadFailed && (
+          <div className="mb-4 flex justify-center">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void loadOverview()}
+              disabled={loading}
+              className="min-h-10 rounded-xl px-5 text-sm"
+            >
+              Reintentar
+            </Button>
+          </div>
         )}
 
         {myCoachOverview?.status === "none" && (

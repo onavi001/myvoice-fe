@@ -48,11 +48,20 @@ type Setup = {
   token?: string | null;
   /** Resumen que ya estaba en memoria de una visita anterior. */
   stale?: MyCoachOverview;
+  /** Cuántas veces falla la carga del resumen antes de responder. */
+  failLoads?: number;
 };
 
-function renderPage({ overview, role = "user", coachId, routines = [], token = "t", stale }: Setup) {
+function renderPage({ overview, role = "user", coachId, routines = [], token = "t", stale, failLoads = 0 }: Setup) {
+  let failuresLeft = failLoads;
   apiClient.mockImplementation(async (url: string) => {
-    if (url === "/api/coaches/my-coach") return overview;
+    if (url === "/api/coaches/my-coach") {
+      if (failuresLeft > 0) {
+        failuresLeft -= 1;
+        throw Object.assign(new Error("Error del servidor"), { status: 500 });
+      }
+      return overview;
+    }
     if (url === "/api/coaches/leave") return { action: "left", coachId: "c1", clientId: "u1" };
     if (url.endsWith("/seen")) return { routineId: url.split("/")[4] };
     return {};
@@ -91,6 +100,16 @@ describe("MyCoach", () => {
     expect(await screen.findByText(/Aún no tienes coach/)).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "Tengo un código" }));
     expect(screen.getByText("Página /join-coach")).toBeTruthy();
+  });
+
+  it("si no puede cargar el resumen lo dice y permite reintentar", async () => {
+    renderPage({ overview: assigned, failLoads: 1 });
+    expect((await screen.findByRole("alert")).textContent).toContain("Error del servidor");
+
+    await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByText("Coach Leo")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
   });
 
   it("con solicitud pendiente permite cancelarla tras confirmar", async () => {
