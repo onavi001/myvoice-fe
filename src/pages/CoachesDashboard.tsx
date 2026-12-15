@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { AppDispatch, RootState } from "../store";
@@ -31,6 +31,8 @@ export default function CoachesDashboard() {
   const [pendingCoach, setPendingCoach] = useState<PendingCoach | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notification, setNotification] = useState<{ message: string; type: "success" | "error" } | null>(null);
+  // Una lista vacía por error no debe decir que no hay coaches.
+  const [loadFailed, setLoadFailed] = useState(false);
   const { submitCoachRequest, submitting } = useSubmitCoachRequest();
   const { role } = user || {};
 
@@ -45,16 +47,25 @@ export default function CoachesDashboard() {
     }
   }, [pendingCoach, token, trainingProfileLoaded, trainingProfileLoading, dispatch]);
 
+  const loadCoaches = useCallback(async () => {
+    setLoadFailed(false);
+    try {
+      await dispatch(fetchCoaches()).unwrap();
+    } catch {
+      setLoadFailed(true);
+    }
+  }, [dispatch]);
+
   useEffect(() => {
     if (!token) {
       navigate("/login");
     } else if (role && role !== "user") {
       navigate("/home");
     } else {
-      dispatch(fetchCoaches());
+      void loadCoaches();
     }
     // Depende del rol y no del usuario entero: guardar el perfil al solicitar no debe recargar la lista.
-  }, [token, role, dispatch, navigate]);
+  }, [token, role, loadCoaches, navigate]);
 
   useEffect(() => {
     if (notification) {
@@ -110,7 +121,22 @@ export default function CoachesDashboard() {
         </div>
         {(error || actionError) && (
           <Card className="p-4 bg-[#252525] border-2 border-[#4A4A4A] rounded-lg shadow-md mb-8">
-            <p className="text-red-500 text-xs font-medium text-center">{error || actionError}</p>
+            <p className="text-red-500 text-xs font-medium text-center" role="alert">
+              {error || actionError}
+            </p>
+            {loadFailed && (
+              <div className="mt-3 flex justify-center">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => void loadCoaches()}
+                  disabled={coachLoading}
+                  className="min-h-10 rounded-lg px-4 text-sm"
+                >
+                  Reintentar
+                </Button>
+              </div>
+            )}
           </Card>
         )}
         {notification && (
@@ -128,7 +154,7 @@ export default function CoachesDashboard() {
             </p>
           </Card>
         )}
-        {coaches.length === 0 ? (
+        {coaches.length === 0 && loadFailed ? null : coaches.length === 0 ? (
           <p className="text-[#E0E0E0] text-sm text-center">No hay coaches disponibles.</p>
         ) : (
           <div className="space-y-6 divide-y divide-[#4A4A4A]">
