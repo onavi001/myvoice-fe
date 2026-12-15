@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { CheckCircleIcon, ClockIcon } from "@heroicons/react/24/outline";
 import { AppDispatch, RootState } from "../../store";
@@ -20,12 +20,23 @@ export default function BecomeCoachApplication({ onSuccess }: Props) {
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  // Sin saber si ya hay una solicitud no se ofrece el formulario: podría estar pendiente.
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  const loadRequest = useCallback(async () => {
+    setLoadFailed(false);
+    try {
+      await dispatch(fetchUserCoachRequest()).unwrap();
+    } catch {
+      setLoadFailed(true);
+    }
+  }, [dispatch]);
 
   useEffect(() => {
     if (user?.role === "user") {
-      void dispatch(fetchUserCoachRequest());
+      void loadRequest();
     }
-  }, [dispatch, user?.role]);
+  }, [loadRequest, user?.role]);
 
   useEffect(() => {
     if (userCoachRequest?.status === "approved" && user?.role === "user") {
@@ -75,6 +86,24 @@ export default function BecomeCoachApplication({ onSuccess }: Props) {
       setSubmitting(false);
     }
   };
+
+  if (loadFailed) {
+    return (
+      <div className="space-y-3 text-center py-4">
+        <p className="text-sm text-[#FF8A80]" role="alert">
+          {error ?? "No se pudo cargar tu solicitud de coach."}
+        </p>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => void loadRequest()}
+          className="min-h-11 rounded-xl px-5"
+        >
+          Reintentar
+        </Button>
+      </div>
+    );
+  }
 
   if (loading && !userCoachRequest) {
     return (
