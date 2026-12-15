@@ -1,6 +1,6 @@
 // Lado del coach: panel de clientes y solicitudes, ficha del cliente y solicitud para ser coach.
 import { configureStore } from "@reduxjs/toolkit";
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -183,6 +183,52 @@ describe("lado del coach", () => {
       expect(screen.getByRole("button", { name: "Aceptar a Cris" })).toHaveProperty("disabled", true);
       await userEvent.click(screen.getByRole("button", { name: "Rechazar a Cris" }));
       expect((await screen.findByRole("alert")).textContent).toBe("Solicitud no encontrada");
+    });
+
+    it("si no puede cargar los clientes lo dice en vez de mostrar el panel vacío y permite reintentar", async () => {
+      let failures = 1;
+      fakeBackend({
+        "GET /api/clients": () => (failures-- > 0 ? fail("Error del servidor", 500) : [client(ANA, 1)]),
+      });
+      renderAt("/coach");
+      expect((await screen.findByRole("alert")).textContent).toContain("Error del servidor");
+      expect(screen.getByText("No se pudieron cargar tus clientes.")).toBeTruthy();
+      expect(screen.queryByText("Aún no tienes clientes asignados.")).toBeNull();
+
+      await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+      expect(await screen.findByRole("button", { name: /^Ana/ })).toBeTruthy();
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
+    });
+
+    it("si no puede cargar las solicitudes lo dice y sigue mostrando los clientes", async () => {
+      fakeBackend({
+        "GET /api/clients": [client(ANA, 1)],
+        "GET /api/coaches/requests": () => fail("Error del servidor", 500),
+      });
+      renderAt("/coach");
+      expect(await screen.findByText("No se pudieron cargar las solicitudes.")).toBeTruthy();
+      expect(screen.getByRole("button", { name: /^Ana/ })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Reintentar" })).toBeTruthy();
+    });
+
+    it("espera a clientes y solicitudes antes de mostrar el panel", async () => {
+      const requests = deferred();
+      fakeBackend({
+        "GET /api/clients": [],
+        "GET /api/coaches/requests": async () => {
+          await requests.promise;
+          return [request("r1", { _id: "u3", username: "Cris" })];
+        },
+      });
+      renderAt("/coach");
+      await waitFor(() => expect(calls("GET", "/api/clients")).toHaveLength(1));
+      await act(async () => {});
+      expect(screen.getByText("Cargando datos...")).toBeTruthy();
+      expect(screen.queryByText("Aún no tienes clientes asignados.")).toBeNull();
+
+      await act(async () => requests.resolve());
+      expect(await screen.findByText("Cris")).toBeTruthy();
     });
 
     it("una solicitud de una cuenta borrada no rompe el panel", async () => {

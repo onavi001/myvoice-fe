@@ -16,6 +16,15 @@ import CoachInviteCard from "./CoachInviteCard";
 
 const INACTIVE_DAYS_THRESHOLD = 7;
 
+/** Qué listas no se pudieron cargar: vacías por error no deben parecer vacías de verdad. */
+export type CoachInboxLoadFailures = { clients: boolean; requests: boolean };
+
+type CoachInboxProps = {
+  loadFailures?: CoachInboxLoadFailures;
+  onRetry?: () => void;
+  retrying?: boolean;
+};
+
 /** El mensaje que llega del servidor o, si no hay, uno genérico. */
 function messageOf(err: unknown, fallback: string): string {
   return typeof err === "object" && err && "message" in err && typeof err.message === "string" && err.message
@@ -70,7 +79,7 @@ function ClientRow({ client, onOpen }: { client: CoachClientSummary; onOpen: () 
   );
 }
 
-export default function CoachInbox() {
+export default function CoachInbox({ loadFailures, onRetry, retrying = false }: CoachInboxProps) {
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const { clients, requests, coachProfile, coachProfileLoading, error, loading } = useSelector(
@@ -82,6 +91,7 @@ export default function CoachInbox() {
   const [showInactiveOnly, setShowInactiveOnly] = useState(false);
 
   const liveRequests = useMemo(() => requests.filter(hasRequester), [requests]);
+  const loadFailed = Boolean(loadFailures?.clients || loadFailures?.requests);
   const inactiveCount = useMemo(() => clients.filter(isClientInactive).length, [clients]);
 
   const visibleClients = useMemo(() => {
@@ -140,6 +150,23 @@ export default function CoachInbox() {
         <p className="text-sm text-[#FF8A80] mb-4 text-center" role="alert">
           {error || actionError}
         </p>
+      )}
+
+      {loadFailed && (
+        <div className="mb-4 rounded-xl border border-[#EF5350]/30 bg-[#3d2a2a] px-3 py-3 text-center space-y-2">
+          {loadFailures?.clients && <p className="text-sm text-[#FF8A80]">No se pudieron cargar tus clientes.</p>}
+          {loadFailures?.requests && <p className="text-sm text-[#FF8A80]">No se pudieron cargar las solicitudes.</p>}
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              disabled={retrying}
+              className="min-h-10 px-4 rounded-lg border border-[#3A3A3A] text-sm text-[#E0E0E0] disabled:opacity-60 touch-manipulation"
+            >
+              {retrying ? "Reintentando…" : "Reintentar"}
+            </button>
+          )}
+        </div>
       )}
 
       <CoachInviteCard profile={coachProfile} loading={coachProfileLoading} />
@@ -240,7 +267,7 @@ export default function CoachInbox() {
             </button>
           )}
         </div>
-        {visibleClients.length === 0 ? (
+        {visibleClients.length === 0 && loadFailures?.clients ? null : visibleClients.length === 0 ? (
           <p className="text-sm text-[#888] text-center py-8">
             {showInactiveOnly
               ? "Ningún cliente lleva 7+ días sin entrenar."
