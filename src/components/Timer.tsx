@@ -9,6 +9,36 @@ const PREP_SECONDS = 10;
 /** Pitido cada segundo en los últimos N s (prep, serie, descanso). */
 const FINAL_SECONDS_BEEP = 5;
 
+type Segment = {
+  phase: "prep" | "work" | "rest";
+  seconds: number;
+  /** Serie en curso, o la siguiente en un descanso. */ set: number;
+};
+
+const COUNTDOWN_CUE = { prep: "prep-countdown", work: "work-countdown", rest: "rest-countdown" } as const;
+
+function buildSegments(sets: number, rest: number, workSeconds: number): Segment[] {
+  const segments: Segment[] = [{ phase: "prep", seconds: PREP_SECONDS, set: 1 }];
+  for (let set = 1; set <= sets; set += 1) {
+    segments.push({ phase: "work", seconds: workSeconds, set });
+    if (set < sets) segments.push({ phase: "rest", seconds: rest, set: set + 1 });
+  }
+  return segments;
+}
+
+/** Fase y segundos restantes (redondeados hacia arriba) tras `elapsedMs`; null cuando ya terminó todo. */
+function timerStateAt(segments: Segment[], elapsedMs: number) {
+  let segmentStart = 0;
+  for (let index = 0; index < segments.length; index += 1) {
+    const segmentEnd = segmentStart + segments[index].seconds * 1000;
+    if (elapsedMs < segmentEnd) {
+      return { index, segment: segments[index], remaining: Math.ceil((segmentEnd - elapsedMs) / 1000) };
+    }
+    segmentStart = segmentEnd;
+  }
+  return null;
+}
+
 interface TimerProps {
   sets: number;
   restTime: number;
@@ -54,117 +84,86 @@ export default function Timer({ sets, restTime, setDurationSeconds, onComplete, 
     setShowCongrats(false);
   };
 
-  const startSetPhase = (setNumber: number, totalSets: number, rest: number, workSeconds: number) => {
-    let setTime = workSeconds;
-    setPhase("work");
-    setCurrentSet(setNumber);
-    setTimer(setTime);
-    setTotalTime(setTime);
-    setAlertMessage(null);
-
-    intervalRef.current = setInterval(() => {
-      setTime -= 1;
-      setTimer(setTime);
-
-      if (setTime > 0 && setTime <= FINAL_SECONDS_BEEP) {
-        playTimerCue("work-countdown");
-        setAlertMessage(`Quedan ${setTime}s de serie`);
-      }
-
-      if (setTime > 0) return;
-
-      clearTick();
-      playTimerCue("set-complete");
-      setAlertMessage("¡Serie completada!");
-
-      if (setNumber < totalSets) {
-        startRestPhase(setNumber + 1, totalSets, rest, workSeconds);
-      } else {
-        setPhase(null);
-        setTimer(null);
-        setTotalTime(null);
-        playTimerCue("workout-complete");
-        setAlertMessage("¡Ejercicio terminado!");
-        setShowCongrats(true);
-        completeTimeoutRef.current = setTimeout(() => {
-          completeTimeoutRef.current = null;
-          if (!mountedRef.current) return;
-          setShowCongrats(false);
-          onComplete();
-        }, 3000);
-      }
-    }, 1000);
-  };
-
-  const startRestPhase = (nextSetNumber: number, totalSets: number, rest: number, workSeconds: number) => {
-    let restTimeLeft = rest;
-    setPhase("rest");
-    setCurrentSet(nextSetNumber);
-    setTimer(restTimeLeft);
-    setTotalTime(restTimeLeft);
-    setAlertMessage(null);
-
-    intervalRef.current = setInterval(() => {
-      restTimeLeft -= 1;
-      setTimer(restTimeLeft);
-
-      if (restTimeLeft > 0 && restTimeLeft <= FINAL_SECONDS_BEEP) {
-        playTimerCue("rest-countdown");
-        setAlertMessage(`Descanso: ${restTimeLeft}s para la siguiente serie`);
-      }
-
-      if (restTimeLeft > 0) return;
-
-      clearTick();
-      playTimerCue("rest-complete");
-      setAlertMessage("¡Descanso terminado!");
-      startSetPhase(nextSetNumber, totalSets, rest, workSeconds);
-    }, 1000);
-  };
-
-  const startPrepCountdown = (totalSets: number, rest: number, workSeconds: number) => {
-    let countdownTime = PREP_SECONDS;
-    setPhase("prep");
-    setTimer(countdownTime);
-    setTotalTime(countdownTime);
-    setCurrentSet(1);
-    setAlertMessage(`Empieza en ${PREP_SECONDS}s`);
-
-    intervalRef.current = setInterval(() => {
-      countdownTime -= 1;
-      setTimer(countdownTime);
-
-      if (countdownTime > 0 && countdownTime <= FINAL_SECONDS_BEEP) {
-        playTimerCue("prep-countdown");
-        setAlertMessage(`Empieza en ${countdownTime}s`);
-      }
-
-      if (countdownTime > 0) return;
-
-      clearTick();
-      playTimerCue("rest-complete");
-      setAlertMessage("¡Comienza ahora!");
-      startSetPhase(1, totalSets, rest, workSeconds);
-    }, 1000);
-  };
+  /** Último estado mostrado: para detectar cambios de fase y no repetir pitidos. */
+  const lastRef = useRef<{ index: number; remaining: number } | null>(null);
 
   useEffect(() => {
     mountedRef.current = true;
-
+    resetUi();
+    lastRef.current = null;
     if (!isActive) {
-      resetUi();
       return () => {
         mountedRef.current = false;
         clearTick();
       };
     }
 
-    resetUi();
     void primeTimerAudio();
-    startPrepCountdown(sets, restTime, perSetSeconds);
+    const segments = buildSegments(sets, restTime, perSetSeconds);
+    // Todo se calcula desde la hora de inicio: en segundo plano el sistema frena o congela los intervalos, y contar
+    // ticks retrasaba el temporizador (un descanso de 90 s podía seguir a la mitad al volver).
+    const startedAt = Date.now();
+
+    const finish = () => {
+      clearTick();
+      setPhase(null);
+      setTimer(null);
+      setTotalTime(null);
+      playTimerCue("set-complete");
+      playTimerCue("workout-complete");
+      setAlertMessage("¡Ejercicio terminado!");
+      setShowCongrats(true);
+      completeTimeoutRef.current = setTimeout(() => {
+        completeTimeoutRef.current = null;
+        if (!mountedRef.current) return;
+        setShowCongrats(false);
+        onComplete();
+      }, 3000);
+    };
+
+    const tick = () => {
+      const state = timerStateAt(segments, Date.now() - startedAt);
+      if (!state) {
+        finish();
+        return;
+      }
+      const { index, segment, remaining } = state;
+      const last = lastRef.current;
+      lastRef.current = { index, remaining };
+
+      if (!last || last.index !== index) {
+        // Al volver de segundo plano pueden haberse saltado varias fases: solo suena el aviso de la última que terminó.
+        if (last) playTimerCue(segments[index - 1].phase === "work" ? "set-complete" : "rest-complete");
+        setPhase(segment.phase);
+        setCurrentSet(segment.set);
+        setTotalTime(segment.seconds);
+        setAlertMessage(segment.phase === "prep" ? `Empieza en ${segment.seconds}s` : null);
+      }
+      setTimer(remaining);
+
+      if (remaining > FINAL_SECONDS_BEEP) return;
+      setAlertMessage(
+        segment.phase === "prep"
+          ? `Empieza en ${remaining}s`
+          : segment.phase === "work"
+            ? `Quedan ${remaining}s de serie`
+            : `Descanso: ${remaining}s para la siguiente serie`
+      );
+      // Un pitido por segundo en vivo; tras un salto (segundo plano) no se repiten los perdidos.
+      const liveStep = last?.index === index && last.remaining - remaining === 1;
+      if (liveStep) playTimerCue(COUNTDOWN_CUE[segment.phase]);
+    };
+
+    tick();
+    intervalRef.current = setInterval(tick, 250);
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && intervalRef.current) tick();
+    };
+    document.addEventListener("visibilitychange", onVisible);
 
     return () => {
       mountedRef.current = false;
+      document.removeEventListener("visibilitychange", onVisible);
       clearTick();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
