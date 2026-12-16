@@ -109,6 +109,16 @@ const Admin: React.FC = () => {
     ) {
       return;
     }
+    // El backend desvincula a sus clientes y rechaza sus solicitudes pendientes: no se deshace volviendo a darle el rol.
+    const removesCoach = target.role === "coach" && role !== "coach";
+    if (
+      removesCoach &&
+      !window.confirm(
+        `${target.username} dejará de ser coach: sus clientes quedarán sin coach y se rechazarán sus solicitudes pendientes. ¿Continuar?`
+      )
+    ) {
+      return;
+    }
 
     setSavingUser((prev) => ({ ...prev, [userId]: true }));
     try {
