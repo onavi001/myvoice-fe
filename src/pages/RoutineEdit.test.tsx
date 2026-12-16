@@ -93,6 +93,33 @@ describe("RoutineEdit", () => {
     expect(routineData.days[0]).not.toHaveProperty("isOpen");
   });
 
+  describe("eliminar la rutina", () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it("pide confirmación con el nombre y, si se cancela, no borra nada", async () => {
+      const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+      renderPage(routine());
+      await userEvent.click(screen.getByRole("button", { name: "Eliminar rutina" }));
+
+      expect(confirm).toHaveBeenCalledWith(expect.stringContaining("¿Eliminar la rutina «Fuerza»?"));
+      expect(apiClient).not.toHaveBeenCalled();
+      expect(screen.getByRole("heading", { name: "Editar Rutina: Fuerza" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Eliminar rutina" })).toHaveProperty("disabled", false);
+    });
+
+    it("al confirmar la borra y vuelve a la lista", async () => {
+      vi.spyOn(window, "confirm").mockReturnValue(true);
+      apiClient.mockResolvedValue({ id: "r1" });
+      renderPage(routine());
+      await userEvent.click(screen.getByRole("button", { name: "Eliminar rutina" }));
+
+      await screen.findByText("Pantalla de rutinas");
+      const [url, options] = apiClient.mock.calls[0] as [string, { method: string }];
+      expect(url).toBe("/api/routines/r1");
+      expect(options.method).toBe("DELETE");
+    });
+  });
+
   it("si no puede pedir la rutina por la red, lo dice y Reintentar la carga en vez de salir", async () => {
     let offline = true;
     apiClient.mockImplementation(async (url: string) => {
