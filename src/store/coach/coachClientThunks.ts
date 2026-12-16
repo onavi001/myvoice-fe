@@ -12,7 +12,8 @@ export const fetchClients = createAsyncThunk<CoachClientSummary[], void, { rejec
   "coach/fetchClients",
   async (_, { rejectWithValue }) => {
     try {
-      return await apiClient<IUser[]>("/api/clients", {
+      // El servidor está en UTC: con el desfase cuenta los días de entreno y "Entrenó hoy" en los días del coach.
+      return await apiClient<IUser[]>(`/api/clients?timezoneOffset=${new Date().getTimezoneOffset()}`, {
         method: "GET",
       });
     } catch (error) {
