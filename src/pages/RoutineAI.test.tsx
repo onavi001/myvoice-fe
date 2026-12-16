@@ -421,7 +421,7 @@ describe("RoutineAI", () => {
       await generateDraft();
       await userEvent.clear(screen.getByLabelText("Nombre de la rutina"));
       await userEvent.type(screen.getByLabelText("Nombre de la rutina"), "   ");
-      expect(screen.getByText("Ponle un nombre a la rutina antes de guardar")).toBeTruthy();
+      expect(screen.getByRole("alert").textContent).toBe("Ponle un nombre a la rutina antes de guardar");
       const save = screen.getByRole("button", { name: "Guardar rutina" }) as HTMLButtonElement;
       expect(save.disabled).toBe(true);
       await userEvent.click(save);

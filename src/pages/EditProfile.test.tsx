@@ -126,9 +126,20 @@ describe("EditProfile", () => {
     await setField("email", "no-es-correo");
     await setField("goals", Array.from({ length: 11 }, (_, i) => `Meta ${i}`).join(", "));
     await save();
-    expect(screen.getByText("El nombre es obligatorio")).toBeTruthy();
-    expect(screen.getByText("Ingresa un correo válido")).toBeTruthy();
-    expect(screen.getByText("No puedes tener más de 10 objetivos")).toBeTruthy();
+    // Los lectores de pantalla anuncian cada error.
+    const alerts = screen.getAllByRole("alert").map((a) => a.textContent);
+    expect(alerts).toContain("El nombre es obligatorio");
+    expect(alerts).toContain("Ingresa un correo válido");
+    expect(alerts).toContain("No puedes tener más de 10 objetivos");
+    expect(apiClient).not.toHaveBeenCalled();
+  });
+
+  it("un error de las notas se muestra una sola vez, junto al campo", async () => {
+    renderPage();
+    await setField("notes", "x".repeat(501));
+    await save();
+    const alerts = screen.getAllByRole("alert").map((a) => a.textContent);
+    expect(alerts.filter((t) => t === "Las notas no pueden exceder 500 caracteres")).toHaveLength(1);
     expect(apiClient).not.toHaveBeenCalled();
   });
 
@@ -170,7 +181,7 @@ describe("EditProfile", () => {
     await setField("password", "Nueva#2026");
     await setField("oldPassword", "Actual#2025");
     await save();
-    expect(await screen.findByText(/Contraseña anterior incorrecta/i)).toBeTruthy();
+    expect((await screen.findByRole("alert")).textContent).toMatch(/Contraseña anterior incorrecta/i);
   });
 
   // El perfil no puede rechazar datos que la cuenta ya tiene (nombres con tildes, contraseñas de antes de la regla).

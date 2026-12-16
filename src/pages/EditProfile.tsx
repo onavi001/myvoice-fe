@@ -34,7 +34,7 @@ interface FormErrors {
 export default function EditProfile() {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
-  const { user, loading: userLoading, error: userError } = useSelector((state: RootState) => state.user);
+  const { user, loading: userLoading } = useSelector((state: RootState) => state.user);
   const [formData, setFormData] = useState<FormData>({
     username: "",
     email: "",
@@ -46,6 +46,8 @@ export default function EditProfile() {
   });
   const [formErrors, setFormErrors] = useState<FormErrors>({});
   const [saving, setSaving] = useState<boolean>(false);
+  /** Motivo del servidor al guardar; se muestra una vez arriba, no como error de un campo. */
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -133,6 +135,7 @@ export default function EditProfile() {
 
   const handleSubmit = async () => {
     if (!validateForm()) return;
+    setSubmitError(null);
     setSaving(true);
     try {
       const payload: ProfileUpdateData = {
@@ -152,11 +155,8 @@ export default function EditProfile() {
       }
       await dispatch(updateProfile(payload)).unwrap();
     } catch (error: unknown) {
-      const errorMessage = typeof error === "string" ? error : "Error al guardar los cambios";
-      setFormErrors({
-        notes:
-          errorMessage === "Contraseña anterior incorrecta" ? "La contraseña anterior es incorrecta" : errorMessage,
-      });
+      // updateProfile rechaza con { message, status }: el mensaje del servidor ya viene en español.
+      setSubmitError((error as { message?: string } | null)?.message || "Error al guardar los cambios");
     } finally {
       setSaving(false);
     }
@@ -177,8 +177,10 @@ export default function EditProfile() {
 
         <Card className="p-3 sm:p-6 bg-[#252525] border-2 border-[#4A4A4A] rounded-lg shadow-md mb-6">
           <h2 className="text-lg sm:text-xl font-semibold text-[#FFD700] mb-4">Información Personal</h2>
-          {(userError || formErrors.notes) && (
-            <p className="text-red-500 text-sm mb-4 text-center">{userError || formErrors.notes}</p>
+          {submitError && (
+            <p role="alert" className="text-red-500 text-sm mb-4 text-center">
+              {submitError}
+            </p>
           )}
           <div className="space-y-4">
             <div>
@@ -193,7 +195,11 @@ export default function EditProfile() {
                 placeholder="Tu nombre"
                 className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-4 text-base focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors"
               />
-              {formErrors.username && <p className="text-red-500 text-sm mt-1">{formErrors.username}</p>}
+              {formErrors.username && (
+                <p role="alert" className="text-red-500 text-sm mt-1">
+                  {formErrors.username}
+                </p>
+              )}
             </div>
             <div>
               <label htmlFor="profile-email" className="block text-[#E0E0E0] text-base font-medium mb-1">
@@ -208,7 +214,11 @@ export default function EditProfile() {
                 placeholder="tu@correo.com"
                 className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-4 text-base focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors"
               />
-              {formErrors.email && <p className="text-red-500 text-sm mt-1">{formErrors.email}</p>}
+              {formErrors.email && (
+                <p role="alert" className="text-red-500 text-sm mt-1">
+                  {formErrors.email}
+                </p>
+              )}
             </div>
             <div>
               <label htmlFor="profile-password" className="block text-[#E0E0E0] text-base font-medium mb-1">
@@ -224,7 +234,11 @@ export default function EditProfile() {
                 className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-4 text-base focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors"
               />
               <p className="text-xs text-[#B0B0B0] mt-1">{PASSWORD_HINT}</p>
-              {formErrors.password && <p className="text-red-500 text-sm mt-1">{formErrors.password}</p>}
+              {formErrors.password && (
+                <p role="alert" className="text-red-500 text-sm mt-1">
+                  {formErrors.password}
+                </p>
+              )}
             </div>
             {formData.password && (
               <div className="transition-all duration-300">
@@ -240,7 +254,11 @@ export default function EditProfile() {
                   placeholder="Contraseña anterior"
                   className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-4 text-base focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors"
                 />
-                {formErrors.oldPassword && <p className="text-red-500 text-sm mt-1">{formErrors.oldPassword}</p>}
+                {formErrors.oldPassword && (
+                  <p role="alert" className="text-red-500 text-sm mt-1">
+                    {formErrors.oldPassword}
+                  </p>
+                )}
               </div>
             )}
             <div>
@@ -255,7 +273,11 @@ export default function EditProfile() {
                 placeholder="Cuéntanos sobre ti..."
                 className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-4 text-base focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors h-28 resize-none"
               />
-              {formErrors.bio && <p className="text-red-500 text-sm mt-1">{formErrors.bio}</p>}
+              {formErrors.bio && (
+                <p role="alert" className="text-red-500 text-sm mt-1">
+                  {formErrors.bio}
+                </p>
+              )}
             </div>
             {user.role === "user" && (
               <>
@@ -277,7 +299,11 @@ export default function EditProfile() {
                     placeholder="Fuerza, Resistencia, etc."
                     className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-4 text-base focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors"
                   />
-                  {formErrors.goals && <p className="text-red-500 text-sm mt-1">{formErrors.goals}</p>}
+                  {formErrors.goals && (
+                    <p role="alert" className="text-red-500 text-sm mt-1">
+                      {formErrors.goals}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label htmlFor="profile-notes" className="block text-[#E0E0E0] text-base font-medium mb-1">
@@ -292,7 +318,11 @@ export default function EditProfile() {
                     placeholder="Notas personales..."
                     className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-4 text-base focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors h-28 resize-none"
                   />
-                  {formErrors.notes && <p className="text-red-500 text-sm mt-1">{formErrors.notes}</p>}
+                  {formErrors.notes && (
+                    <p role="alert" className="text-red-500 text-sm mt-1">
+                      {formErrors.notes}
+                    </p>
+                  )}
                 </div>
               </>
             )}

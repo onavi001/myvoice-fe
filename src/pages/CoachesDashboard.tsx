@@ -146,6 +146,7 @@ export default function CoachesDashboard() {
             }`}
           >
             <p
+              role={notification.type === "success" ? "status" : "alert"}
               className={`text-xs font-medium text-center ${
                 notification.type === "success" ? "text-[#34C759]" : "text-[#EF5350]"
               }`}

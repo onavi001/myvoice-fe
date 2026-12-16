@@ -244,7 +244,7 @@ describe("elegir coach de la lista", () => {
     expect(screen.getByRole("heading", { name: "Solicitar a Coach Leo" })).toBeTruthy();
     await userEvent.click(await sheet().findByRole("button", { name: "Enviar solicitud" }));
 
-    expect(await screen.findByText("Solicitud enviada. Espera la aprobación del coach.")).toBeTruthy();
+    expect((await screen.findByRole("status")).textContent).toBe("Solicitud enviada. Espera la aprobación del coach.");
     expect(calls("POST", "/api/coaches/requests")).toEqual([{ id: "c1" }]);
     expect(calls("PUT", "/api/profile")).toEqual([
       { username: "Ana", email: "ana@correo.com", bio: "", goals: "Ganar fuerza", notes: "" },
