@@ -137,6 +137,11 @@ export function useRoutineEditController() {
 
   const handleDelete = useCallback(async () => {
     if (isCoachRestricted || deleteInFlightRef.current) return;
+    // Borra también sus días y ejercicios: un toque por error no debe bastar.
+    const name = initialRoutine?.name || routineName || "sin nombre";
+    if (!window.confirm(`¿Eliminar la rutina «${name}»? Se borrarán sus días y ejercicios. No se puede deshacer.`)) {
+      return;
+    }
     deleteInFlightRef.current = true;
     isDeletingRef.current = true;
     setHasFetched(true);
@@ -157,7 +162,7 @@ export function useRoutineEditController() {
       setDeletingRoutine(false);
       deleteInFlightRef.current = false;
     }
-  }, [isCoachRestricted, dispatch, routineId, navigate]);
+  }, [isCoachRestricted, initialRoutine?.name, routineName, dispatch, routineId, navigate]);
 
   return {
     ...editor,
