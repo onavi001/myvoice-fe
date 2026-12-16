@@ -8,6 +8,7 @@ import ExerciseWorkoutDetail from "./ExerciseWorkoutDetail";
 import Button from "../Button";
 import useExerciseActions from "../../hooks/useExerciseActions";
 import { useEscapeKey } from "../../hooks/useEscapeKey";
+import { useWakeLock } from "../../hooks/useWakeLock";
 type Props = {
   routine: RoutineData;
   day: RoutineData["days"][number];
@@ -27,6 +28,8 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
   const routineError = useSelector((state: RootState) => state.routine.error);
   const titleId = useId();
   useEscapeKey(onClose);
+  // Entre ejercicios el móvil no debe apagarse.
+  useWakeLock(true);
 
   const current = exercises[index];
   const completedCount = exercises.filter((e) => e.completed).length;

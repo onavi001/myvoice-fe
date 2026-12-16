@@ -153,6 +153,23 @@ describe("modo entrenamiento", () => {
     vi.restoreAllMocks();
   });
 
+  it("mantiene la pantalla encendida mientras el modo entrenamiento está abierto", async () => {
+    const release = vi.fn(async () => {});
+    const request = vi.fn(async () => ({ released: false, release }));
+    Object.defineProperty(navigator, "wakeLock", { value: { request }, configurable: true });
+    try {
+      fakeBackend();
+      renderRoutine();
+      await userEvent.click(await screen.findByRole("button", { name: /Empezar entrenamiento/ }));
+      await vi.waitFor(() => expect(request).toHaveBeenCalledWith("screen"));
+
+      await userEvent.click(screen.getByRole("button", { name: "Salir" }));
+      await vi.waitFor(() => expect(release).toHaveBeenCalled());
+    } finally {
+      Reflect.deleteProperty(navigator, "wakeLock");
+    }
+  });
+
   it("es un diálogo que recorre los ejercicios y marca el actual como hecho", async () => {
     fakeBackend();
     renderRoutine();
