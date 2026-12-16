@@ -6,9 +6,17 @@ type EscapeHandler = { current: () => void };
 // encima el diálogo de músculos, Escape cierra el diálogo y deja el modo entrenamiento abierto.
 const openHandlers: EscapeHandler[] = [];
 
+/** Cierra el diálogo abierto más reciente, como Escape. Devuelve false si no había ninguno. */
+export function closeTopDialog(): boolean {
+  const top = openHandlers[openHandlers.length - 1];
+  if (!top) return false;
+  top.current();
+  return true;
+}
+
 function handleKeyDown(event: KeyboardEvent) {
   if (event.key !== "Escape") return;
-  openHandlers[openHandlers.length - 1]?.current();
+  closeTopDialog();
 }
 
 /**
