@@ -15,6 +15,7 @@ import { RoutineAiOnboardingProvider } from "./contexts/RoutineAiOnboardingProvi
 import { FeaturedMedalProvider } from "./contexts/FeaturedMedalProvider";
 import AppUpdateGate from "./components/AppUpdateGate";
 import { useAppDataBootstrap } from "./hooks/useAppDataBootstrap";
+import { registerAndroidBackButton } from "./utils/androidBackButton";
 
 // Páginas con carga diferida: cada una se descarga solo al visitarla.
 // Landing y Login quedan en el bundle principal porque son la primera pantalla.
@@ -111,6 +112,9 @@ const AppInitializer = memo(function AppInitializer({ children }: AppInitializer
   const [isRouteChanging, setIsRouteChanging] = useState<boolean>(false);
 
   useAppDataBootstrap();
+
+  // Android: "atrás" cierra primero el diálogo abierto en vez de cambiar de pantalla con él encima.
+  useEffect(() => registerAndroidBackButton(), []);
 
   useEffect(() => {
     dispatch(verifyUser()).finally(() => setIsInitialLoad(false));
