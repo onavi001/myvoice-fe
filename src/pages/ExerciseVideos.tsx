@@ -2,11 +2,12 @@ import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store";
-import { setExerciseVideos } from "../store/routineSlice";
+import { fetchRoutines, setExerciseVideos } from "../store/routineSlice";
 import Button from "../components/Button";
 import Input from "../components/Input";
 import Card from "../components/Card";
 import Loader from "../components/Loader";
+import RetryButton from "../components/RetryButton";
 import { IVideo } from "../models/Video";
 import { isYouTubeUrl, toVideoUrl } from "../utils/videoUrl";
 
@@ -133,6 +134,19 @@ export default function ExerciseVideosPage() {
 
   if (!routineId || dayIndex === undefined || exerciseIndex === undefined) {
     return <div className="min-h-screen bg-[#1A1A1A] text-white flex items-center justify-center">Datos inválidos</div>;
+  }
+
+  // Sin la rutina no hay videos que editar: un editor vacío haría creer que el ejercicio no tiene ninguno.
+  // Un guardado fallido también deja status "failed": solo cuenta si no hay rutinas cargadas.
+  if (status === "failed" && !routinesLoaded) {
+    return (
+      <div className="min-h-screen bg-[#1A1A1A] text-white flex flex-col items-center justify-center gap-3 p-4">
+        <p role="alert" className="text-sm text-[#FF8A80] text-center">
+          No se pudo cargar la rutina.
+        </p>
+        <RetryButton onClick={() => void dispatch(fetchRoutines({ force: true }))} />
+      </div>
+    );
   }
 
   if (routinesLoaded && !exercise) {
