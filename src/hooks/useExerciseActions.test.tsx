@@ -293,6 +293,26 @@ describe("useExerciseActions", () => {
       expect(apiClient).not.toHaveBeenCalled();
     });
 
+    it("si la búsqueda falla, avisa del error y no guarda una lista vacía", async () => {
+      apiClient.mockImplementation(async (url: string) => {
+        if (url.startsWith("/api/videos?")) throw { message: "Error al consultar YouTube", status: 502 };
+        return {};
+      });
+      const { result } = setup();
+      await expect(result.current.handleFetchVideos("Press banca", "r1", "d1", "e2")).rejects.toMatchObject({
+        message: "Error al consultar YouTube",
+        status: 502,
+      });
+      expect(calls("/api/exercises/e2", "PUT")).toHaveLength(0);
+    });
+
+    it("sin resultados no guarda una lista vacía", async () => {
+      apiClient.mockImplementation(async (url: string) => (url.startsWith("/api/videos?") ? [] : {}));
+      const { result } = setup();
+      await act(() => result.current.handleFetchVideos("Press banca", "r1", "d1", "e2"));
+      expect(calls("/api/exercises/e2", "PUT")).toHaveLength(0);
+    });
+
     it("sin sesión lleva a login", async () => {
       const { result } = setup(baseRoutine(), null);
       await act(() => result.current.handleFetchVideos("Press banca", "r1", "d1", "e2"));
@@ -314,6 +334,17 @@ describe("useExerciseActions", () => {
       const { result } = setup();
       await expect(result.current.handleRegenerateVideos(" remo ", "r1", "d1", "e2")).rejects.toMatchObject({
         message: 'No se encontraron videos para "remo". Prueba otro nombre o más específico.',
+      });
+    });
+
+    it("si la búsqueda falla no dice que no hay videos, sino por qué falló", async () => {
+      apiClient.mockRejectedValueOnce({
+        message: "No hay conexión con el servidor. Comprueba tu internet.",
+        code: "NETWORK_ERROR",
+      });
+      const { result } = setup();
+      await expect(result.current.handleRegenerateVideos("remo", "r1", "d1", "e2")).rejects.toMatchObject({
+        message: "No hay conexión con el servidor. Comprueba tu internet.",
       });
     });
 

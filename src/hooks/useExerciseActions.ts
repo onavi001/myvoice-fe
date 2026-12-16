@@ -288,6 +288,8 @@ export default function useExerciseActions() {
         return;
       }
       const videos = await fetchVideos(exerciseName);
+      // Sin resultados no hay nada que guardar: se volverá a buscar la próxima vez que se abra el ejercicio.
+      if (videos.length === 0) return;
       await dispatch(
         setExerciseVideos({
           routineId,

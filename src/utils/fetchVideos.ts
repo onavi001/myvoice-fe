@@ -1,14 +1,18 @@
 import { IVideo } from "../models/Video";
 import { apiClient } from "./apiClient";
+import { toThunkError } from "./apiErrors";
+
+/**
+ * Busca videos de un ejercicio. Si la búsqueda falla (sin conexión, cuota de YouTube agotada...) rechaza con un
+ * error para mostrar: antes devolvía una lista vacía y la app decía que no había videos.
+ */
 export async function fetchVideos(exerciseName: string): Promise<IVideo[]> {
   try {
-    const videos = await apiClient<IVideo[]>(`/api/videos?exerciseName=${encodeURIComponent(exerciseName)}`, {
+    return await apiClient<IVideo[]>(`/api/videos?exerciseName=${encodeURIComponent(exerciseName)}`, {
       method: "GET",
       auth: true,
     });
-    return videos;
   } catch (error) {
-    console.error("Error fetching YouTube video:", error);
-    return [];
+    throw toThunkError(error, "No se pudieron buscar videos. Inténtalo de nuevo.");
   }
 }
