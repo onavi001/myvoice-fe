@@ -211,15 +211,15 @@ describe("useProgressViewModel", () => {
   it("construye los datos del gráfico en orden cronológico", async () => {
     const { result } = renderViewModel();
     await waitFor(() => expect(result.current.selectedRoutineId).toBe("r1"));
-    expect(result.current.chartData.datasets[0].label).toBe("Weight");
+    expect(result.current.chartData.datasets[0].label).toBe("Peso (kg)");
     expect(result.current.chartData.datasets[0].data).toEqual([55, 100, 60]);
     act(() => {
       result.current.setChartExercise("Press banca");
       result.current.setChartMetric("reps");
     });
-    expect(result.current.chartData.datasets[0].label).toBe("Reps");
+    expect(result.current.chartData.datasets[0].label).toBe("Repeticiones");
     expect(result.current.chartData.datasets[0].data).toEqual([8, 8]);
-    expect(result.current.chartOptions.plugins.title.text).toBe("Progreso de reps");
+    expect(result.current.chartOptions.plugins.title.text).toBe("Progreso de repeticiones");
   });
 
   it("valida el formulario de alta al cambiar campos y al enviar", async () => {

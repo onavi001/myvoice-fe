@@ -1,6 +1,7 @@
 import { ProgressData } from "../models/Progress";
 import { RoutineData } from "../models/Routine";
 import type { DaySessionGroup } from "./progressInsights";
+import { convertWeight, weightInKg, type WeightUnit } from "./weightUnits";
 
 export type ProgressNumberField = "sets" | "reps" | "weight";
 /** Mientras se edita, un campo numérico guarda el texto escrito ("" al borrarlo) para poder reescribirlo. */
@@ -166,20 +167,28 @@ export function sortSessionGroups(
       ...group,
       entries: [...group.entries].sort((a, b) => {
         if (sortBy === "date") return dir * (entryTime(a) - entryTime(b));
-        return dir * (a[sortBy] - b[sortBy]) || entryTime(b) - entryTime(a);
+        const value = (entry: ProgressData) =>
+          sortBy === "weight" ? weightInKg(entry.weight, entry.weightUnit) : entry[sortBy];
+        return dir * (value(a) - value(b)) || entryTime(b) - entryTime(a);
       }),
     }));
 }
 
+const METRIC_LABELS: Record<ProgressChartMetric, string> = { weight: "Peso", reps: "Repeticiones", sets: "Series" };
+
 export function buildProgressChartData(entries: ProgressData[], metric: ProgressChartMetric, exercise: string) {
   const scoped = exercise === "all" ? entries : entries.filter((e) => e.exerciseName === exercise);
   const data = [...scoped].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  // El peso se muestra en la unidad del registro más reciente; los anteriores en otra unidad se convierten.
+  const unit: WeightUnit = data[data.length - 1]?.weightUnit === "lb" ? "lb" : "kg";
   return {
     labels: data.map((entry) => new Date(entry.date).toLocaleDateString()),
     datasets: [
       {
-        label: metric.charAt(0).toUpperCase() + metric.slice(1),
-        data: data.map((entry) => entry[metric]),
+        label: metric === "weight" ? `${METRIC_LABELS.weight} (${unit})` : METRIC_LABELS[metric],
+        data: data.map((entry) =>
+          metric === "weight" ? convertWeight(entry.weight, entry.weightUnit, unit) : entry[metric]
+        ),
         borderColor: "#E0E0E0",
         backgroundColor: "rgba(224, 224, 224, 0.2)",
         fill: true,
@@ -194,7 +203,12 @@ export function buildProgressChartOptions(metric: ProgressChartMetric) {
     maintainAspectRatio: false,
     plugins: {
       legend: { display: true, labels: { color: "#E0E0E0", font: { size: 12 } } },
-      title: { display: true, text: `Progreso de ${metric}`, color: "#E0E0E0", font: { size: 14 } },
+      title: {
+        display: true,
+        text: `Progreso de ${METRIC_LABELS[metric].toLowerCase()}`,
+        color: "#E0E0E0",
+        font: { size: 14 },
+      },
       tooltip: { enabled: true },
       zoom: {
         zoom: { wheel: { enabled: true }, pinch: { enabled: false }, mode: "x" as const },

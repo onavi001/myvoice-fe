@@ -1,6 +1,7 @@
 import { ProgressData } from "../models/Progress";
 import { RoutineData } from "../models/Routine";
 import { calculateWeekProgress } from "./calculateProgress";
+import { weightInKg } from "./weightUnits";
 import { computeActivityStreaks, countWeeklyPlanSessions, getNextPlannedDayLabel } from "./planStreak";
 import {
   filterProgressForRoutine,
@@ -129,12 +130,13 @@ export function computePersonalRecords(progress: ProgressData[], routineId?: str
     const key = entry.exerciseName.trim();
     if (!key) continue;
     const prev = bestByExercise.get(key);
-    if (!prev || entry.weight > prev.weight) {
+    // Se compara el peso real: un registro en lb y otro en kg no se comparan por el número.
+    if (!prev || weightInKg(entry.weight, entry.weightUnit) > weightInKg(prev.weight, prev.weightUnit)) {
       bestByExercise.set(key, entry);
     }
   }
   return [...bestByExercise.values()]
-    .sort((a, b) => b.weight - a.weight)
+    .sort((a, b) => weightInKg(b.weight, b.weightUnit) - weightInKg(a.weight, a.weightUnit))
     .slice(0, 5)
     .map((entry) => ({
       exerciseName: entry.exerciseName,

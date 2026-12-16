@@ -4,6 +4,7 @@ import { groupProgressByDay } from "./progressInsights";
 import {
   INITIAL_PROGRESS_FORM,
   buildProgressChartData,
+  buildProgressChartOptions,
   filterProgressEntries,
   sortSessionGroups,
   filterEntriesInRange,
@@ -114,6 +115,27 @@ describe("progressViewData", () => {
     const chart = buildProgressChartData(entries, "weight", "all");
     expect(chart.datasets[0].data).toEqual([70, 60, 50]);
     expect(entries).toEqual(original);
+  });
+
+  it("el gráfico de peso usa la unidad del registro más reciente y convierte los demás", () => {
+    const mixed = [
+      { ...entry("viejo", "2026-01-01", 10), weightUnit: "kg" },
+      { ...entry("nuevo", "2026-01-02", 30), weightUnit: "lb" },
+    ] as ProgressData[];
+    const chart = buildProgressChartData(mixed, "weight", "all");
+    expect(chart.datasets[0].data).toEqual([22, 30]);
+    expect(chart.datasets[0].label).toBe("Peso (lb)");
+    expect(buildProgressChartData(mixed, "reps", "all").datasets[0].label).toBe("Repeticiones");
+    expect(buildProgressChartOptions("weight").plugins.title.text).toBe("Progreso de peso");
+  });
+
+  it("ordenar por peso compara el peso real aunque cambie la unidad", () => {
+    const day = groupProgressByDay([
+      { ...entry("kg", "2026-01-01T10:00:00", 40), weightUnit: "kg" },
+      { ...entry("lb", "2026-01-01T11:00:00", 50), weightUnit: "lb" },
+    ] as ProgressData[]);
+    const sorted = sortSessionGroups(day, "weight", "desc");
+    expect(sorted[0].entries.map((e) => e._id)).toEqual(["kg", "lb"]);
   });
 
   it("valida nombre y valores negativos", () => {

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { periodToDateRange } from "./progressOverview";
+import type { ProgressData } from "../models/Progress";
+import { computePersonalRecords, periodToDateRange } from "./progressOverview";
 
 const calendarDays = (start: Date, end: Date) => {
   const first = new Date(start.getFullYear(), start.getMonth(), start.getDate());
@@ -31,5 +32,40 @@ describe("periodToDateRange", () => {
 
   it("todo el historial no tiene límites", () => {
     expect(periodToDateRange("all")).toEqual({});
+  });
+});
+
+describe("computePersonalRecords con kg y lb", () => {
+  const record = (id: string, exerciseName: string, weight: number, weightUnit: "kg" | "lb") =>
+    ({
+      _id: id,
+      userId: "u",
+      routineId: "r",
+      routineName: "R",
+      dayId: "d",
+      dayName: "D",
+      exerciseId: `e-${exerciseName}`,
+      exerciseName,
+      sets: 3,
+      reps: 8,
+      repsUnit: "count",
+      weightUnit,
+      weight,
+      notes: "",
+      date: "2026-12-01T10:00:00.000Z",
+      completed: true,
+    }) as ProgressData;
+
+  it("compara el peso real: 50 lb no supera a 40 kg", () => {
+    const [best] = computePersonalRecords([record("kg", "Press", 40, "kg"), record("lb", "Press", 50, "lb")]);
+    expect(best).toMatchObject({ weight: 40, weightUnit: "kg" });
+  });
+
+  it("ordena los récords por el peso real y los muestra en su unidad", () => {
+    const records = computePersonalRecords([record("a", "Remo", 100, "lb"), record("b", "Sentadilla", 50, "kg")]);
+    expect(records.map((r) => [r.exerciseName, r.weight, r.weightUnit])).toEqual([
+      ["Sentadilla", 50, "kg"],
+      ["Remo", 100, "lb"],
+    ]);
   });
 });
