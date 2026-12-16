@@ -8,6 +8,7 @@ import {
   sortSessionGroups,
   filterEntriesInRange,
   validateProgressForm,
+  validateProgressValues,
 } from "./progressViewData";
 
 const entry = (id: string, date: string, weight: number): ProgressData =>
@@ -37,6 +38,22 @@ describe("progressViewData", () => {
       routines: [],
     });
     expect(filtered.map((e) => e._id)).toEqual(["inicio-mañana", "fin-tarde"]);
+  });
+
+  it("no acepta registros con fecha futura, pero sí de hoy a cualquier hora", () => {
+    const numbers = { sets: 3, reps: 10, weight: 50 };
+    const endOfToday = new Date();
+    endOfToday.setHours(23, 59, 59, 999);
+    const tomorrow = new Date(endOfToday.getTime() + 1);
+    expect(validateProgressValues({ ...numbers, date: endOfToday })).toEqual({});
+    expect(validateProgressValues({ ...numbers, date: new Date(2020, 0, 1) })).toEqual({});
+    expect(validateProgressValues({ ...numbers, date: tomorrow })).toEqual({ date: "La fecha no puede ser futura" });
+    expect(validateProgressValues({ ...numbers, date: tomorrow.toISOString() })).toEqual({
+      date: "La fecha no puede ser futura",
+    });
+    expect(validateProgressForm({ ...INITIAL_PROGRESS_FORM, exerciseName: "Remo", date: tomorrow })).toMatchObject({
+      date: "La fecha no puede ser futura",
+    });
   });
 
   it("filtra por búsqueda sin modificar la lista original", () => {
