@@ -152,7 +152,9 @@ export default function RoutineAIDraftEditor({ routine, onChange }: Props) {
           className={FIELD}
         />
         {!routine.name.trim() && (
-          <p className="text-xs text-[#EF5350] mt-1">Ponle un nombre a la rutina antes de guardar</p>
+          <p role="alert" className="text-xs text-[#EF5350] mt-1">
+            Ponle un nombre a la rutina antes de guardar
+          </p>
         )}
       </div>
 
