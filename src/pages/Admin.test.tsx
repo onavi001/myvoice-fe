@@ -369,4 +369,39 @@ describe("Admin", () => {
       expect(confirm).not.toHaveBeenCalled();
     });
   });
+
+  describe("quitar el rol de coach", () => {
+    const WARNING = /Leo dejará de ser coach: sus clientes quedarán sin coach/;
+
+    it("pide confirmación y, si se cancela, no guarda", async () => {
+      const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+      renderPage({ users: [ME, LEO] });
+      await userEvent.selectOptions(await screen.findByRole("combobox", { name: "Rol de Leo" }), "user");
+      await userEvent.click(saveButton("Leo"));
+
+      expect(confirm).toHaveBeenCalledWith(expect.stringMatching(WARNING));
+      expect(calls("PUT", "/api/admin/users/u3")).toHaveLength(0);
+      expect(screen.getByRole("combobox", { name: "Rol de Leo" })).toHaveProperty("value", "user");
+    });
+
+    it("al confirmar guarda el cambio", async () => {
+      vi.spyOn(window, "confirm").mockReturnValue(true);
+      renderPage({ users: [ME, LEO] });
+      await userEvent.selectOptions(await screen.findByRole("combobox", { name: "Rol de Leo" }), "admin");
+      await userEvent.click(saveButton("Leo"));
+
+      expect(await screen.findByText("Usuario actualizado correctamente")).toBeTruthy();
+      expect(calls("PUT", "/api/admin/users/u3")).toEqual([{ name: "Leo", email: LEO.email, role: "admin" }]);
+    });
+
+    it("no pregunta al editar a un coach sin quitarle el rol", async () => {
+      const confirm = vi.spyOn(window, "confirm");
+      renderPage({ users: [ME, LEO] });
+      await userEvent.type(await screen.findByRole("textbox", { name: "Nombre de Leo" }), " 2");
+      await userEvent.click(saveButton("Leo"));
+
+      expect(await screen.findByText("Usuario actualizado correctamente")).toBeTruthy();
+      expect(confirm).not.toHaveBeenCalled();
+    });
+  });
 });
