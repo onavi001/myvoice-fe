@@ -22,6 +22,23 @@ describe("progressViewData", () => {
     expect(filterEntriesInRange(entries)).toEqual(entries);
   });
 
+  it("el filtro de fechas incluye los días elegidos completos", () => {
+    const timed = [
+      entry("antes", "2026-01-01T23:30:00", 40),
+      entry("inicio-mañana", "2026-01-02T09:00:00", 50),
+      entry("fin-tarde", "2026-01-03T18:00:00", 60),
+      entry("despues", "2026-01-04T00:00:00", 70),
+    ];
+    // El selector devuelve el día a medianoche, o con la hora de la selección anterior.
+    const filtered = filterProgressEntries(timed, {
+      search: "",
+      dateFilter: { start: new Date(2026, 0, 2, 15, 0), end: new Date(2026, 0, 3) },
+      muscleFilter: "",
+      routines: [],
+    });
+    expect(filtered.map((e) => e._id)).toEqual(["inicio-mañana", "fin-tarde"]);
+  });
+
   it("filtra por búsqueda sin modificar la lista original", () => {
     const original = [...entries];
     const filtered = filterProgressEntries(entries, { search: "ej B", dateFilter: {}, muscleFilter: "", routines: [] });

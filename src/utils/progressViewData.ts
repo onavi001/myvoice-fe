@@ -118,8 +118,17 @@ export function filterProgressEntries(
   const { search, dateFilter, muscleFilter, routines } = options;
   let result = [...entries];
   if (search) result = result.filter((entry) => entry.exerciseName.toLowerCase().includes(search.toLowerCase()));
-  if (dateFilter.start) result = result.filter((entry) => new Date(entry.date) >= dateFilter.start!);
-  if (dateFilter.end) result = result.filter((entry) => new Date(entry.date) <= dateFilter.end!);
+  // El selector da un día (a medianoche o con la hora de la selección anterior): el filtro cubre días completos.
+  if (dateFilter.start) {
+    const start = new Date(dateFilter.start);
+    start.setHours(0, 0, 0, 0);
+    result = result.filter((entry) => new Date(entry.date) >= start);
+  }
+  if (dateFilter.end) {
+    const end = new Date(dateFilter.end);
+    end.setHours(23, 59, 59, 999);
+    result = result.filter((entry) => new Date(entry.date) <= end);
+  }
   if (muscleFilter) {
     result = result.filter((entry) =>
       routines.some((routine) =>
