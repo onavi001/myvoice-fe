@@ -113,6 +113,17 @@ describe("Timer", () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
+  it("mantiene la pantalla encendida mientras corre", async () => {
+    const request = vi.fn(async () => ({ released: false, release: vi.fn(async () => {}) }));
+    Object.defineProperty(navigator, "wakeLock", { value: { request }, configurable: true });
+    try {
+      renderTimer();
+      expect(request).toHaveBeenCalledWith("screen");
+    } finally {
+      Reflect.deleteProperty(navigator, "wakeLock");
+    }
+  });
+
   it("Detener para el temporizador y no completa", () => {
     const { onComplete, onStop } = renderTimer();
     act(() => vi.advanceTimersByTime(12_000));

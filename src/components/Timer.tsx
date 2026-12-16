@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { playTimerCue, primeTimerAudio } from "../utils/shortBeep";
 import { useEscapeKey } from "../hooks/useEscapeKey";
+import { useWakeLock } from "../hooks/useWakeLock";
 import HappyCoach from "./mascot/HappyCoach";
 
 const PREP_SECONDS = 10;
@@ -174,6 +175,7 @@ export default function Timer({ sets, restTime, setDurationSeconds, onComplete, 
     onStop();
   };
   useEscapeKey(handleStop, isActive);
+  useWakeLock(isActive);
 
   const radius = 50;
   const circumference = 2 * Math.PI * radius;
