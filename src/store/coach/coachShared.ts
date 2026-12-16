@@ -1,5 +1,5 @@
 import type { IUser } from "../../models/Users";
-import type { ApiError } from "../../utils/apiClient";
+import { normalizeApiErrorMessage } from "../../utils/apiErrors";
 import type { ThunkError } from "../thunkError";
 
 export interface ICoachRequest {
@@ -11,11 +11,8 @@ export interface ICoachRequest {
   createdAt: string;
 }
 
-/** Los mensajes de coach se muestran tal como los manda el servidor. */
-export const toCoachThunkError = (error: unknown, fallbackMessage: string): ThunkError => {
-  const apiError = error as ApiError;
-  return {
-    message: apiError?.message || fallbackMessage,
-    status: apiError?.status,
-  };
-};
+/** Los mensajes del servidor se muestran tal cual; sin conexión o con timeout, un aviso en español. */
+export const toCoachThunkError = (error: unknown, fallbackMessage: string): ThunkError => ({
+  message: normalizeApiErrorMessage(error, fallbackMessage),
+  status: (error as { status?: number } | null)?.status,
+});

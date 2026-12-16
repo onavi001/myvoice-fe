@@ -1,7 +1,8 @@
 import { createSlice, createAsyncThunk, createSelector } from "@reduxjs/toolkit";
 import { IUser } from "../models/Users";
 import { RootState } from ".";
-import { apiClient, ApiError } from "../utils/apiClient";
+import { apiClient } from "../utils/apiClient";
+import { toThunkError } from "../utils/apiErrors";
 
 export interface ThunkError {
   message: string;
@@ -33,14 +34,6 @@ const initialState: UserManagementState = {
   error: null,
 };
 
-const toThunkError = (error: unknown, fallbackMessage: string): ThunkError => {
-  const apiError = error as ApiError;
-  return {
-    message: apiError?.message || fallbackMessage,
-    status: apiError?.status,
-  };
-};
-
 export const fetchUsers = createAsyncThunk<IUser[], void, { rejectValue: ThunkError }>(
   "userManagement/fetchUsers",
   async (_, { rejectWithValue }) => {
@@ -49,7 +42,7 @@ export const fetchUsers = createAsyncThunk<IUser[], void, { rejectValue: ThunkEr
         method: "GET",
       });
     } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error fetching users"));
+      return rejectWithValue(toThunkError(error, "Error al cargar los usuarios"));
     }
   }
 );
@@ -65,7 +58,7 @@ export const updateUser = createAsyncThunk<
       body: JSON.stringify(updatedUser),
     });
   } catch (error) {
-    return rejectWithValue(toThunkError(error, "Error updating user"));
+    return rejectWithValue(toThunkError(error, "Error al actualizar el usuario"));
   }
 });
 
@@ -77,7 +70,7 @@ export const fetchCoachRequests = createAsyncThunk<IAdminCoachRequest[], void, {
         method: "GET",
       });
     } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error fetching requests"));
+      return rejectWithValue(toThunkError(error, "Error al cargar las solicitudes"));
     }
   }
 );
@@ -119,7 +112,7 @@ export const approveCoachRequest = createAsyncThunk<IAdminCoachRequest, string, 
         method: "POST",
       });
     } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error approving request"));
+      return rejectWithValue(toThunkError(error, "Error al aprobar la solicitud"));
     }
   }
 );
@@ -132,7 +125,7 @@ export const rejectCoachRequest = createAsyncThunk<IAdminCoachRequest, string, {
         method: "POST",
       });
     } catch (error) {
-      return rejectWithValue(toThunkError(error, "Error rejecting request"));
+      return rejectWithValue(toThunkError(error, "Error al rechazar la solicitud"));
     }
   }
 );
@@ -171,7 +164,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(fetchUsers.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Error fetching users";
+        state.error = action.payload?.message || "Error al cargar los usuarios";
       })
       .addCase(updateUser.pending, (state) => {
         state.loading = true;
@@ -183,7 +176,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(updateUser.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Error updating user";
+        state.error = action.payload?.message || "Error al actualizar el usuario";
       })
       .addCase(fetchCoachRequests.pending, (state) => {
         state.loading = true;
@@ -195,7 +188,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(fetchCoachRequests.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Error fetching requests";
+        state.error = action.payload?.message || "Error al cargar las solicitudes";
       })
       .addCase(fetchUserCoachRequest.pending, (state) => {
         state.loading = true;
@@ -237,7 +230,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(approveCoachRequest.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Error approving request";
+        state.error = action.payload?.message || "Error al aprobar la solicitud";
       })
       .addCase(rejectCoachRequest.pending, (state) => {
         state.loading = true;
@@ -252,7 +245,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(rejectCoachRequest.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Error rejecting request";
+        state.error = action.payload?.message || "Error al rechazar la solicitud";
       });
   },
 });

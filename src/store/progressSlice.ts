@@ -1,7 +1,8 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { ProgressData } from "../models/Progress";
 import { setAsyncFailed, setAsyncLoading, setAsyncSucceeded } from "./asyncState";
-import { apiClient, ApiError } from "../utils/apiClient";
+import { apiClient } from "../utils/apiClient";
+import { toThunkError } from "../utils/apiErrors";
 
 interface ThunkError {
   message: string;
@@ -37,14 +38,6 @@ const initialState: ProgressState = {
 };
 
 let fetchProgressInFlight: Promise<ProgressData[]> | null = null;
-
-const toThunkError = (error: unknown, fallbackMessage: string): ThunkError => {
-  const apiError = error as ApiError;
-  return {
-    message: apiError?.message || fallbackMessage,
-    status: apiError?.status,
-  };
-};
 
 // Agregar una entrada de progreso
 export const addProgress = createAsyncThunk<

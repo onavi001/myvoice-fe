@@ -120,7 +120,7 @@ describe("Login", () => {
     await type("Correo electrónico", "ana@example.com");
     await type("Contraseña", "mala");
     await userEvent.click(screen.getByRole("button", { name: "Iniciar Sesión" }));
-    expect(await screen.findByText("Error en login")).toBeTruthy();
+    expect(await screen.findByText("Error al iniciar sesión")).toBeTruthy();
   });
 
   it("al registrarse crea la cuenta, inicia sesión y entra a /home", async () => {
@@ -183,7 +183,9 @@ describe("Login", () => {
     await type("Contraseña", "secreta-1");
     await userEvent.click(screen.getByRole("button", { name: "Registrarse" }));
     expect(
-      await screen.findByText("Tu cuenta se creó, pero no pudimos iniciar sesión: El servidor tardó demasiado.")
+      await screen.findByText(
+        "Tu cuenta se creó, pero no pudimos iniciar sesión: El servidor tardó demasiado. Intenta de nuevo en un momento."
+      )
     ).toBeTruthy();
     expect(screen.getByRole("button", { name: "Iniciar Sesión" })).toBeTruthy();
     expect(screen.queryByPlaceholderText("Nombre de usuario")).toBeNull();
