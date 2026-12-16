@@ -42,6 +42,8 @@ type Backend = {
   slowRequest?: Promise<unknown>;
   /** Cuántas veces falla GET /api/coaches antes de responder. */
   coachesFailures?: number;
+  /** Búsquedas de código que fallan (sin conexión) antes de responder. */
+  lookupFailures?: number;
 };
 
 /** Responde como el backend: buscar código es público; unirse y solicitar devuelven 400 con su mensaje. */
@@ -52,13 +54,19 @@ function fakeBackend({
   coaches = [],
   slowRequest,
   coachesFailures = 0,
+  lookupFailures = 0,
 }: Backend = {}) {
   let failuresLeft = coachesFailures;
+  let lookupFailuresLeft = lookupFailures;
   apiClient.mockImplementation(async (url: string, init?: Init) => {
     const method = init?.method ?? "GET";
     const body = init?.body ? JSON.parse(init.body) : undefined;
     const lookup = url.match(/^\/api\/coaches\/code\/(.+)$/);
     if (lookup && method === "GET") {
+      if (lookupFailuresLeft > 0) {
+        lookupFailuresLeft -= 1;
+        throw Object.assign(new Error("Error del servidor"), { status: 500 });
+      }
       const found = codes[decodeURIComponent(lookup[1]).toUpperCase()];
       if (!found) throw Object.assign(new Error("Coach no encontrado"), { status: 404 });
       return found;
@@ -170,6 +178,25 @@ describe("unirse con código", () => {
     expect(screen.queryByRole("textbox", { name: "Código del coach" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: /Solicitar coach/ }));
     expect(screen.getByText('Página /login {"from":"/join-coach/MV-LEO123"}')).toBeTruthy();
+  });
+
+  it("desde un enlace, si la búsqueda falla permite reintentar sin escribir el código", async () => {
+    fakeBackend({ codes: { "MV-LEO123": preview("MV-LEO123") }, lookupFailures: 1 });
+    renderAt("/join-coach/MV-LEO123");
+    expect((await screen.findByRole("alert")).textContent).toBe("Error del servidor");
+
+    await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+
+    expect(await screen.findByText("Coach Leo")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
+  });
+
+  it("un código que no existe no ofrece reintentar", async () => {
+    fakeBackend();
+    renderAt("/join-coach/MV-NADA");
+    expect((await screen.findByRole("alert")).textContent).toBe("Coach no encontrado");
+    expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
   });
 
   it("un coach sin plazas no se puede solicitar", async () => {
