@@ -285,6 +285,53 @@ describe("lado del coach", () => {
       expect(screen.queryByText(/Última sesión/)).toBeNull();
     });
 
+    it("si no puede cargar al cliente, Reintentar vuelve a pedirlo y muestra la ficha", async () => {
+      let offline = true;
+      fakeBackend({
+        ...base,
+        "GET /api/clients/u1": () => (offline ? fail("Sin conexión", 0) : ANA),
+      });
+      renderAt("/coach/client/u1");
+      expect((await screen.findByRole("alert")).textContent).toBe("Sin conexión");
+
+      offline = false;
+      await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+
+      expect(await screen.findByRole("heading", { name: "Ana" })).toBeTruthy();
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
+
+    it("si fallan sus rutinas o su progreso, cada sección permite reintentar", async () => {
+      let offline = true;
+      fakeBackend({
+        ...base,
+        "GET /api/clients/u1/routines": () => (offline ? fail("Sin conexión", 0) : []),
+        "GET /api/clients/u1/progress": () => (offline ? fail("Sin conexión", 0) : []),
+      });
+      renderAt("/coach/client/u1");
+      await screen.findByRole("heading", { name: "Ana" });
+      await screen.findByText("No se pudieron cargar las rutinas del cliente.");
+
+      offline = false;
+      await userEvent.click(screen.getByRole("button", { name: "Reintentar cargar las rutinas" }));
+      expect(await screen.findByText("Aún no hay rutinas para este cliente.")).toBeTruthy();
+      expect(screen.queryByText("No se pudieron cargar las rutinas del cliente.")).toBeNull();
+
+      await userEvent.click(screen.getByRole("button", { name: "Reintentar cargar el progreso" }));
+      expect(await screen.findByText("Aún no hay entrenamientos registrados.")).toBeTruthy();
+      expect(screen.queryByText("No se pudo cargar el progreso del cliente.")).toBeNull();
+    });
+
+    it("si falla el progreso de un cliente con rutinas, no muestra cifras a cero como si fueran reales", async () => {
+      fakeBackend({ ...base, "GET /api/clients/u1/progress": () => fail("Sin conexión", 0) });
+      renderAt("/coach/client/u1");
+      await screen.findByText("Plan de Ana");
+
+      expect(await screen.findByText("No se pudo cargar el progreso del cliente.")).toBeTruthy();
+      expect(screen.queryByText(/Última sesión/)).toBeNull();
+      expect(screen.getByRole("button", { name: "Reintentar cargar el progreso" })).toBeTruthy();
+    });
+
     it("no muestra las rutinas del cliente anterior mientras carga las del nuevo", async () => {
       const routines = deferred();
       fakeBackend({ ...base, "GET /api/clients/u1/routines": () => routines.promise });
