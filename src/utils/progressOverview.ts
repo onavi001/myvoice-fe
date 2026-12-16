@@ -41,7 +41,8 @@ export function periodToDateRange(preset: PeriodPreset): { start?: Date; end?: D
   end.setHours(23, 59, 59, 999);
   const start = new Date();
   const days = preset === "7d" ? 7 : preset === "30d" ? 30 : 90;
-  start.setDate(start.getDate() - days);
+  // "7 días" son hoy y los 6 anteriores, igual que el resumen "En los últimos 7 días…".
+  start.setDate(start.getDate() - (days - 1));
   start.setHours(0, 0, 0, 0);
   return { start, end };
 }
