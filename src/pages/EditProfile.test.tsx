@@ -2,7 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const apiClient = vi.fn();
@@ -29,7 +29,10 @@ function renderPage(user = baseUser()) {
   render(
     <Provider store={store}>
       <MemoryRouter>
-        <EditProfile />
+        <Routes>
+          <Route path="/" element={<EditProfile />} />
+          <Route path="/login" element={<p>Pantalla de login</p>} />
+        </Routes>
       </MemoryRouter>
     </Provider>
   );
@@ -200,5 +203,64 @@ describe("EditProfile", () => {
     await save();
     await waitFor(() => expect(apiClient).toHaveBeenCalledTimes(1));
     expect(sentBody()).toMatchObject({ password: "Nueva#2026", oldPassword: "hola1234" });
+  });
+});
+
+describe("Eliminar cuenta", () => {
+  beforeEach(() => apiClient.mockReset());
+  afterEach(cleanup);
+
+  const openDialog = async () => {
+    await userEvent.click(screen.getByRole("button", { name: "Eliminar mi cuenta" }));
+    return screen.getByRole("dialog", { name: "¿Eliminar tu cuenta?" });
+  };
+  const confirmButton = () => screen.getByRole("button", { name: "Eliminar definitivamente" });
+
+  it("pide la contraseña antes de llamar al servidor", async () => {
+    renderPage();
+    await openDialog();
+    await userEvent.click(confirmButton());
+    expect((await screen.findByRole("alert")).textContent).toBe("Escribe tu contraseña para confirmar");
+    expect(apiClient).not.toHaveBeenCalled();
+  });
+
+  it("con la contraseña correcta borra la cuenta y cierra la sesión", async () => {
+    apiClient.mockResolvedValueOnce({ deleted: true });
+    const store = renderPage();
+    await openDialog();
+    await userEvent.type(screen.getByLabelText("Contraseña actual"), "Actual#2025");
+    await userEvent.click(confirmButton());
+
+    await waitFor(() => expect(store.getState().user.token).toBeNull());
+    expect(screen.getByText("Pantalla de login")).toBeTruthy();
+    expect(apiClient).toHaveBeenCalledWith("/api/profile", {
+      method: "DELETE",
+      body: JSON.stringify({ password: "Actual#2025" }),
+    });
+  });
+
+  it("si el servidor la rechaza, muestra el motivo y la sesión sigue abierta", async () => {
+    apiClient.mockRejectedValueOnce({ message: "La contraseña es incorrecta", status: 400 });
+    const store = renderPage();
+    await openDialog();
+    await userEvent.type(screen.getByLabelText("Contraseña actual"), "otra");
+    await userEvent.click(confirmButton());
+
+    expect((await screen.findByRole("alert")).textContent).toBe("La contraseña es incorrecta");
+    expect(store.getState().user.token).toBe("old-token");
+  });
+
+  it("Cancelar cierra el diálogo sin borrar nada", async () => {
+    renderPage();
+    await openDialog();
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(apiClient).not.toHaveBeenCalled();
+  });
+
+  it("a un coach le avisa de que sus clientes quedarán sin coach", async () => {
+    renderPage(baseUser("coach"));
+    await openDialog();
+    expect(screen.getByRole("dialog").textContent).toMatch(/clientes quedarán sin coach/);
   });
 });

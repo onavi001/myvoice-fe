@@ -10,6 +10,7 @@ import Textarea from "../components/Textarea";
 import Loader, { SmallLoader } from "../components/Loader";
 import { ArrowLeftIcon, CheckIcon } from "@heroicons/react/20/solid";
 import { PASSWORD_HINT, passwordRuleError } from "../utils/passwordRule";
+import DeleteAccountSection from "../components/profile/DeleteAccountSection";
 
 interface FormData {
   username: string;
@@ -358,6 +359,8 @@ export default function EditProfile() {
             </Button>
           </Card>
         )}
+
+        <DeleteAccountSection isCoach={user.role === "coach"} />
       </div>
     </div>
   );
