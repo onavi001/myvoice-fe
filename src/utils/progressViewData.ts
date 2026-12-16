@@ -33,9 +33,14 @@ export const INITIAL_PROGRESS_FORM: ProgressFormData = {
 const toNumber = (value: number | string) => (typeof value === "number" ? value : Number(value.trim()));
 const isBlank = (value: number | string) => typeof value === "string" && value.trim() === "";
 
-/** Mismas reglas que el servidor: series y reps enteras, nada negativo ni vacío. */
-export function validateProgressValues(data: ProgressNumberDrafts): ProgressFormErrors {
+/** Mismas reglas que el servidor: series y reps enteras, nada negativo ni vacío. Y nada con fecha futura. */
+export function validateProgressValues(data: ProgressNumberDrafts & { date?: Date | string }): ProgressFormErrors {
   const errors: ProgressFormErrors = {};
+  if (data.date) {
+    const endOfToday = new Date();
+    endOfToday.setHours(23, 59, 59, 999);
+    if (new Date(data.date) > endOfToday) errors.date = "La fecha no puede ser futura";
+  }
   const sets = toNumber(data.sets);
   const reps = toNumber(data.reps);
   const weight = toNumber(data.weight);

@@ -92,6 +92,7 @@ const ProgressCard = React.memo(
                   onChange={(date: Date | null) => {
                     if (date) handleEditChange(cardKey, "date", date);
                   }}
+                  maxDate={new Date()}
                   className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                   dateFormat="yyyy-MM-dd"
                 />
