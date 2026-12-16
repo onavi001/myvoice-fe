@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 type EscapeHandler = { current: () => void };
 
@@ -18,7 +18,9 @@ function handleKeyDown(event: KeyboardEvent) {
  */
 export function useEscapeKey(onEscape: () => void, active = true) {
   const handlerRef = useRef<EscapeHandler>({ current: onEscape });
-  useEffect(() => {
+  // En la fase de layout, no en un efecto normal: si Escape llega justo después de un render (antes de los efectos
+  // pasivos), debe usar el manejador nuevo, no uno que aún cree que el diálogo está ocupado.
+  useLayoutEffect(() => {
     handlerRef.current.current = onEscape;
   });
 
