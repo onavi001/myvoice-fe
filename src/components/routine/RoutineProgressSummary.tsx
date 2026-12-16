@@ -74,9 +74,14 @@ export default function RoutineProgressSummary({ routine, day, dayId }: Props) {
     void dispatch(resetDayProgress({ routineId, dayId }));
   };
 
-  const handleResetWeek = () => {
+  const handleResetWeek = async () => {
     if (!window.confirm("¿Reiniciar el progreso de toda la rutina? Todos los ejercicios quedarán sin marcar.")) return;
-    void dispatch(resetRoutineProgress({ routineId }));
+    try {
+      await dispatch(resetRoutineProgress({ routineId })).unwrap();
+    } catch {
+      // El motivo lo muestra la página (estado de rutinas). Los ejercicios siguen marcados: la racha también se queda.
+      return;
+    }
     resetPlanStreak(routineId);
   };
 
