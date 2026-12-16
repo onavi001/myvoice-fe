@@ -12,6 +12,7 @@ import {
   ROUTINE_FORM_FOOTER,
   ROUTINE_FORM_FOOTER_INNER,
 } from "../components/routine/routineFormUi";
+import RetryButton from "../components/RetryButton";
 import { useRoutineEditController } from "../hooks/useRoutineEditController";
 
 const RoutineEdit: React.FC = () => {
@@ -25,10 +26,10 @@ const RoutineEdit: React.FC = () => {
     errors,
     allExpanded,
     fetchingRoutine,
-    hasFetched,
+    loadFailed,
+    retryLoad,
     initialRoutine,
     routinesLoading,
-    routinesError,
     userLoading,
     isCoachRestricted,
     handleAddDay,
@@ -56,10 +57,13 @@ const RoutineEdit: React.FC = () => {
     );
   }
 
-  if (!initialRoutine && !fetchingRoutine && routinesError && hasFetched) {
+  if (!initialRoutine && loadFailed) {
     return (
-      <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col items-center justify-center space-y-4">
-        <p className="text-[#EF5350] text-sm">Error al cargar la rutina</p>
+      <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0] flex flex-col items-center justify-center space-y-4 p-4">
+        <p role="alert" className="text-[#FF8A80] text-sm text-center">
+          No se pudo cargar la rutina.
+        </p>
+        <RetryButton onClick={retryLoad} />
         <Button
           onClick={() => navigate("/routine")}
           className="bg-[#34C759] text-black hover:bg-[#4CAF50] rounded-lg px-4 py-2 text-sm font-semibold border border-[#4CAF50] shadow-md transition-colors"

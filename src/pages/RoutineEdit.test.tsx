@@ -48,10 +48,11 @@ const routine = (overrides: Partial<RoutineData> = {}): RoutineData =>
     ...overrides,
   }) as RoutineData;
 
-function renderPage(r: RoutineData) {
+/** Sin `r`, la rutina no está en la lista y la página la pide al servidor. */
+function renderPage(r?: RoutineData) {
   const store = configureStore({ reducer: { routine: routineReducer, user: userReducer } });
   store.dispatch({ type: "user/setUser", payload: { user: { _id: "u1", role: "user" }, token: "t" } });
-  store.dispatch({ type: "routine/fetchRoutines/fulfilled", payload: [r] });
+  store.dispatch({ type: "routine/fetchRoutines/fulfilled", payload: r ? [r] : [] });
   render(
     <Provider store={store}>
       <MemoryRouter initialEntries={["/routine-edit/r1"]}>
@@ -90,6 +91,40 @@ describe("RoutineEdit", () => {
     expect(routineData.days[0]).toMatchObject({ _id: "d1", dayName: "Lunes" });
     expect(routineData.days[0].exercises[0]).toMatchObject({ _id: "e1", name: "Press banca" });
     expect(routineData.days[0]).not.toHaveProperty("isOpen");
+  });
+
+  it("si no puede pedir la rutina por la red, lo dice y Reintentar la carga en vez de salir", async () => {
+    let offline = true;
+    apiClient.mockImplementation(async (url: string) => {
+      if (url === "/api/routines/r1") {
+        if (offline) throw { message: "Failed to fetch" };
+        return routine();
+      }
+      throw new Error(`inesperado: ${url}`);
+    });
+    renderPage();
+
+    expect((await screen.findByRole("alert")).textContent).toContain("No se pudo cargar la rutina.");
+    expect(screen.queryByText("Pantalla de rutinas")).toBeNull();
+    // Sin red no se reintenta solo: cada intento lo pide el usuario.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(apiClient.mock.calls.filter(([url]) => url === "/api/routines/r1")).toHaveLength(1);
+
+    offline = false;
+    await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+
+    expect(await screen.findByRole("heading", { name: "Editar Rutina: Fuerza" })).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("si la rutina ya no existe, vuelve a la lista de rutinas", async () => {
+    apiClient.mockImplementation(async (url: string) => {
+      if (url === "/api/routines/r1") throw { message: "Rutina no encontrada", status: 404 };
+      throw new Error(`inesperado: ${url}`);
+    });
+    renderPage();
+
+    expect(await screen.findByText("Pantalla de rutinas")).toBeTruthy();
   });
 
   it("si guardar falla, muestra el motivo del servidor", async () => {

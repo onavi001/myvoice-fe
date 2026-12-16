@@ -28,6 +28,8 @@ export function useRoutineEditController() {
   const [errors, setErrors] = useState<RoutineFormErrors>({});
   const [fetchingRoutine, setFetchingRoutine] = useState(false);
   const [hasFetched, setHasFetched] = useState(false);
+  /** La rutina no se pudo pedir (red o servidor): se avisa y se puede reintentar en vez de salir. */
+  const [loadFailed, setLoadFailed] = useState(false);
   const deleteInFlightRef = useRef(false);
   const isDeletingRef = useRef(false);
 
@@ -44,12 +46,24 @@ export function useRoutineEditController() {
       return;
     }
 
-    if (!initialRoutine && routineId && !routinesLoading && !fetchingRoutine && !hasFetched && !isDeletingRef.current) {
+    if (
+      !initialRoutine &&
+      routineId &&
+      !routinesLoading &&
+      !fetchingRoutine &&
+      !hasFetched &&
+      !loadFailed &&
+      !isDeletingRef.current
+    ) {
       setFetchingRoutine(true);
       dispatch(fetchRoutineById(routineId))
         .unwrap()
         .then(() => setHasFetched(true))
-        .catch(() => setHasFetched(true))
+        .catch((err: { status?: number }) => {
+          // Una rutina borrada o ajena lleva a la lista; un fallo de red o del servidor, no.
+          if (err?.status === 400 || err?.status === 403 || err?.status === 404) setHasFetched(true);
+          else setLoadFailed(true);
+        })
         .finally(() => setFetchingRoutine(false));
     }
 
@@ -67,7 +81,20 @@ export function useRoutineEditController() {
         }))
       );
     }
-  }, [token, initialRoutine, routineId, routinesLoading, fetchingRoutine, hasFetched, dispatch, navigate, setDays]);
+  }, [
+    token,
+    initialRoutine,
+    routineId,
+    routinesLoading,
+    fetchingRoutine,
+    hasFetched,
+    loadFailed,
+    dispatch,
+    navigate,
+    setDays,
+  ]);
+
+  const retryLoad = useCallback(() => setLoadFailed(false), []);
 
   useEffect(() => {
     if (!initialRoutine && !routinesLoading && !fetchingRoutine && hasFetched) {
@@ -142,6 +169,8 @@ export function useRoutineEditController() {
     errors,
     fetchingRoutine,
     hasFetched,
+    loadFailed,
+    retryLoad,
     initialRoutine,
     routinesLoading,
     routinesError,
