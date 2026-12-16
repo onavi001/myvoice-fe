@@ -26,6 +26,7 @@ vi.mock("../../utils/shortBeep", () => ({ playTimerCue: vi.fn(), primeTimerAudio
 
 const { setupStore } = await import("../../store");
 const { default: RoutineProgressSummary } = await import("./RoutineProgressSummary");
+const { loadPlanStreakState } = await import("../../utils/planStreak");
 const { default: RoutineExportActions } = await import("./RoutineExportActions");
 const { default: Timer } = await import("../Timer");
 const { default: Toast } = await import("../Toast");
@@ -104,6 +105,25 @@ describe("RoutineProgressSummary", () => {
     const urls = apiClient.mock.calls.map(([url]) => url);
     expect(urls).toContain("/api/routines/r1/reset");
     expect(urls).toContain("/api/days/d1/reset");
+  });
+
+  it("la racha del plan solo se borra si el servidor reinició la rutina", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const streak = { streak: 4, nextDayIndex: 0, graceWeekKey: null, completionLog: [] };
+    localStorage.setItem("mv_plan_streak_r1", JSON.stringify(streak));
+    apiClient.mockRejectedValue({ message: "Sin conexión", status: undefined });
+    const user = userEvent.setup();
+    renderSummary();
+    await user.click(screen.getByRole("button", { name: /Tu progreso/ }));
+
+    await user.click(screen.getByRole("button", { name: "Reiniciar rutina completa" }));
+    await vi.waitFor(() => expect(apiClient).toHaveBeenCalledTimes(1));
+    await act(async () => {});
+    expect(loadPlanStreakState("r1").streak).toBe(4);
+
+    apiClient.mockResolvedValue({});
+    await user.click(screen.getByRole("button", { name: "Reiniciar rutina completa" }));
+    await vi.waitFor(() => expect(loadPlanStreakState("r1").streak).toBe(0));
   });
 
   it("la hora del recordatorio tiene etiqueta", async () => {
