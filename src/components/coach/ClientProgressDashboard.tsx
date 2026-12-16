@@ -6,6 +6,7 @@ import { buildCoachClientDashboard } from "../../utils/coachProgressView";
 import { MEDAL_PALETTES } from "../progress/medals/medalArt";
 import MyVoiceMedal from "../progress/medals/MyVoiceMedal";
 import { SmallLoader } from "../Loader";
+import RetryButton from "../RetryButton";
 
 type Props = {
   progress: ProgressData[];
@@ -13,6 +14,8 @@ type Props = {
   loading?: boolean;
   /** Si falló la carga: se avisa en vez de decir que no hay entrenamientos. */
   error?: string | null;
+  /** Si se pasa, el aviso de error ofrece reintentar. */
+  onRetry?: () => void;
 };
 
 function StatCell({ value, label }: { value: number | string; label: string }) {
@@ -34,7 +37,7 @@ function formatLastSession(iso: string | null): string {
   return date.toLocaleDateString("es-ES", { day: "numeric", month: "short" });
 }
 
-export default function ClientProgressDashboard({ progress, routines, loading, error }: Props) {
+export default function ClientProgressDashboard({ progress, routines, loading, error, onRetry }: Props) {
   const dashboard = useMemo(() => buildCoachClientDashboard(progress, routines), [progress, routines]);
 
   if (loading) {
@@ -49,7 +52,8 @@ export default function ClientProgressDashboard({ progress, routines, loading, e
   }
 
   const hasData = dashboard.lastSessionAt != null || dashboard.weekProgressPct > 0 || dashboard.unlockedMedalCount > 0;
-  const loadFailed = Boolean(error) && !hasData;
+  // Las medallas también salen de las rutinas: sin entradas de progreso, las cifras no serían reales.
+  const loadFailed = Boolean(error) && progress.length === 0;
 
   return (
     <section className="rounded-xl border border-[#3A3A3A] bg-[#252525] p-4 mb-4" aria-label="Progreso del cliente">
@@ -64,9 +68,12 @@ export default function ClientProgressDashboard({ progress, routines, loading, e
       </div>
 
       {loadFailed ? (
-        <p role="alert" className="text-sm text-[#FF8A80] text-center py-4">
-          {error}
-        </p>
+        <div className="py-4 flex flex-col items-center gap-3">
+          <p role="alert" className="text-sm text-[#FF8A80] text-center">
+            {error}
+          </p>
+          {onRetry && <RetryButton onClick={onRetry} aria-label="Reintentar cargar el progreso" />}
+        </div>
       ) : !hasData ? (
         <p className="text-sm text-[#888] text-center py-4">Aún no hay entrenamientos registrados.</p>
       ) : (

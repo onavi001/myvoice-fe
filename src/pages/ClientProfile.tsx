@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import { AppDispatch, RootState } from "../store";
@@ -12,6 +12,7 @@ import {
   updateClientData,
 } from "../store/coachSlice";
 import Button from "../components/Button";
+import RetryButton from "../components/RetryButton";
 import { SmallLoader } from "../components/Loader";
 import { ArrowLeftIcon, PlusIcon } from "@heroicons/react/20/solid";
 import AssignRoutineSheet from "../components/coach/AssignRoutineSheet";
@@ -45,23 +46,44 @@ export default function ClientProfile() {
   const [routinesError, setRoutinesError] = useState<string | null>(null);
   const [progressError, setProgressError] = useState<string | null>(null);
 
+  const loadProfile = useCallback(
+    (id: string) => {
+      setLoadError(null);
+      dispatch(fetchClientProfile(id))
+        .unwrap()
+        .catch((err: unknown) => setLoadError(messageOf(err, "No se pudo cargar el cliente")));
+    },
+    [dispatch]
+  );
+
+  const loadRoutines = useCallback(
+    (id: string) => {
+      setRoutinesError(null);
+      dispatch(fetchClientRoutines(id))
+        .unwrap()
+        .catch(() => setRoutinesError("No se pudieron cargar las rutinas del cliente."));
+    },
+    [dispatch]
+  );
+
+  const loadProgress = useCallback(
+    (id: string) => {
+      setProgressError(null);
+      dispatch(fetchClientProgress(id))
+        .unwrap()
+        .catch(() => setProgressError("No se pudo cargar el progreso del cliente."));
+    },
+    [dispatch]
+  );
+
   useEffect(() => {
     if (!clientId) return;
     // Sin esto, al pasar de un cliente a otro se verían las rutinas y el progreso del anterior mientras carga.
     dispatch(clearClientData());
-    setLoadError(null);
-    setRoutinesError(null);
-    setProgressError(null);
-    dispatch(fetchClientProfile(clientId))
-      .unwrap()
-      .catch((err: unknown) => setLoadError(messageOf(err, "No se pudo cargar el cliente")));
-    dispatch(fetchClientRoutines(clientId))
-      .unwrap()
-      .catch(() => setRoutinesError("No se pudieron cargar las rutinas del cliente."));
-    dispatch(fetchClientProgress(clientId))
-      .unwrap()
-      .catch(() => setProgressError("No se pudo cargar el progreso del cliente."));
-  }, [clientId, dispatch]);
+    loadProfile(clientId);
+    loadRoutines(clientId);
+    loadProgress(clientId);
+  }, [clientId, dispatch, loadProfile, loadRoutines, loadProgress]);
 
   useEffect(() => {
     if (!assignSheetOpen || coachTemplates.length > 0) return;
@@ -143,9 +165,12 @@ export default function ClientProfile() {
       <div className="min-h-screen bg-[#1A1A1A] text-[#E0E0E0]">
         <div className="p-4 max-w-lg mx-auto w-full">
           {backButton}
-          <p className="text-sm text-[#FF8A80] text-center py-8" role="alert">
+          <p className="text-sm text-[#FF8A80] text-center pt-8 pb-3" role="alert">
             {loadError}
           </p>
+          <div className="flex justify-center">
+            <RetryButton onClick={() => clientId && loadProfile(clientId)} />
+          </div>
         </div>
       </div>
     );
@@ -175,6 +200,7 @@ export default function ClientProfile() {
           routines={clientRoutines}
           loading={clientProgressLoading}
           error={progressError}
+          onRetry={() => clientId && loadProgress(clientId)}
         />
 
         <ClientNotesEditor client={selectedClient} saving={savingNotes} onSave={handleSaveNotes} />
@@ -210,9 +236,15 @@ export default function ClientProfile() {
             Rutinas asignadas ({clientRoutines?.length ?? 0})
           </h2>
           {routinesError && !clientRoutines?.length ? (
-            <p role="alert" className="text-sm text-[#FF8A80] text-center py-6">
-              {routinesError}
-            </p>
+            <div className="py-6 flex flex-col items-center gap-3">
+              <p role="alert" className="text-sm text-[#FF8A80] text-center">
+                {routinesError}
+              </p>
+              <RetryButton
+                onClick={() => clientId && loadRoutines(clientId)}
+                aria-label="Reintentar cargar las rutinas"
+              />
+            </div>
           ) : !clientRoutines?.length ? (
             <p className="text-sm text-[#888] text-center py-6">Aún no hay rutinas para este cliente.</p>
           ) : (
