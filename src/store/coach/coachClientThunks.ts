@@ -16,7 +16,7 @@ export const fetchClients = createAsyncThunk<CoachClientSummary[], void, { rejec
         method: "GET",
       });
     } catch (error) {
-      return rejectWithValue(toCoachThunkError(error, "Error fetching clients"));
+      return rejectWithValue(toCoachThunkError(error, "Error al cargar tus clientes"));
     }
   }
 );
@@ -29,7 +29,7 @@ export const fetchClientProfile = createAsyncThunk<IUser, string, { rejectValue:
         method: "GET",
       });
     } catch (error) {
-      return rejectWithValue(toCoachThunkError(error, "Error fetching client profile"));
+      return rejectWithValue(toCoachThunkError(error, "Error al cargar el cliente"));
     }
   }
 );
@@ -42,7 +42,7 @@ export const fetchClientRoutines = createAsyncThunk<RoutineData[], string, { rej
         method: "GET",
       });
     } catch (error) {
-      return rejectWithValue(toCoachThunkError(error, "Error fetching routines"));
+      return rejectWithValue(toCoachThunkError(error, "Error al cargar las rutinas del cliente"));
     }
   }
 );
@@ -55,7 +55,7 @@ export const fetchClientProgress = createAsyncThunk<ProgressData[], string, { re
         method: "GET",
       });
     } catch (error) {
-      return rejectWithValue(toCoachThunkError(error, "Error fetching client progress"));
+      return rejectWithValue(toCoachThunkError(error, "Error al cargar el progreso del cliente"));
     }
   }
 );
@@ -71,7 +71,7 @@ export const assignRoutine = createAsyncThunk<
       body: JSON.stringify({ routineId, name, message }),
     });
   } catch (error) {
-    return rejectWithValue(toCoachThunkError(error, "Error assigning routine"));
+    return rejectWithValue(toCoachThunkError(error, "Error al asignar la rutina"));
   }
 });
 
@@ -112,7 +112,7 @@ export const updateClientData = createAsyncThunk<
       body: JSON.stringify({ goals, notes, coachNotes }),
     });
   } catch (error) {
-    return rejectWithValue(toCoachThunkError(error, "Error updating client"));
+    return rejectWithValue(toCoachThunkError(error, "Error al actualizar el cliente"));
   }
 });
 
@@ -124,7 +124,7 @@ export const fetchCoachRequests = createAsyncThunk<ICoachRequest[], void, { reje
         method: "GET",
       });
     } catch (error) {
-      return rejectWithValue(toCoachThunkError(error, "Error fetching requests"));
+      return rejectWithValue(toCoachThunkError(error, "Error al cargar las solicitudes"));
     }
   }
 );
@@ -138,7 +138,7 @@ export const acceptCoachRequest = createAsyncThunk<IUser, string, { rejectValue:
         body: JSON.stringify({ id: userId }),
       });
     } catch (error) {
-      return rejectWithValue(toCoachThunkError(error, "Error accepting request"));
+      return rejectWithValue(toCoachThunkError(error, "Error al aceptar la solicitud"));
     }
   }
 );
@@ -152,7 +152,7 @@ export const rejectCoachRequest = createAsyncThunk<ICoachRequest, string, { reje
         body: JSON.stringify({ id: userId }),
       });
     } catch (error) {
-      return rejectWithValue(toCoachThunkError(error, "Error rejecting request"));
+      return rejectWithValue(toCoachThunkError(error, "Error al rechazar la solicitud"));
     }
   }
 );

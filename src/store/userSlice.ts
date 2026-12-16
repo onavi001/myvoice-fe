@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { IUser } from "../models/Users";
 import { apiClient, ApiError } from "../utils/apiClient";
+import { normalizeApiErrorMessage, toThunkError } from "../utils/apiErrors";
 import { readAuthToken } from "../utils/tokenStorage";
 import type { RootState } from "./index";
 
@@ -59,14 +60,6 @@ const initialState: UserState = {
   error: null,
 };
 
-const toThunkError = (error: unknown, fallbackMessage: string): ThunkError => {
-  const apiError = error as ApiError;
-  return {
-    message: apiError?.message || fallbackMessage,
-    status: apiError?.status,
-  };
-};
-
 export const registerUser = createAsyncThunk<
   unknown,
   { username: string; email: string; password: string },
@@ -80,7 +73,7 @@ export const registerUser = createAsyncThunk<
         body: JSON.stringify({ username, email, password }),
       });
     } catch (error) {
-      return rejectWithValue((error as ApiError)?.message || "Error al registrar usuario");
+      return rejectWithValue(normalizeApiErrorMessage(error, "Error al registrar usuario"));
     }
   }
 );
@@ -97,7 +90,7 @@ export const loginUser = createAsyncThunk<
     });
     return { user: data.user, token: data.token };
   } catch (error) {
-    return rejectWithValue((error as ApiError)?.message || "Error en login");
+    return rejectWithValue(normalizeApiErrorMessage(error, "Error al iniciar sesión"));
   }
 });
 

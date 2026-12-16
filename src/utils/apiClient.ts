@@ -1,4 +1,5 @@
 import { readAuthToken } from "./tokenStorage";
+import { NETWORK_ERROR_CODE, NETWORK_ERROR_MESSAGE } from "./networkError";
 
 export interface ApiError {
   message: string;
@@ -70,10 +71,12 @@ export async function apiClient<T>(url: string, options: RequestOptions = {}): P
   } catch (fetchError) {
     if (timeoutId != null) window.clearTimeout(timeoutId);
     const isAbort = fetchError instanceof DOMException && fetchError.name === "AbortError";
-    throw {
-      message: isAbort ? "La solicitud tardó demasiado tiempo" : "Failed to fetch",
-      status: isAbort ? 408 : undefined,
-    } as ApiError;
+    // El mensaje se muestra tal cual en varias pantallas: sin red, un aviso en español en vez de "Failed to fetch".
+    throw (
+      isAbort
+        ? { message: "La solicitud tardó demasiado tiempo", status: 408 }
+        : { message: NETWORK_ERROR_MESSAGE, status: undefined, code: NETWORK_ERROR_CODE }
+    ) as ApiError;
   } finally {
     if (timeoutId != null) window.clearTimeout(timeoutId);
   }

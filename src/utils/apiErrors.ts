@@ -1,4 +1,5 @@
 import type { ApiError } from "./apiClient";
+import { NETWORK_ERROR_CODE } from "./networkError";
 
 const AI_TIMEOUT_MESSAGE =
   "La operación con IA tardó demasiado. Prueba con menos fotos, un PDF más corto o de nuevo en unos minutos.";
@@ -31,6 +32,7 @@ export function normalizeApiErrorMessage(
   }
 
   if (
+    err?.code === NETWORK_ERROR_CODE ||
     raw === "Failed to fetch" ||
     raw.includes("NetworkError") ||
     raw.includes("Load failed") ||

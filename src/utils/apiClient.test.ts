@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "./apiClient";
+import { normalizeApiErrorMessage } from "./apiErrors";
 
 const respond = (status: number, body: unknown) =>
   vi
@@ -21,6 +22,20 @@ describe("apiClient", () => {
       status: 429,
       code: "AI_QUOTA_EXCEEDED",
     });
+  });
+
+  it("sin conexión rechaza con un mensaje en español que se puede mostrar tal cual", async () => {
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));
+    const error = await apiClient("/api/feedback", { method: "POST", auth: false }).catch((e: unknown) => e);
+    expect(error).toEqual({
+      message: "No hay conexión con el servidor. Comprueba tu internet.",
+      status: undefined,
+      code: "NETWORK_ERROR",
+    });
+    // Las operaciones largas de IA siguen explicando el fallo a su manera.
+    expect(normalizeApiErrorMessage(error, "x", { aiLongRunning: true })).toBe(
+      "No se pudo completar la solicitud. Comprueba tu conexión e inténtalo de nuevo."
+    );
   });
 
   it("no inventa código si error no es string", async () => {

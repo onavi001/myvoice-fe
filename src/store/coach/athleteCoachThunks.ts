@@ -108,7 +108,7 @@ export const fetchCoaches = createAsyncThunk<IUser[], void, { rejectValue: Thunk
         method: "GET",
       });
     } catch (error) {
-      return rejectWithValue(toCoachThunkError(error, "Error fetching coaches"));
+      return rejectWithValue(toCoachThunkError(error, "Error al cargar los coaches"));
     }
   }
 );
@@ -122,7 +122,7 @@ export const requestCoach = createAsyncThunk<void, string, { rejectValue: ThunkE
         body: JSON.stringify({ id: coachId }),
       });
     } catch (error) {
-      return rejectWithValue(toCoachThunkError(error, "Error requesting coach"));
+      return rejectWithValue(toCoachThunkError(error, "Error al solicitar el coach"));
     }
   }
 );
