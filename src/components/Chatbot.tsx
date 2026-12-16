@@ -81,6 +81,8 @@ export default function Chatbot({ onClose }: ChatbotProps) {
           prompt: normalizedQuery,
           selectedRoutineId,
           chatHistory,
+          // Para que "hoy" sea el día del usuario: el servidor está en UTC.
+          timezoneOffset: new Date().getTimezoneOffset(),
         }),
       });
 
