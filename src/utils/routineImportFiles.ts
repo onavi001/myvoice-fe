@@ -5,6 +5,11 @@ export type PreparedRoutineImport = {
 
 export const MAX_IMPORT_FILES = 4;
 const MAX_PDF_PAGES = 10;
+/**
+ * El servidor solo usa los primeros 50 000 caracteres (ver myvoice-be, routineAiService). Mandar más solo gasta
+ * datos móviles, y por encima de 4,5 MB Vercel rechaza la petición entera.
+ */
+export const MAX_IMPORT_TEXT_LENGTH = 50_000;
 
 function readFileAsText(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -87,7 +92,7 @@ export async function prepareRoutineImportFiles(files: File[]): Promise<Prepared
     }
   }
 
-  const extractedText = textParts.join("\n\n").trim();
+  const extractedText = textParts.join("\n\n").trim().slice(0, MAX_IMPORT_TEXT_LENGTH);
 
   if (!extractedText) {
     throw new Error("No se detectó contenido útil. Prueba otro PDF o un documento con texto.");
