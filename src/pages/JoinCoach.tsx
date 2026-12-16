@@ -15,6 +15,7 @@ import {
   type CoachRequestProfileForm,
 } from "../utils/coachRequestProfile";
 import { fetchTrainingProfile } from "../store/trainingProfileSlice";
+import RetryButton from "../components/RetryButton";
 
 export default function JoinCoach() {
   const { code: routeCode } = useParams<{ code: string }>();
@@ -30,6 +31,8 @@ export default function JoinCoach() {
   // El coach encontrado en esta visita. No se usa el del store: puede ser de una búsqueda anterior.
   const [coachCodePreview, setCoachCodePreview] = useState<CoachCodePreview | null>(null);
   const [lookupError, setLookupError] = useState<string | null>(null);
+  /** El último código buscado, si falló por algo que no sea un código inexistente o mal escrito. */
+  const [retryCode, setRetryCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [profileSheetOpen, setProfileSheetOpen] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -53,12 +56,15 @@ export default function JoinCoach() {
       if (!code) return;
       setLoading(true);
       setLookupError(null);
+      setRetryCode(null);
       setCoachCodePreview(null);
       setSuccess(false);
       try {
         setCoachCodePreview(await dispatch(fetchCoachByCode(code)).unwrap());
       } catch (err) {
-        setLookupError((err as { message?: string }).message || "Coach no encontrado");
+        const { message, status } = err as { message?: string; status?: number };
+        setLookupError(message || "Coach no encontrado");
+        if (status !== 400 && status !== 404) setRetryCode(code);
       } finally {
         setLoading(false);
       }
@@ -145,6 +151,12 @@ export default function JoinCoach() {
           <p className="text-sm text-[#FF8A80] mb-4 text-center" role="alert">
             {lookupError || actionError}
           </p>
+        )}
+
+        {retryCode && !loading && (
+          <div className="flex justify-center mb-4">
+            <RetryButton onClick={() => void lookup(retryCode)} />
+          </div>
         )}
 
         {loading && !coachCodePreview ? (
