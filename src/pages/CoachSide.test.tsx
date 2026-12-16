@@ -48,7 +48,9 @@ const fail = (message: string, status = 400) => {
 
 /** Las rutas que no se definen responden como el backend con datos vacíos o fallan si son inesperadas. */
 function fakeBackend(routes: Record<string, Handler | unknown> = {}) {
-  apiClient.mockImplementation(async (url: string, init?: Init) => {
+  apiClient.mockImplementation(async (fullUrl: string, init?: Init) => {
+    // Como Express, las rutas no incluyen los parámetros de la URL.
+    const url = fullUrl.split("?")[0];
     const key = `${init?.method ?? "GET"} ${url}`;
     const body = init?.body ? JSON.parse(init.body) : undefined;
     if (key in routes) {
@@ -98,7 +100,7 @@ function renderAt(
 
 const calls = (method: string, url: string) =>
   apiClient.mock.calls
-    .filter(([u, init]) => u === url && ((init as Init | undefined)?.method ?? "GET") === method)
+    .filter(([u, init]) => String(u).split("?")[0] === url && ((init as Init | undefined)?.method ?? "GET") === method)
     .map(([, init]) => JSON.parse((init as Init).body ?? "null") as unknown);
 
 function deferred() {
@@ -124,6 +126,16 @@ describe("lado del coach", () => {
       cleanup();
       renderAt("/coach", { role: "user" });
       expect(await screen.findByText("Página /coaches")).toBeTruthy();
+    });
+
+    it("pide los clientes con el desfase horario del dispositivo, para contar su actividad en días locales", async () => {
+      fakeBackend();
+      renderAt("/coach");
+      await waitFor(() =>
+        expect(apiClient.mock.calls.map(([u]) => u)).toContain(
+          `/api/clients?timezoneOffset=${new Date().getTimezoneOffset()}`
+        )
+      );
     });
 
     it("lista solicitudes y clientes, y filtra los inactivos", async () => {
