@@ -46,6 +46,21 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
   onUnauthorized = handler;
 }
 
+/** Lee el cuerpo. Puede ser ilegible: JSON cortado, o una página de error del proxy con la cabecera de JSON. */
+async function readPayload(response: Response): Promise<unknown> {
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) return response.text();
+  const text = await response.text();
+  if (text === "") return "";
+  try {
+    return JSON.parse(text);
+  } catch {
+    // Un error del servidor conserva su estado; una respuesta correcta que no se puede leer llegó incompleta.
+    if (response.ok) throw new TypeError("Respuesta incompleta");
+    return "";
+  }
+}
+
 export async function apiClient<T>(url: string, options: RequestOptions = {}): Promise<T> {
   const { auth = true, headers, timeoutMs, ...rest } = options;
   const token = readAuthToken();
@@ -61,15 +76,18 @@ export async function apiClient<T>(url: string, options: RequestOptions = {}): P
   const controller = timeoutMs != null ? new AbortController() : undefined;
   const timeoutId = timeoutMs != null ? window.setTimeout(() => controller?.abort(), timeoutMs) : undefined;
 
+  // El tiempo límite cubre también la lectura del cuerpo: con mala señal las cabeceras pueden llegar y el
+  // cuerpo quedarse a medias.
   let response: Response;
+  let payload: unknown;
   try {
     response = await fetch(resolveApiUrl(url), {
       ...rest,
       headers: finalHeaders,
       signal: controller?.signal ?? rest.signal,
     });
+    payload = await readPayload(response);
   } catch (fetchError) {
-    if (timeoutId != null) window.clearTimeout(timeoutId);
     const isAbort = fetchError instanceof DOMException && fetchError.name === "AbortError";
     // El mensaje se muestra tal cual en varias pantallas: sin red, un aviso en español en vez de "Failed to fetch".
     throw (
@@ -80,9 +98,6 @@ export async function apiClient<T>(url: string, options: RequestOptions = {}): P
   } finally {
     if (timeoutId != null) window.clearTimeout(timeoutId);
   }
-
-  const contentType = response.headers.get("content-type") || "";
-  const payload = contentType.includes("application/json") ? await response.json() : await response.text();
 
   if (!response.ok) {
     const message =
