@@ -82,18 +82,59 @@ describe("YourVoice", () => {
     expect(list.getAllByText(/Valoración/)).toHaveLength(1);
   });
 
-  it("sin historial, o si falla su carga, invita a escribir el primero", async () => {
+  it("sin historial invita a escribir el primero", async () => {
     renderPage();
     expect(await screen.findByText(/Aún no has enviado comentarios/)).toBeTruthy();
-    cleanup();
-    apiClient.mockReset();
-    apiClient.mockRejectedValue(new Error("sin red"));
+  });
+
+  it("si falla la carga del historial lo dice en vez de decir que no hay comentarios, y Reintentar lo carga", async () => {
+    let fail = true;
+    apiClient.mockImplementation(async (url: string) => {
+      if (url === "/api/feedback/mine") {
+        if (fail) throw Object.assign(new Error("Failed to fetch"), { status: undefined });
+        return [item()];
+      }
+      throw new Error(`inesperado: ${url}`);
+    });
     render(
       <MemoryRouter>
         <YourVoice />
       </MemoryRouter>
     );
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("No se pudieron cargar tus comentarios anteriores.");
+    expect(screen.queryByText(/Aún no has enviado comentarios/)).toBeNull();
+    expect(messageBox()).toBeTruthy();
+
+    fail = false;
+    await userEvent.click(within(alert).getByRole("button", { name: "Reintentar" }));
+
+    expect(await screen.findByText("El timer se reinicia al bloquear el móvil")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("si al reintentar no hay comentarios, quita el aviso e invita a escribir el primero", async () => {
+    let fail = true;
+    apiClient.mockImplementation(async (url: string) => {
+      if (url === "/api/feedback/mine") {
+        if (fail) throw new Error("Failed to fetch");
+        return [];
+      }
+      throw new Error(`inesperado: ${url}`);
+    });
+    render(
+      <MemoryRouter>
+        <YourVoice />
+      </MemoryRouter>
+    );
+
+    const alert = await screen.findByRole("alert");
+    fail = false;
+    await userEvent.click(within(alert).getByRole("button", { name: "Reintentar" }));
+
     expect(await screen.findByText(/Aún no has enviado comentarios/)).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("pide al menos 10 caracteres sin contar espacios y no envía nada", async () => {

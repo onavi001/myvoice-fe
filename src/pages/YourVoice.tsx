@@ -35,14 +35,17 @@ export default function YourVoice() {
   const [success, setSuccess] = useState(false);
   const [history, setHistory] = useState<FeedbackItem[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
+  const [historyFailed, setHistoryFailed] = useState(false);
 
   const loadHistory = useCallback(async () => {
     setLoadingHistory(true);
+    setHistoryFailed(false);
     try {
       const items = await fetchMyFeedback();
       setHistory(items);
     } catch {
-      setHistory([]);
+      // Se conserva lo que ya se veía; sin nada que enseñar, el aviso permite reintentar.
+      setHistoryFailed(true);
     } finally {
       setLoadingHistory(false);
     }
@@ -256,6 +259,20 @@ export default function YourVoice() {
           {loadingHistory ? (
             <div className="flex justify-center py-6">
               <SmallLoader />
+            </div>
+          ) : historyFailed && history.length === 0 ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-[#EF5350]/30 bg-[#3d2a2a] px-3 py-3 text-center space-y-2"
+            >
+              <p className="text-sm text-[#FF8A80]">No se pudieron cargar tus comentarios anteriores.</p>
+              <button
+                type="button"
+                onClick={() => void loadHistory()}
+                className="min-h-10 px-4 rounded-lg border border-[#3A3A3A] text-sm text-[#E0E0E0] touch-manipulation"
+              >
+                Reintentar
+              </button>
             </div>
           ) : history.length === 0 ? (
             <p className="text-sm text-[#666] py-4 text-center">
