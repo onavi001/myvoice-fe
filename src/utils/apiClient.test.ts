@@ -45,4 +45,45 @@ describe("apiClient", () => {
       code: undefined,
     });
   });
+  it("si la respuesta llega cortada, rechaza con el aviso de conexión y no con un error de JSON", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response('{"message":"ok","data":{"cont', { status: 200, headers: { "content-type": "application/json" } })
+    );
+    await expect(apiClient("/api/routines", { auth: false })).rejects.toEqual({
+      message: "No hay conexión con el servidor. Comprueba tu internet.",
+      status: undefined,
+      code: "NETWORK_ERROR",
+    });
+  });
+
+  it("un error del servidor con cuerpo ilegible conserva su estado", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response("<html>", {
+        status: 502,
+        statusText: "Bad Gateway",
+        headers: { "content-type": "application/json" },
+      })
+    );
+    await expect(apiClient("/api/routines", { auth: false })).rejects.toMatchObject({
+      message: "Bad Gateway",
+      status: 502,
+    });
+  });
+
+  it("el tiempo límite también cuenta mientras llega el cuerpo", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
+      const signal = (init as RequestInit).signal;
+      const body = new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode('{"data":'));
+          signal?.addEventListener("abort", () => controller.error(new DOMException("aborted", "AbortError")));
+        },
+      });
+      return new Response(body, { status: 200, headers: { "content-type": "application/json" } });
+    });
+    await expect(apiClient("/api/routines/generate", { auth: false, timeoutMs: 20 })).rejects.toEqual({
+      message: "La solicitud tardó demasiado tiempo",
+      status: 408,
+    });
+  });
 });
