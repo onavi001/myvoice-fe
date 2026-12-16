@@ -1,0 +1,124 @@
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const playTimerCue = vi.fn();
+vi.mock("../utils/shortBeep", () => ({
+  playTimerCue: (...args: unknown[]) => playTimerCue(...args),
+  primeTimerAudio: () => Promise.resolve(),
+}));
+vi.mock("./mascot/HappyCoach", () => ({ default: () => <p>¡Bien hecho!</p> }));
+
+const { default: Timer } = await import("./Timer");
+
+// 10 s de preparación, series de 20 s y 30 s de descanso: prep 0-10, serie 1 10-30, descanso 30-60, serie 2 60-80.
+const props = { sets: 2, restTime: 30, setDurationSeconds: 20 };
+
+function renderTimer() {
+  const onComplete = vi.fn();
+  const onStop = vi.fn();
+  render(<Timer {...props} isActive onComplete={onComplete} onStop={onStop} />);
+  return { onComplete, onStop };
+}
+
+const label = () => screen.getByRole("dialog", { name: "Temporizador de ejercicio" }).textContent ?? "";
+
+/** El sistema congela los intervalos en segundo plano: pasa el tiempo sin que se ejecuten. */
+function sleepInBackground(ms: number) {
+  vi.setSystemTime(Date.now() + ms);
+}
+
+describe("Timer", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    playTimerCue.mockClear();
+  });
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  it("recorre preparación, series y descansos con su cuenta atrás y pitidos", () => {
+    const { onComplete } = renderTimer();
+    expect(label()).toContain("Preparación");
+    expect(label()).toContain("10 s");
+
+    act(() => vi.advanceTimersByTime(6_000));
+    expect(label()).toContain("4 s");
+    expect(playTimerCue.mock.calls.map(([cue]) => cue)).toEqual(["prep-countdown", "prep-countdown"]);
+
+    act(() => vi.advanceTimersByTime(4_000));
+    expect(label()).toContain("Serie 1 de 2");
+    expect(label()).toContain("20 s");
+
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(label()).toContain("Descanso · siguiente: serie 2 de 2");
+    expect(label()).toContain("30 s");
+
+    act(() => vi.advanceTimersByTime(30_000));
+    expect(label()).toContain("Serie 2 de 2");
+
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(label()).toContain("¡Ejercicio terminado!");
+    const cues = playTimerCue.mock.calls.map(([cue]) => cue);
+    expect(cues.filter((c) => c === "prep-countdown")).toHaveLength(5);
+    expect(cues.filter((c) => c === "work-countdown")).toHaveLength(10);
+    expect(cues.filter((c) => c === "rest-countdown")).toHaveLength(5);
+    expect(cues.slice(-2)).toEqual(["set-complete", "workout-complete"]);
+    // Fin de serie 1 y de la 2; fin de la preparación y del descanso.
+    expect(cues.filter((c) => c === "set-complete")).toHaveLength(2);
+    expect(cues.filter((c) => c === "rest-complete")).toHaveLength(2);
+
+    // La felicitación se ve 3 s antes de cerrar.
+    act(() => vi.advanceTimersByTime(2_900));
+    expect(onComplete).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(100));
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("al volver de segundo plano muestra el tiempo real, no el que contaron los intervalos", () => {
+    renderTimer();
+    act(() => vi.advanceTimersByTime(30_000)); // empieza el descanso de 30 s
+    expect(label()).toContain("Descanso");
+
+    // Bloquea el móvil 20 s durante el descanso.
+    sleepInBackground(20_000);
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(label()).toContain("Descanso");
+    expect(label()).toContain("10 s");
+  });
+
+  it("si el descanso terminó en segundo plano, pasa a la siguiente fase sin soltar todos los pitidos atrasados", () => {
+    renderTimer();
+    act(() => vi.advanceTimersByTime(30_000));
+    playTimerCue.mockClear();
+
+    sleepInBackground(40_000); // 30 s de descanso + 10 s de la serie 2
+    act(() => vi.advanceTimersByTime(1_000));
+
+    expect(label()).toContain("Serie 2 de 2");
+    expect(label()).toContain("9 s");
+    expect(playTimerCue.mock.calls.map(([cue]) => cue)).toEqual(["rest-complete"]);
+  });
+
+  it("si terminó todo en segundo plano, felicita y completa una sola vez", () => {
+    const { onComplete } = renderTimer();
+    sleepInBackground(5 * 60_000);
+    act(() => vi.advanceTimersByTime(1_000));
+
+    expect(label()).toContain("¡Ejercicio terminado!");
+    expect(playTimerCue.mock.calls.map(([cue]) => cue)).toEqual(["set-complete", "workout-complete"]);
+    act(() => vi.advanceTimersByTime(10_000));
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("Detener para el temporizador y no completa", () => {
+    const { onComplete, onStop } = renderTimer();
+    act(() => vi.advanceTimersByTime(12_000));
+    act(() => screen.getByRole("button", { name: /Detener/ }).click());
+    expect(onStop).toHaveBeenCalledTimes(1);
+    act(() => vi.advanceTimersByTime(5 * 60_000));
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+});
