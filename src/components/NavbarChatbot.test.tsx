@@ -106,6 +106,8 @@ describe("chat con el AI Coach", () => {
         { query: "q3", response: "r3" },
         { query: "q4", response: "r4" },
       ],
+      // El servidor calcula "hoy" con el día del usuario, no con el suyo (UTC).
+      timezoneOffset: new Date().getTimezoneOffset(),
     });
     expect((screen.getByRole("textbox", { name: "Mensaje para el AI Coach" }) as HTMLTextAreaElement).value).toBe("");
   });
