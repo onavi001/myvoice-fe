@@ -124,6 +124,16 @@ describe("Timer", () => {
     }
   });
 
+  it.each([
+    [5_000_000, "Serie 1 de 100"],
+    [2.5, "Serie 1 de 2"],
+    [0, "Serie 1 de 1"],
+  ])("con %s series (un dato mal escrito) no se cuelga y muestra %s", (sets, text) => {
+    render(<Timer {...props} sets={sets} isActive onComplete={vi.fn()} onStop={vi.fn()} />);
+    act(() => vi.advanceTimersByTime(10_000));
+    expect(label()).toMatch(new RegExp(`${text}(?![\\d.])`));
+  });
+
   it("Detener para el temporizador y no completa", () => {
     const { onComplete, onStop } = renderTimer();
     act(() => vi.advanceTimersByTime(12_000));
