@@ -43,7 +43,7 @@ const LABELS: Record<string, string> = {
   username: "Nombre",
   email: "Correo",
   password: "Nueva Contraseña (opcional)",
-  oldPassword: "Contraseña Anterior",
+  oldPassword: "Contraseña actual",
   bio: "Bio",
   goals: "Objetivos",
   notes: "Notas",
@@ -150,13 +150,37 @@ describe("EditProfile", () => {
     renderPage();
     await setField("password", "Nueva#2026");
     await save();
-    expect(screen.getByText("La contraseña anterior es obligatoria")).toBeTruthy();
+    expect(screen.getByText("Escribe tu contraseña actual para cambiar la contraseña")).toBeTruthy();
 
     await setField("password", "Ab1!xyz");
     await setField("oldPassword", "Actual#2025");
     await save();
     expect(screen.getByText("La contraseña debe tener al menos 8 caracteres")).toBeTruthy();
     expect(apiClient).not.toHaveBeenCalled();
+  });
+
+  it("para cambiar el correo pide la contraseña actual y la envía", async () => {
+    renderPage();
+    expect(screen.queryByLabelText("Contraseña actual")).toBeNull();
+    await setField("email", "ana.nueva@example.com");
+    await save();
+    expect(screen.getByText("Escribe tu contraseña actual para cambiar el correo")).toBeTruthy();
+    expect(apiClient).not.toHaveBeenCalled();
+
+    await setField("oldPassword", "Actual#2025");
+    await save();
+    await waitFor(() => expect(apiClient).toHaveBeenCalledTimes(1));
+    expect(sentBody()).toMatchObject({ email: "ana.nueva@example.com", oldPassword: "Actual#2025" });
+    expect(sentBody()).not.toHaveProperty("password");
+  });
+
+  it("el mismo correo con otras mayúsculas o espacios no pide la contraseña", async () => {
+    renderPage();
+    await setField("email", " ANA@example.com ");
+    expect(screen.queryByLabelText("Contraseña actual")).toBeNull();
+    await save();
+    await waitFor(() => expect(apiClient).toHaveBeenCalledTimes(1));
+    expect(sentBody()).not.toHaveProperty("oldPassword");
   });
 
   it("acepta una contraseña nueva de 8 caracteres de cualquier tipo, con guiones, espacios o acentos", async () => {

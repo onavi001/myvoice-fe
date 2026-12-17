@@ -69,6 +69,11 @@ export default function EditProfile() {
     return null;
   }
 
+  // El correo sirve para restablecer la contraseña, así que cambiarlo pide la contraseña actual (el servidor
+  // también la exige). Mayúsculas y espacios no cuentan: el servidor guarda el correo normalizado.
+  const emailChanged = formData.email.trim().toLowerCase() !== (user.email || "").trim().toLowerCase();
+  const needsCurrentPassword = Boolean(formData.password) || emailChanged;
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -101,10 +106,12 @@ export default function EditProfile() {
       if (passwordError) errors.password = passwordError;
     }
 
-    // Contraseña anterior: requerida si hay nueva contraseña. Sin reglas de formato: la verifica el
+    // Contraseña actual: requerida para cambiar la contraseña o el correo. Sin reglas de formato: la verifica el
     // servidor, y puede ser de antes de las reglas actuales (el registro no las exige).
-    if (formData.password && !formData.oldPassword) {
-      errors.oldPassword = "La contraseña anterior es obligatoria";
+    if (needsCurrentPassword && !formData.oldPassword) {
+      errors.oldPassword = formData.password
+        ? "Escribe tu contraseña actual para cambiar la contraseña"
+        : "Escribe tu contraseña actual para cambiar el correo";
     }
 
     // Bio: opcional, máximo 500 caracteres
@@ -143,10 +150,8 @@ export default function EditProfile() {
         username: formData.username,
         email: formData.email,
       };
-      if (formData.password) {
-        payload.password = formData.password;
-        payload.oldPassword = formData.oldPassword;
-      }
+      if (formData.password) payload.password = formData.password;
+      if (needsCurrentPassword) payload.oldPassword = formData.oldPassword;
       if (user.role === "user") {
         payload.bio = formData.bio;
         payload.goals = formData.goals;
@@ -241,10 +246,10 @@ export default function EditProfile() {
                 </p>
               )}
             </div>
-            {formData.password && (
+            {needsCurrentPassword && (
               <div className="transition-all duration-300">
                 <label htmlFor="profile-oldPassword" className="block text-[#E0E0E0] text-base font-medium mb-1">
-                  Contraseña Anterior
+                  Contraseña actual
                 </label>
                 <Input
                   id="profile-oldPassword"
@@ -252,7 +257,7 @@ export default function EditProfile() {
                   type="password"
                   value={formData.oldPassword}
                   onChange={handleChange}
-                  placeholder="Contraseña anterior"
+                  placeholder="Contraseña actual"
                   className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-4 text-base focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors"
                 />
                 {formErrors.oldPassword && (
