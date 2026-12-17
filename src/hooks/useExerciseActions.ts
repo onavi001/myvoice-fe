@@ -8,7 +8,7 @@
  */
 import { useDispatch, useSelector, useStore } from "react-redux";
 import { AppDispatch, RootState } from "../store";
-import { updateExercise, setExerciseVideos, updateExerciseCompleted } from "../store/routineSlice";
+import { updateExercise, setExerciseVideos, updateExerciseCompleted, setRoutineError } from "../store/routineSlice";
 import { addProgress } from "../store/progressSlice";
 import { ThunkError } from "../store/routineSlice";
 import { IExercise } from "../models/Exercise";
@@ -150,7 +150,7 @@ export default function useExerciseActions() {
       ).unwrap();
 
       if (markingComplete) {
-        await dispatch(
+        const progressResult = await dispatch(
           addProgress({
             sets: currentExercise.sets,
             reps: currentExercise.reps,
@@ -167,7 +167,18 @@ export default function useExerciseActions() {
             exerciseName: currentExercise.name,
             date: new Date(),
           })
-        ).unwrap();
+        );
+        if (addProgress.rejected.match(progressResult)) {
+          // Sin la entrada de progreso, el ejercicio marcado no contaría en el historial y volver a tocarlo lo
+          // desmarcaría. Se deshace la marca para que el usuario pueda reintentar.
+          await dispatch(updateExerciseCompleted({ routineId, dayId, exerciseId, completed: false }));
+          const status = progressResult.payload?.status;
+          if (status === 401) navigate("/login");
+          const message = "No se pudo guardar tu progreso. Vuelve a marcar el ejercicio como hecho.";
+          // La página de rutina y el modo entrenamiento muestran este aviso.
+          dispatch(setRoutineError(message));
+          throw { message, status } satisfies ThunkError;
+        }
 
         const freshRoutine = store.getState().routine.routines.find((r) => r._id.toString() === routineId);
         const freshDay = freshRoutine?.days.find((d) => d._id.toString() === dayId);
