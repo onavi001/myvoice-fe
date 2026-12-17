@@ -3,6 +3,7 @@ import { DocumentTextIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import Input from "../Input";
 import Button from "../Button";
 import { MAX_IMPORT_FILES, prepareRoutineImportFiles, validateImportFile } from "../../utils/routineImportFiles";
+import { TEXT_LIMITS } from "../../utils/textLimits";
 
 const FIELD_CLASS =
   "w-full min-h-12 px-4 py-3 bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#888] rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#252525] transition-colors touch-manipulation";
@@ -142,6 +143,7 @@ export default function RoutineAIImportSection({ disabled, onImport }: Props) {
         <Input
           id="import-routine-name"
           name="importName"
+          maxLength={TEXT_LIMITS.aiName}
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -156,6 +158,7 @@ export default function RoutineAIImportSection({ disabled, onImport }: Props) {
         </label>
         <textarea
           id="import-routine-notes"
+          maxLength={TEXT_LIMITS.aiNotes}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Ej: ignora secciones de nutrición, solo ejercicios"

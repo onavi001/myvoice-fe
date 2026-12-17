@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Input from "../Input";
 import TrainingProfileFields from "../training/TrainingProfileFields";
 import SessionPlanPreview from "./SessionPlanPreview";
+import { TEXT_LIMITS } from "../../utils/textLimits";
 
 export type BiologicalSex = "masculino" | "femenino";
 
@@ -126,6 +127,7 @@ export default function RoutineAIFormFields({ formData, onChange }: Props) {
       <FormField label="Nombre de la rutina" htmlFor="routine-ai-name">
         <Input
           name="name"
+          maxLength={TEXT_LIMITS.aiName}
           id="routine-ai-name"
           type="text"
           value={formData.name}
@@ -185,6 +187,7 @@ export default function RoutineAIFormFields({ formData, onChange }: Props) {
         <textarea
           id="routine-ai-notes"
           name="notes"
+          maxLength={TEXT_LIMITS.aiNotes}
           value={formData.notes}
           onChange={(e) => onChange("notes", e.target.value)}
           placeholder="Ej: evitar press de hombro, priorizar pierna"
