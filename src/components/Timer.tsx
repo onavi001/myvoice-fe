@@ -9,6 +9,13 @@ import HappyCoach from "./mascot/HappyCoach";
 const PREP_SECONDS = 10;
 /** Pitido cada segundo en los últimos N s (prep, serie, descanso). */
 const FINAL_SECONDS_BEEP = 5;
+/** Igual que el servidor. Un número mal escrito (100000) no debe construir millones de fases y colgar la app. */
+const MAX_SETS = 100;
+
+/** Series enteras entre 1 y MAX_SETS: el valor llega del campo que se está editando, sin validar. */
+function toSetCount(sets: number): number {
+  return Number.isFinite(sets) ? Math.min(MAX_SETS, Math.max(1, Math.floor(sets))) : 1;
+}
 
 type Segment = {
   phase: "prep" | "work" | "rest";
@@ -50,7 +57,14 @@ interface TimerProps {
   isActive: boolean;
 }
 
-export default function Timer({ sets, restTime, setDurationSeconds, onComplete, onStop, isActive }: TimerProps) {
+export default function Timer({
+  sets: rawSets,
+  restTime,
+  setDurationSeconds,
+  onComplete,
+  onStop,
+  isActive,
+}: TimerProps) {
   const [timer, setTimer] = useState<number | null>(null);
   const [totalTime, setTotalTime] = useState<number | null>(null);
   const [phase, setPhase] = useState<"prep" | "work" | "rest" | null>(null);
@@ -62,6 +76,7 @@ export default function Timer({ sets, restTime, setDurationSeconds, onComplete, 
   const completeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mountedRef = useRef(true);
 
+  const sets = toSetCount(rawSets);
   const perSetSeconds = setDurationSeconds != null && setDurationSeconds > 0 ? setDurationSeconds : 30;
 
   const clearTick = () => {
