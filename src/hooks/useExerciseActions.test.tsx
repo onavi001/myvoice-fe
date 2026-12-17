@@ -204,6 +204,32 @@ describe("useExerciseActions", () => {
       expect(localStorage.getItem("mv_plan_streak_r1")).toBeNull();
     });
 
+    it("si no se puede registrar el progreso, desmarca el ejercicio y avisa para reintentar", async () => {
+      apiClient.mockImplementation(async (url: string, init?: Init) => {
+        if (url === "/api/progress") throw Object.assign(new Error("Network"), { status: 0 });
+        return defaultResponder(url, init);
+      });
+      const { result, store, notifyDayComplete } = setup();
+      let thrown: unknown;
+      await act(async () => {
+        try {
+          await result.current.handleToggleCompleted("r1", "d1", "e2");
+        } catch (err) {
+          thrown = err;
+        }
+      });
+
+      expect(thrown).toMatchObject({ message: expect.stringMatching(/progreso/i) });
+      expect(calls("/api/exercises/e2", "PUT").map(([, init]) => JSON.parse(init.body))).toEqual([
+        { completed: true },
+        { completed: false },
+      ]);
+      expect(store.getState().routine.routines[0].days[0].exercises[1].completed).toBe(false);
+      expect(store.getState().routine.error).toMatch(/progreso/i);
+      expect(notifyDayComplete).not.toHaveBeenCalled();
+      expect(localStorage.getItem("mv_plan_streak_r1")).toBeNull();
+    });
+
     it("desmarcar no registra progreso ni avisa", async () => {
       const { result, store, notifyDayComplete } = setup();
       await act(() => result.current.handleToggleCompleted("r1", "d1", "e1"));

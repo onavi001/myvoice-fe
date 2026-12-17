@@ -96,6 +96,10 @@ const routineSlice = createSlice({
     clearRoutineError(state) {
       state.error = null;
     },
+    /** Aviso de una acción que no pasa por un thunk de rutinas (por ejemplo, registrar el progreso al marcar). */
+    setRoutineError(state, action: PayloadAction<string>) {
+      state.error = action.payload;
+    },
     clearCoachRoutineMarkers(state, action: PayloadAction<{ coachId: string }>) {
       for (const routine of state.routines) {
         if (routine.couchId === action.payload.coachId) {
@@ -256,5 +260,5 @@ const routineSlice = createSlice({
   },
 });
 
-export const { clearCoachRoutineMarkers, clearRoutineError } = routineSlice.actions;
+export const { clearCoachRoutineMarkers, clearRoutineError, setRoutineError } = routineSlice.actions;
 export default routineSlice.reducer;
