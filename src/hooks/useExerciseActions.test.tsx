@@ -165,6 +165,21 @@ describe("useExerciseActions", () => {
       expect(store.getState().progress.progress).toHaveLength(1);
     });
 
+    it("si se guardan los cambios pero no el progreso, avisa para volver a guardar", async () => {
+      apiClient.mockImplementation(async (url: string, init?: Init) => {
+        if (url === "/api/progress") throw Object.assign(new Error("Network"), { status: 0 });
+        return defaultResponder(url, init);
+      });
+      const { result, store } = setup();
+      await act(async () => {
+        await expect(result.current.handleSave("r1", "d1", "e2", { sets: 5 })).rejects.toMatchObject({
+          message: expect.stringMatching(/progreso/i),
+        });
+      });
+      expect(store.getState().routine.routines[0].days[0].exercises[1].sets).toBe(5);
+      expect(store.getState().routine.error).toMatch(/no se pudo registrar el progreso/i);
+    });
+
     it("cambiar solo el descanso no registra progreso", async () => {
       const { result } = setup();
       await act(() => result.current.handleSave("r1", "d1", "e2", { rest: "60" }));

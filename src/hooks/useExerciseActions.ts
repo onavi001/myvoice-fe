@@ -105,7 +105,7 @@ export default function useExerciseActions() {
 
       const validProgress = Object.keys(editData).filter((key) => key !== "rest");
       if (validProgress.length > 0) {
-        await dispatch(
+        const progressResult = await dispatch(
           addProgress({
             sets,
             reps,
@@ -122,7 +122,15 @@ export default function useExerciseActions() {
             dayName: day.dayName,
             exerciseName: currentExercise.name,
           })
-        ).unwrap();
+        );
+        if (addProgress.rejected.match(progressResult)) {
+          // Los cambios ya están guardados; solo falta la entrada del historial. Volver a guardar la crea.
+          const status = progressResult.payload?.status;
+          if (status === 401) navigate("/login");
+          const message = "Se guardaron los cambios, pero no se pudo registrar el progreso. Vuelve a guardar.";
+          dispatch(setRoutineError(message));
+          throw { message, status } satisfies ThunkError;
+        }
       }
     } catch (err) {
       const error = err as ThunkError;
