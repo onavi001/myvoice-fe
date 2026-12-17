@@ -4,7 +4,7 @@ import { RoutineData } from "../../models/Routine";
 import Input from "../Input";
 import { newTempId } from "../../utils/nativeMediaPicker";
 import { formatListField, parseListFieldInput } from "../../utils/listFieldInput";
-import { TEXT_LIMITS } from "../../utils/textLimits";
+import { ROUTINE_LIMITS, TEXT_LIMITS } from "../../utils/textLimits";
 
 const FIELD =
   "w-full min-h-11 px-3 py-2.5 bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#888] rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#252525] touch-manipulation";
@@ -95,7 +95,7 @@ export default function RoutineAIDraftEditor({ routine, onChange }: Props) {
 
   const addExercise = (dayId: string) => {
     const day = routine.days.find((d) => d._id === dayId);
-    if (!day) return;
+    if (!day || day.exercises.length >= ROUTINE_LIMITS.exercisesPerDay) return;
     const exercise: Exercise = {
       _id: newTempId(),
       name: "Nuevo ejercicio",
@@ -331,7 +331,8 @@ export default function RoutineAIDraftEditor({ routine, onChange }: Props) {
                   <button
                     type="button"
                     onClick={() => addExercise(day._id)}
-                    className="w-full min-h-11 flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#4A4A4A] text-sm text-[#34C759] font-medium active:bg-[#2A2A2A] touch-manipulation"
+                    disabled={day.exercises.length >= ROUTINE_LIMITS.exercisesPerDay}
+                    className="w-full min-h-11 flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#4A4A4A] text-sm text-[#34C759] font-medium active:bg-[#2A2A2A] touch-manipulation disabled:opacity-50"
                   >
                     <PlusIcon className="w-5 h-5" />
                     Agregar ejercicio

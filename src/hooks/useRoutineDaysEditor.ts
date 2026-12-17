@@ -7,6 +7,7 @@ import {
   groupExercisesByCircuit,
   type DayFormData,
 } from "../utils/routineFormData";
+import { ROUTINE_LIMITS } from "../utils/textLimits";
 
 type Options = {
   initialDays?: DayFormData[];
@@ -35,7 +36,7 @@ export function useRoutineDaysEditor({ initialDays = [], locked = false }: Optio
   );
 
   const handleAddDay = useCallback(() => {
-    editDays((draft) => [...draft, createEmptyDay(draft.length + 1)]);
+    editDays((draft) => (draft.length >= ROUTINE_LIMITS.days ? draft : [...draft, createEmptyDay(draft.length + 1)]));
   }, [editDays]);
 
   const handleDeleteDay = useCallback(
@@ -46,6 +47,7 @@ export function useRoutineDaysEditor({ initialDays = [], locked = false }: Optio
   const handleAddExercise = useCallback(
     (dayIndex: number) =>
       editDays((draft) => {
+        if (draft[dayIndex].exercises.length >= ROUTINE_LIMITS.exercisesPerDay) return;
         draft[dayIndex].exercises.push(createEmptyExercise());
       }),
     [editDays]

@@ -2,10 +2,23 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createEmptyDay, type DayFormData } from "../utils/routineFormData";
 import { useRoutineDaysEditor } from "./useRoutineDaysEditor";
+import { ROUTINE_LIMITS } from "../utils/textLimits";
 
 const initialDays = (): DayFormData[] => [{ ...createEmptyDay(1), _id: "d1", isOpen: false }];
 
 describe("useRoutineDaysEditor", () => {
+  it("no pasa de 60 días ni de 50 ejercicios por día (lo que acepta el servidor)", () => {
+    const days = Array.from({ length: 59 }, (_, i) => ({ ...createEmptyDay(i + 1), _id: `d${i}` }));
+    const { result } = renderHook(() => useRoutineDaysEditor({ initialDays: days }));
+
+    act(() => result.current.handleAddDay());
+    act(() => result.current.handleAddDay());
+    expect(result.current.days).toHaveLength(ROUTINE_LIMITS.days);
+
+    for (let i = 0; i < 51; i += 1) act(() => result.current.handleAddExercise(0));
+    expect(result.current.days[0].exercises).toHaveLength(ROUTINE_LIMITS.exercisesPerDay);
+  });
+
   it("no muta el estado anterior al editar", () => {
     const { result } = renderHook(() => useRoutineDaysEditor({ initialDays: initialDays() }));
     const before = result.current.days;
