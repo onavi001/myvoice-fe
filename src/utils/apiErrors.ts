@@ -24,7 +24,10 @@ export function normalizeApiErrorMessage(
   }
 
   if (status === 429 || raw.includes("RATE_LIMIT") || raw.includes("Demasiadas solicitudes")) {
-    return "Demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.";
+    // El servidor explica qué límite se alcanzó y cuándo volver (el mensual de IA, las búsquedas del día…):
+    // antes todos se mostraban como "espera unos minutos". El genérico queda para respuestas sin motivo.
+    const hasReason = raw && raw !== "Request failed" && !/too many requests|RATE_LIMIT/i.test(raw);
+    return hasReason ? raw : "Demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.";
   }
 
   if (status === 401) {
