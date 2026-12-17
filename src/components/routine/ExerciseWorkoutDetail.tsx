@@ -16,6 +16,7 @@ import { formatRest, numberFieldValue, parseRestSeconds, timerStartError } from 
 import ExerciseSecondaryActions from "./ExerciseSecondaryActions";
 import { getProgressionHint } from "../../utils/progression";
 import { primeTimerAudio } from "../../utils/shortBeep";
+import { TEXT_LIMITS } from "../../utils/textLimits";
 
 type Props = {
   exercise: IExercise;
@@ -270,6 +271,7 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
               </label>
               <Input
                 name="rest"
+                maxLength={TEXT_LIMITS.short}
                 id={fieldId("rest")}
                 value={currentExercise.rest ?? ""}
                 onChange={(e) => handleInputChange("rest", e.target.value)}
@@ -310,6 +312,7 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
             </label>
             <Textarea
               name="notes"
+              maxLength={TEXT_LIMITS.long}
               id={fieldId("notes")}
               value={currentExercise.notes ?? ""}
               onChange={(e) => handleInputChange("notes", e.target.value)}

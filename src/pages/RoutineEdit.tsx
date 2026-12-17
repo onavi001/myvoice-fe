@@ -14,6 +14,7 @@ import {
 } from "../components/routine/routineFormUi";
 import RetryButton from "../components/RetryButton";
 import { useRoutineEditController } from "../hooks/useRoutineEditController";
+import { TEXT_LIMITS } from "../utils/textLimits";
 
 const RoutineEdit: React.FC = () => {
   const {
@@ -107,6 +108,7 @@ const RoutineEdit: React.FC = () => {
             <Input
               id="routineName"
               name="routineName"
+              maxLength={TEXT_LIMITS.name}
               value={routineName}
               onChange={(e) => setRoutineName(e.target.value)}
               placeholder="Ejemplo: Rutina de Fuerza"

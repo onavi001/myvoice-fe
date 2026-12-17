@@ -13,6 +13,7 @@ import {
   ROUTINE_FORM_FOOTER_INNER,
 } from "../components/routine/routineFormUi";
 import { useRoutineFormController } from "../hooks/useRoutineFormController";
+import { TEXT_LIMITS } from "../utils/textLimits";
 
 const RoutineForm: React.FC = () => {
   const {
@@ -60,6 +61,7 @@ const RoutineForm: React.FC = () => {
             <Input
               id="routineName"
               name="routineName"
+              maxLength={TEXT_LIMITS.name}
               value={routineName}
               onChange={(e) => setRoutineName(e.target.value)}
               placeholder="Ejemplo: Rutina de Fuerza"

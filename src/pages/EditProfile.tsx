@@ -11,6 +11,7 @@ import Loader, { SmallLoader } from "../components/Loader";
 import { ArrowLeftIcon, CheckIcon } from "@heroicons/react/20/solid";
 import { PASSWORD_HINT, passwordRuleError } from "../utils/passwordRule";
 import DeleteAccountSection from "../components/profile/DeleteAccountSection";
+import { TEXT_LIMITS } from "../utils/textLimits";
 
 interface FormData {
   username: string;
@@ -196,6 +197,7 @@ export default function EditProfile() {
               <Input
                 id="profile-username"
                 name="username"
+                maxLength={TEXT_LIMITS.username}
                 value={formData.username}
                 onChange={handleChange}
                 placeholder="Tu nombre"
@@ -277,6 +279,7 @@ export default function EditProfile() {
               <Textarea
                 id="profile-bio"
                 name="bio"
+                maxLength={TEXT_LIMITS.bio}
                 value={formData.bio}
                 onChange={handleChange}
                 placeholder="Cuéntanos sobre ti..."
@@ -302,6 +305,7 @@ export default function EditProfile() {
                   <Input
                     id="profile-goals"
                     name="goals"
+                    maxLength={TEXT_LIMITS.goals}
                     value={formData.goals}
                     onChange={handleChange}
                     describedBy={user.coachId ? "profile-shared-notice" : undefined}
@@ -321,6 +325,7 @@ export default function EditProfile() {
                   <Textarea
                     id="profile-notes"
                     name="notes"
+                    maxLength={TEXT_LIMITS.long}
                     value={formData.notes}
                     onChange={handleChange}
                     describedBy={user.coachId ? "profile-shared-notice" : undefined}
