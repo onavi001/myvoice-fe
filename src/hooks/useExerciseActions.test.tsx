@@ -291,8 +291,10 @@ describe("useExerciseActions", () => {
     });
   });
 
-  it("handleSelectExercise reemplaza el ejercicio y borra sus videos", async () => {
-    const { result } = setup();
+  it("handleSelectExercise reemplaza el ejercicio y empieza sin videos, sin notas y sin marcar", async () => {
+    const routine = baseRoutine();
+    routine.days[0].exercises[1] = exercise("e2", { completed: true, notes: "Codo molesto en press" });
+    const { result, store } = setup(routine);
     await act(() =>
       result.current.handleSelectExercise("r1", "d1", "e2", { name: "Fondos", muscleGroup: ["tríceps"], reps: 12 })
     );
@@ -306,7 +308,14 @@ describe("useExerciseActions", () => {
       rest: "90",
       tips: [],
       muscleGroup: ["tríceps"],
+      notes: "",
+      completed: false,
       videos: [],
+    });
+    expect(store.getState().routine.routines[0].days[0].exercises[1]).toMatchObject({
+      name: "Fondos",
+      notes: "",
+      completed: false,
     });
   });
 

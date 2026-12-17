@@ -281,6 +281,9 @@ export default function useExerciseActions() {
             rest: selectedExercise.rest ?? exercise.rest,
             tips: selectedExercise.tips ?? exercise.tips,
             muscleGroup: selectedExercise.muscleGroup ?? exercise.muscleGroup,
+            // Es otro ejercicio: las notas y la marca de hecho eran del anterior.
+            notes: "",
+            completed: false,
             videos: [],
           },
         })
