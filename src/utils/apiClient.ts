@@ -16,9 +16,12 @@ type ApiEnvelope<T> = {
 
 type RequestOptions = RequestInit & {
   auth?: boolean;
-  /** Aborta la petición tras N ms (útil para IA / importación). */
+  /** Aborta la petición tras N ms (para IA / importación, más que el valor por defecto). */
   timeoutMs?: number;
 };
+
+/** Tiempo límite de las peticiones que no indican otro; el backend corta antes sus propias esperas (55 s). */
+export const DEFAULT_TIMEOUT_MS = 60_000;
 
 const RAW_API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim() || "";
 const DEFAULT_API_BASE_URL = "https://myvoice-be.vercel.app";
@@ -73,8 +76,14 @@ export async function apiClient<T>(url: string, options: RequestOptions = {}): P
     finalHeaders.set("Authorization", `Bearer ${token}`);
   }
 
-  const controller = timeoutMs != null ? new AbortController() : undefined;
-  const timeoutId = timeoutMs != null ? window.setTimeout(() => controller?.abort(), timeoutMs) : undefined;
+  // Siempre hay tiempo límite: con mala señal fetch puede quedarse esperando minutos y la pantalla, cargando.
+  // La señal del que llama también cancela.
+  const controller = new AbortController();
+  const callerSignal = rest.signal;
+  const abortFromCaller = () => controller.abort();
+  if (callerSignal?.aborted) controller.abort();
+  else callerSignal?.addEventListener("abort", abortFromCaller, { once: true });
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs ?? DEFAULT_TIMEOUT_MS);
 
   // El tiempo límite cubre también la lectura del cuerpo: con mala señal las cabeceras pueden llegar y el
   // cuerpo quedarse a medias.
@@ -84,7 +93,7 @@ export async function apiClient<T>(url: string, options: RequestOptions = {}): P
     response = await fetch(resolveApiUrl(url), {
       ...rest,
       headers: finalHeaders,
-      signal: controller?.signal ?? rest.signal,
+      signal: controller.signal,
     });
     payload = await readPayload(response);
   } catch (fetchError) {
@@ -96,7 +105,8 @@ export async function apiClient<T>(url: string, options: RequestOptions = {}): P
         : { message: NETWORK_ERROR_MESSAGE, status: undefined, code: NETWORK_ERROR_CODE }
     ) as ApiError;
   } finally {
-    if (timeoutId != null) window.clearTimeout(timeoutId);
+    window.clearTimeout(timeoutId);
+    callerSignal?.removeEventListener("abort", abortFromCaller);
   }
 
   if (!response.ok) {
