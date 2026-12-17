@@ -12,4 +12,7 @@ export const TEXT_LIMITS = {
   username: 80,
   bio: 2000,
   goals: 2000,
+  /** Nombre y notas que se mandan a la IA (el nombre recibe después " (objetivo)"). */
+  aiName: 120,
+  aiNotes: 1000,
 } as const;

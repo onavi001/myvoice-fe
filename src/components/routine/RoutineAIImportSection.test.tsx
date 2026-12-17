@@ -19,6 +19,12 @@ const listedFiles = () =>
 describe("RoutineAIImportSection", () => {
   afterEach(cleanup);
 
+  it("el nombre y las notas no pasan del máximo que acepta el servidor", () => {
+    renderSection();
+    expect(screen.getByLabelText("Nombre (opcional)").getAttribute("maxlength")).toBe("120");
+    expect(screen.getByLabelText("Notas para la IA (opcional)").getAttribute("maxlength")).toBe("1000");
+  });
+
   it("acepta un .TXT en mayúsculas aunque el sistema no diga su tipo", async () => {
     const { onImport, user, input } = renderSection();
     await user.upload(input, txt("RUTINA.TXT", "Lunes: sentadilla 4x8", ""));

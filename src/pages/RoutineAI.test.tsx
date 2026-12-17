@@ -139,6 +139,12 @@ describe("RoutineAI", () => {
     expect(getUsageCount("aiGenerate")).toBe(1);
   });
 
+  it("el nombre y las notas no pasan del máximo que acepta el servidor", async () => {
+    renderPage();
+    expect((await screen.findByLabelText("Nombre de la rutina")).getAttribute("maxlength")).toBe("120");
+    expect(document.getElementById("routine-ai-notes")?.getAttribute("maxlength")).toBe("1000");
+  });
+
   it("no reescribe el perfil al abrir la página", async () => {
     renderPage();
     await waitFor(() => expect(screen.getByLabelText("Altura (cm)")).toHaveProperty("value", "162"));
