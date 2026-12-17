@@ -86,4 +86,44 @@ describe("apiClient", () => {
       status: 408,
     });
   });
+
+  /** fetch que no responde hasta que se aborta, como con mala señal. */
+  const hangUntilAborted = () =>
+    vi.spyOn(globalThis, "fetch").mockImplementation(
+      (_url, init) =>
+        new Promise((_resolve, reject) => {
+          (init as RequestInit).signal?.addEventListener("abort", () =>
+            reject(new DOMException("aborted", "AbortError"))
+          );
+        })
+    );
+
+  it("sin tiempo límite propio, una petición colgada termina con el aviso de que tardó demasiado", async () => {
+    vi.useFakeTimers();
+    try {
+      hangUntilAborted();
+      const result = apiClient("/api/routines", { auth: false });
+      const outcome = expect(result).rejects.toEqual({ message: "La solicitud tardó demasiado tiempo", status: 408 });
+      await vi.advanceTimersByTimeAsync(60_000);
+      await outcome;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("la señal del que llama sigue cancelando la petición", async () => {
+    hangUntilAborted();
+    const controller = new AbortController();
+    const result = apiClient("/api/routines/session-plan", { auth: false, signal: controller.signal });
+    controller.abort();
+    await expect(result).rejects.toMatchObject({ status: 408 });
+  });
+
+  it("con tiempo límite propio, la señal del que llama también cancela", async () => {
+    hangUntilAborted();
+    const controller = new AbortController();
+    const result = apiClient("/api/routines/generate", { auth: false, timeoutMs: 90_000, signal: controller.signal });
+    controller.abort();
+    await expect(result).rejects.toMatchObject({ status: 408 });
+  });
 });
