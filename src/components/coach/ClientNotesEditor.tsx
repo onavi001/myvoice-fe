@@ -3,6 +3,7 @@ import { PencilIcon, CheckIcon, XMarkIcon } from "@heroicons/react/20/solid";
 import { IUser } from "../../models/Users";
 import Button from "../Button";
 import { SmallLoader } from "../Loader";
+import { TEXT_LIMITS } from "../../utils/textLimits";
 
 type Props = {
   client: IUser;
@@ -66,6 +67,7 @@ export default function ClientNotesEditor({ client, saving, onSave }: Props) {
             <input
               type="text"
               value={goals}
+              maxLength={TEXT_LIMITS.goals}
               onChange={(e) => setGoals(e.target.value)}
               aria-describedby={sharedNoticeId}
               placeholder="Ej. ganar fuerza, perder peso"
@@ -76,6 +78,7 @@ export default function ClientNotesEditor({ client, saving, onSave }: Props) {
             <span className="text-xs text-[#888]">Notas</span>
             <textarea
               value={notes}
+              maxLength={TEXT_LIMITS.long}
               onChange={(e) => setNotes(e.target.value)}
               aria-describedby={sharedNoticeId}
               rows={3}

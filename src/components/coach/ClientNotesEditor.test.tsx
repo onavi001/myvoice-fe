@@ -21,6 +21,13 @@ describe("ClientNotesEditor", () => {
     expect(screen.queryByText("Notas del coach")).toBeNull();
   });
 
+  it("objetivos y notas no pasan del máximo que acepta el servidor", async () => {
+    render(<ClientNotesEditor client={client} onSave={vi.fn(async () => {})} />);
+    await userEvent.click(screen.getByRole("button", { name: "Editar" }));
+    expect(screen.getByRole("textbox", { name: "Objetivos" }).getAttribute("maxlength")).toBe("2000");
+    expect(screen.getByRole("textbox", { name: "Notas" }).getAttribute("maxlength")).toBe("4000");
+  });
+
   it("el botón de cancelar tiene nombre y descarta los cambios", async () => {
     render(<ClientNotesEditor client={client} onSave={vi.fn(async () => {})} />);
     await userEvent.click(screen.getByRole("button", { name: "Editar" }));
