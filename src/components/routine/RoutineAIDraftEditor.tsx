@@ -4,6 +4,7 @@ import { RoutineData } from "../../models/Routine";
 import Input from "../Input";
 import { newTempId } from "../../utils/nativeMediaPicker";
 import { formatListField, parseListFieldInput } from "../../utils/listFieldInput";
+import { TEXT_LIMITS } from "../../utils/textLimits";
 
 const FIELD =
   "w-full min-h-11 px-3 py-2.5 bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#888] rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#252525] touch-manipulation";
@@ -146,6 +147,7 @@ export default function RoutineAIDraftEditor({ routine, onChange }: Props) {
         <Input
           id="draft-routine-name"
           name="draftRoutineName"
+          maxLength={TEXT_LIMITS.name}
           type="text"
           value={routine.name}
           onChange={(e) => updateRoutine({ name: e.target.value })}
@@ -188,6 +190,7 @@ export default function RoutineAIDraftEditor({ routine, onChange }: Props) {
                   <Input
                     id={`dayName-${day._id}`}
                     name={`dayName-${day._id}`}
+                    maxLength={TEXT_LIMITS.name}
                     type="text"
                     value={day.dayName}
                     onChange={(e) => updateDay(day._id, { dayName: e.target.value })}
@@ -226,6 +229,7 @@ export default function RoutineAIDraftEditor({ routine, onChange }: Props) {
                   </label>
                   <textarea
                     id={`notes-${day._id}`}
+                    maxLength={TEXT_LIMITS.long}
                     value={day.explanation}
                     onChange={(e) => updateDay(day._id, { explanation: e.target.value })}
                     rows={2}
@@ -257,6 +261,7 @@ export default function RoutineAIDraftEditor({ routine, onChange }: Props) {
                         <Input
                           id={`ex-name-${ex._id}`}
                           name={`ex-name-${ex._id}`}
+                          maxLength={TEXT_LIMITS.name}
                           type="text"
                           value={ex.name}
                           onChange={(e) => updateExercise(day._id, ex._id, { name: e.target.value })}

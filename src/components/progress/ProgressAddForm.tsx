@@ -7,6 +7,7 @@ import Input from "../Input";
 import Loader from "../Loader";
 import { numberFieldValue } from "../../utils/exerciseFields";
 import type { ProgressFormData, ProgressFormErrors } from "../../utils/progressViewData";
+import { TEXT_LIMITS } from "../../utils/textLimits";
 
 interface ProgressAddFormProps {
   showAddForm: boolean;
@@ -184,6 +185,7 @@ export default function ProgressAddForm({
                 <textarea
                   id={fieldId("notes")}
                   value={newProgress.notes}
+                  maxLength={TEXT_LIMITS.long}
                   onChange={(e) => onChange("notes", e.target.value)}
                   className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-16 resize-none focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                 />

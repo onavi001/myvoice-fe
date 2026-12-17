@@ -11,6 +11,7 @@ import gymAI from "/gymAI.png";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import InstallPrompt from "../components/InstallPrompt";
 import { PASSWORD_HINT, passwordRuleError } from "../utils/passwordRule";
+import { TEXT_LIMITS } from "../utils/textLimits";
 
 /**
  * Ruta interna a la que volver tras entrar. La ruta protegida guarda la `location` completa
@@ -139,6 +140,7 @@ export default function Login() {
               {isRegister && (
                 <Input
                   name="username"
+                  maxLength={TEXT_LIMITS.username}
                   type="text"
                   placeholder="Nombre de usuario"
                   autoComplete="nickname"

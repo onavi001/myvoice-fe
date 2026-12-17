@@ -6,6 +6,7 @@ import Button from "../Button";
 import RoutineExerciseForm, { ExerciseFormData } from "./RoutineExerciseForm";
 import { circuitCardStyle, ROUTINE_ACTION_BTN, ROUTINE_ACTION_ROW } from "./routineFormUi";
 import { formatListField } from "../../utils/listFieldInput";
+import { TEXT_LIMITS } from "../../utils/textLimits";
 
 interface DayLike {
   _id: string;
@@ -112,6 +113,7 @@ export default function RoutineDayCard(props: Props) {
                 <Input
                   id={fieldId("dayName")}
                   name={`dayName-${dayIndex}`}
+                  maxLength={TEXT_LIMITS.name}
                   value={day.dayName}
                   onChange={(e) => handleDayChange(dayIndex, "dayName", e.target.value)}
                   placeholder={`Día ${dayIndex + 1}`}
@@ -157,6 +159,7 @@ export default function RoutineDayCard(props: Props) {
                 <Input
                   id={fieldId("explanation")}
                   name={`explanation-${dayIndex}`}
+                  maxLength={TEXT_LIMITS.long}
                   value={day.explanation}
                   onChange={(e) => handleDayChange(dayIndex, "explanation", e.target.value)}
                   placeholder="Notas sobre el día"

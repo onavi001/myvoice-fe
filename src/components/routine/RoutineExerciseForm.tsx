@@ -9,6 +9,7 @@ import Textarea from "../Textarea";
 import { formatListField } from "../../utils/listFieldInput";
 
 import type { ExerciseFormData } from "../../utils/routineFormData";
+import { TEXT_LIMITS } from "../../utils/textLimits";
 
 export type { ExerciseFormData };
 
@@ -94,6 +95,7 @@ const RoutineExerciseForm = memo(
                   <Input
                     id={`exerciseName-${exercise._id}`}
                     name={`exerciseName-${exercise._id}`}
+                    maxLength={TEXT_LIMITS.name}
                     value={exercise.name}
                     onChange={(e) => onChange(dayIndex, exercise._id, "name", e.target.value)}
                     placeholder="Nombre del ejercicio"
@@ -211,6 +213,7 @@ const RoutineExerciseForm = memo(
                   <Input
                     id={`rest-${exercise._id}`}
                     name={`rest-${exercise._id}`}
+                    maxLength={TEXT_LIMITS.short}
                     type="number"
                     value={exercise.rest}
                     onChange={(e) => onChange(dayIndex, exercise._id, "rest", e.target.value)}
@@ -225,6 +228,7 @@ const RoutineExerciseForm = memo(
                   <Textarea
                     id={`notes-${exercise._id}`}
                     name={`notes-${exercise._id}`}
+                    maxLength={TEXT_LIMITS.long}
                     value={exercise.notes || ""}
                     onChange={(e) => onChange(dayIndex, exercise._id, "notes", e.target.value)}
                     disabled={isCoachRestricted}

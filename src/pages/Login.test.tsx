@@ -77,6 +77,12 @@ describe("Login", () => {
     expect(autocomplete("Contraseña")).toBe("new-password");
   });
 
+  it("el nombre de usuario no pasa del máximo que acepta el servidor", async () => {
+    renderLogin();
+    await userEvent.click(screen.getByRole("button", { name: "¿No tienes cuenta? Regístrate" }));
+    expect(screen.getByPlaceholderText("Nombre de usuario").getAttribute("maxlength")).toBe("80");
+  });
+
   it("inicia sesión y entra a /home", async () => {
     const store = renderLogin();
     await type("Correo electrónico", "ana@example.com");

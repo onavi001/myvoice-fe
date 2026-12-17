@@ -16,6 +16,7 @@ import ExerciseSecondaryActions from "./ExerciseSecondaryActions";
 import Timer from "../Timer";
 import { getProgressionHint } from "../../utils/progression";
 import { primeTimerAudio } from "../../utils/shortBeep";
+import { TEXT_LIMITS } from "../../utils/textLimits";
 
 export default function ExerciseCard({
   exercise,
@@ -274,6 +275,7 @@ export default function ExerciseCard({
                 </label>
                 <Input
                   name="rest"
+                  maxLength={TEXT_LIMITS.short}
                   id={fieldId("rest")}
                   value={currentExercise.rest || ""}
                   onChange={(e) => handleInputChange("rest", e.target.value)}
@@ -313,6 +315,7 @@ export default function ExerciseCard({
               </label>
               <Textarea
                 name="notes"
+                maxLength={TEXT_LIMITS.long}
                 id={fieldId("notes")}
                 value={currentExercise.notes || ""}
                 onChange={(e) => handleInputChange("notes", e.target.value)}

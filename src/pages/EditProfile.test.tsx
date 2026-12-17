@@ -182,6 +182,12 @@ describe("EditProfile", () => {
     expect(field("oldPassword").getAttribute("autocomplete")).toBe("current-password");
   });
 
+  it("no deja escribir más de lo que acepta el servidor", () => {
+    renderPage();
+    expect(field("username").getAttribute("maxlength")).toBe("80");
+    expect(field("bio").getAttribute("maxlength")).toBe("2000");
+  });
+
   it("el mismo correo con otras mayúsculas o espacios no pide la contraseña", async () => {
     renderPage();
     await setField("email", " ANA@example.com ");

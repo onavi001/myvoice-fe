@@ -18,6 +18,7 @@ interface InputProps {
   step?: string | number;
   inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   autoComplete?: string;
+  maxLength?: number;
   /** id del texto que explica el campo. */
   describedBy?: string;
 }
@@ -40,6 +41,7 @@ const Input: React.FC<InputProps> = ({
   step,
   inputMode,
   autoComplete,
+  maxLength,
   describedBy,
 }) => {
   return (
@@ -58,6 +60,7 @@ const Input: React.FC<InputProps> = ({
       disabled={disabled}
       min={min}
       max={max}
+      maxLength={maxLength}
       step={step}
       inputMode={inputMode}
       autoComplete={autoComplete}

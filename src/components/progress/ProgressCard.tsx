@@ -8,6 +8,7 @@ import Loader from "../Loader";
 import { numberFieldValue } from "../../utils/exerciseFields";
 import { ProgressData } from "../../models/Progress";
 import type { ProgressEditData } from "../../utils/progressViewData";
+import { TEXT_LIMITS } from "../../utils/textLimits";
 
 interface ProgressCardProps {
   entry: ProgressData;
@@ -179,6 +180,7 @@ const ProgressCard = React.memo(
                 <textarea
                   id={fieldId("notes")}
                   value={currentEntry.notes || ""}
+                  maxLength={TEXT_LIMITS.long}
                   onChange={(e) => handleEditChange(cardKey, "notes", e.target.value)}
                   className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-16 resize-none focus:ring-2 focus:ring-[#E0E0E0] transition-all"
                 />
