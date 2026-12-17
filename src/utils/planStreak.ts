@@ -37,6 +37,8 @@ export function applyPlanSession(
   weekKey: string
 ): { advanced: boolean; usedGrace: boolean } {
   if (dayCount === 0) return { advanced: false, usedGrace: false };
+  // Si la rutina perdió días desde la última sesión, el día que tocaba puede ya no existir: se sigue por el ciclo.
+  cursor.nextDayIndex = ((cursor.nextDayIndex % dayCount) + dayCount) % dayCount;
 
   const lastCountedIndex = (cursor.nextDayIndex - 1 + dayCount) % dayCount;
   if (cursor.streak > 0 && dayCount > 1 && dayIndex === lastCountedIndex) {

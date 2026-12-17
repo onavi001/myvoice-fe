@@ -145,6 +145,19 @@ describe("applyPlanSession", () => {
     expect(cursor.streak).toBe(3);
   });
 
+  it("si se quitó el día que tocaba, el primer día de la rutina sigue la racha sin gastar la gracia", () => {
+    // Rutina de 4 días con la racha esperando el día 4; luego se borra ese día y quedan 3.
+    const cursor: PlanStreakCursor = { streak: 3, nextDayIndex: 3, graceWeekKey: null };
+    expect(applyPlanSession(cursor, 3, 0, "2026-W23")).toEqual({ advanced: true, usedGrace: false });
+    expect(cursor).toEqual({ streak: 4, nextDayIndex: 1, graceWeekKey: null });
+  });
+
+  it("si se quitó el día que tocaba, repetir el último día contado no suma", () => {
+    const cursor: PlanStreakCursor = { streak: 3, nextDayIndex: 3, graceWeekKey: null };
+    expect(applyPlanSession(cursor, 3, 2, "2026-W23")).toEqual({ advanced: false, usedGrace: false });
+    expect(cursor.streak).toBe(3);
+  });
+
   it("no hace nada con rutinas vacías", () => {
     const cursor = fresh();
     expect(applyPlanSession(cursor, 0, 0, "2026-W23")).toEqual({ advanced: false, usedGrace: false });
