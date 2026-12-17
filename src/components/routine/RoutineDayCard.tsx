@@ -6,7 +6,7 @@ import Button from "../Button";
 import RoutineExerciseForm, { ExerciseFormData } from "./RoutineExerciseForm";
 import { circuitCardStyle, ROUTINE_ACTION_BTN, ROUTINE_ACTION_ROW } from "./routineFormUi";
 import { formatListField } from "../../utils/listFieldInput";
-import { TEXT_LIMITS } from "../../utils/textLimits";
+import { ROUTINE_LIMITS, TEXT_LIMITS } from "../../utils/textLimits";
 
 interface DayLike {
   _id: string;
@@ -232,7 +232,12 @@ export default function RoutineDayCard(props: Props) {
                 variant="secondary"
                 type="button"
                 onClick={() => handleAddExercise(dayIndex)}
-                disabled={isCoachRestricted}
+                disabled={isCoachRestricted || day.exercises.length >= ROUTINE_LIMITS.exercisesPerDay}
+                title={
+                  day.exercises.length >= ROUTINE_LIMITS.exercisesPerDay
+                    ? `Máximo ${ROUTINE_LIMITS.exercisesPerDay} ejercicios por día`
+                    : undefined
+                }
                 data-testid="add-exercise"
                 className={`${ROUTINE_ACTION_BTN} bg-[#66BB6A] text-black hover:bg-[#4CAF50] border border-[#4CAF50] flex items-center justify-center gap-1.5 disabled:opacity-75`}
               >

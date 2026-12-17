@@ -13,7 +13,7 @@ import {
   ROUTINE_FORM_FOOTER_INNER,
 } from "../components/routine/routineFormUi";
 import { useRoutineFormController } from "../hooks/useRoutineFormController";
-import { TEXT_LIMITS } from "../utils/textLimits";
+import { ROUTINE_LIMITS, TEXT_LIMITS } from "../utils/textLimits";
 
 const RoutineForm: React.FC = () => {
   const {
@@ -101,11 +101,15 @@ const RoutineForm: React.FC = () => {
             variant="secondary"
             type="button"
             onClick={handleAddDay}
+            disabled={days.length >= ROUTINE_LIMITS.days}
             className={`${ROUTINE_ACTION_BTN} bg-[#42A5F5] text-black hover:bg-[#1E88E5] border border-[#1E88E5] flex items-center justify-center gap-1.5 disabled:opacity-75`}
             data-testid="add-day"
           >
             <PlusIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" /> Agregar día
           </Button>
+          {days.length >= ROUTINE_LIMITS.days && (
+            <p className="text-xs text-[#B0B0B0] text-center">Máximo {ROUTINE_LIMITS.days} días por rutina</p>
+          )}
 
           <div className={ROUTINE_FORM_FOOTER}>
             <div className={ROUTINE_FORM_FOOTER_INNER}>

@@ -16,3 +16,9 @@ export const TEXT_LIMITS = {
   aiName: 120,
   aiNotes: 1000,
 } as const;
+
+/** Tamaño máximo de una rutina que acepta el servidor. */
+export const ROUTINE_LIMITS = {
+  days: 60,
+  exercisesPerDay: 50,
+} as const;
