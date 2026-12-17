@@ -141,6 +141,7 @@ export default function Login() {
                   name="username"
                   type="text"
                   placeholder="Nombre de usuario"
+                  autoComplete="nickname"
                   value={formData.username}
                   onChange={handleChange}
                   className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-white placeholder-[#B0B0B0] rounded-md p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:border-transparent"
@@ -151,6 +152,7 @@ export default function Login() {
                 name="email"
                 type="email"
                 placeholder="Correo electrónico"
+                autoComplete="email"
                 value={formData.email}
                 onChange={handleChange}
                 className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-white placeholder-[#B0B0B0] rounded-md p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:border-transparent"
@@ -160,6 +162,7 @@ export default function Login() {
                 name="password"
                 type="password"
                 placeholder="Contraseña"
+                autoComplete={isRegister ? "new-password" : "current-password"}
                 value={formData.password}
                 onChange={handleChange}
                 className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-white placeholder-[#B0B0B0] rounded-md p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:border-transparent"

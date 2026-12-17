@@ -218,6 +218,7 @@ export default function EditProfile() {
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="tu@correo.com"
+                autoComplete="email"
                 className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-4 text-base focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors"
               />
               {formErrors.email && (
@@ -237,6 +238,7 @@ export default function EditProfile() {
                 value={formData.password}
                 onChange={handleChange}
                 placeholder="Nueva contraseña"
+                autoComplete="new-password"
                 className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-4 text-base focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors"
               />
               <p className="text-xs text-[#B0B0B0] mt-1">{PASSWORD_HINT}</p>
@@ -258,6 +260,7 @@ export default function EditProfile() {
                   value={formData.oldPassword}
                   onChange={handleChange}
                   placeholder="Contraseña actual"
+                  autoComplete="current-password"
                   className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-4 text-base focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] transition-colors"
                 />
                 {formErrors.oldPassword && (

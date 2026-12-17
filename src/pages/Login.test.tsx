@@ -66,6 +66,17 @@ describe("Login", () => {
   });
   afterEach(cleanup);
 
+  it("indica al gestor de contraseñas qué es cada campo", async () => {
+    renderLogin();
+    const autocomplete = (placeholder: string) => screen.getByPlaceholderText(placeholder).getAttribute("autocomplete");
+    expect(autocomplete("Correo electrónico")).toBe("email");
+    expect(autocomplete("Contraseña")).toBe("current-password");
+
+    await userEvent.click(screen.getByRole("button", { name: "¿No tienes cuenta? Regístrate" }));
+    expect(autocomplete("Nombre de usuario")).toBe("nickname");
+    expect(autocomplete("Contraseña")).toBe("new-password");
+  });
+
   it("inicia sesión y entra a /home", async () => {
     const store = renderLogin();
     await type("Correo electrónico", "ana@example.com");

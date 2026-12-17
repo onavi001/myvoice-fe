@@ -295,6 +295,8 @@ const Admin: React.FC = () => {
                           name="email"
                           id={`admin-email-${user._id}`}
                           type="email"
+                          // Es el correo de otra cuenta: el navegador no debe proponer el del admin.
+                          autoComplete="off"
                           value={editData[user._id]?.email ?? user.email}
                           onChange={(e) => handleEditChange(user._id, "email", e.target.value)}
                           className="w-full bg-[#2D2D2D] border border-[#3A3A3A] text-[#E0E0E0] rounded-lg p-1.5 sm:p-2 text-xs sm:text-sm h-8 sm:h-auto focus:ring-2 focus:ring-[#E0E0E0] transition-all"
