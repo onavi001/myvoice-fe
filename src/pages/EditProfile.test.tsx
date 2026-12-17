@@ -174,6 +174,14 @@ describe("EditProfile", () => {
     expect(sentBody()).not.toHaveProperty("password");
   });
 
+  it("indica al gestor de contraseñas qué es cada campo", async () => {
+    renderPage();
+    await setField("password", "Nueva#2026");
+    expect(field("email").getAttribute("autocomplete")).toBe("email");
+    expect(field("password").getAttribute("autocomplete")).toBe("new-password");
+    expect(field("oldPassword").getAttribute("autocomplete")).toBe("current-password");
+  });
+
   it("el mismo correo con otras mayúsculas o espacios no pide la contraseña", async () => {
     renderPage();
     await setField("email", " ANA@example.com ");
