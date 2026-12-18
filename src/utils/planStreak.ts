@@ -252,8 +252,10 @@ export function updatePlanStreakOnSessionComplete(
 
 export function getNextPlannedDayLabel(routine: RoutineData): string {
   const state = loadPlanStreakState(routine._id.toString());
-  const day = routine.days[state.nextDayIndex];
-  return day?.dayName || `Día ${state.nextDayIndex + 1}`;
+  const count = routine.days.length;
+  // Si la rutina perdió días, el que tocaba puede ya no existir: se sigue por el ciclo, como en applyPlanSession.
+  const index = count > 0 ? ((state.nextDayIndex % count) + count) % count : 0;
+  return routine.days[index]?.dayName || `Día ${index + 1}`;
 }
 
 export function resetPlanStreak(routineId: string) {
