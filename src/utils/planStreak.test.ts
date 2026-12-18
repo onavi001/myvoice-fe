@@ -4,6 +4,7 @@ import {
   applyPlanSession,
   computeActivityStreaks,
   computeCalendarDayStreak,
+  getNextPlannedDayLabel,
   isoWeekKey,
   loadPlanStreakState,
   updatePlanStreakOnSessionComplete,
@@ -162,5 +163,24 @@ describe("applyPlanSession", () => {
     const cursor = fresh();
     expect(applyPlanSession(cursor, 0, 0, "2026-W23")).toEqual({ advanced: false, usedGrace: false });
     expect(cursor.streak).toBe(0);
+  });
+});
+
+describe("getNextPlannedDayLabel", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("si se quitó el día que tocaba, muestra el siguiente del ciclo", () => {
+    const named = (names: string[]) =>
+      ({
+        _id: "r1",
+        days: names.map((dayName, i) => ({ _id: `d${i}`, dayName, exercises: [] })),
+      }) as unknown as RoutineData;
+    localStorage.setItem(
+      "mv_plan_streak_r1",
+      JSON.stringify({ streak: 3, nextDayIndex: 3, graceWeekKey: null, completionLog: [] })
+    );
+
+    expect(getNextPlannedDayLabel(named(["Pierna", "Empuje", "Tirón", "Core"]))).toBe("Core");
+    expect(getNextPlannedDayLabel(named(["Pierna", "Empuje", "Tirón"]))).toBe("Pierna");
   });
 });
