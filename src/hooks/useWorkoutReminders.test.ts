@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const native = { isNative: true };
 vi.mock("@capacitor/core", () => ({ Capacitor: { isNativePlatform: () => native.isNative } }));
 
-type Scheduled = { id: number; schedule: Record<string, unknown> };
+type Scheduled = { id: number; schedule: Record<string, unknown>; isExactNotification?: boolean };
 const plugin = {
   permission: "granted" as "granted" | "denied",
   scheduled: [] as Scheduled[],
@@ -44,6 +44,14 @@ describe("useWorkoutReminders", () => {
       { on: { weekday: 6, hour: 7, minute: 30 }, allowWhileIdle: true },
     ]);
     expect(result.current.status).toBe("Recordatorios activos: Lun, Mié y Vie.");
+  });
+
+  it("programa alarmas inexactas: el plugin abriría los ajustes de Alarmas y recordatorios si pidiera exactas", async () => {
+    const { result } = renderHook(() => useWorkoutReminders());
+    await act(() => result.current.toggleEnabled(true));
+
+    expect(plugin.scheduled).toHaveLength(3);
+    expect(plugin.scheduled.every((n) => n.isExactNotification === false)).toBe(true);
   });
 
   it("si se niega el permiso, el interruptor vuelve a apagado y se recuerda apagado", async () => {

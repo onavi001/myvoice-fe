@@ -48,6 +48,9 @@ async function scheduleWeekly(hour: number, minute: number, askPermission: boole
       title: "My Voice",
       body: w.title,
       schedule: { on: { weekday: w.weekday, hour, minute }, allowWhileIdle: true },
+      // Exacta (el valor por defecto desde el plugin 8.3) abriría los ajustes de "Alarmas y recordatorios" de
+      // Android al activar los recordatorios. Unos minutos de margen no importan para un recordatorio.
+      isExactNotification: false,
     })),
   });
   return null;

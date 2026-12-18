@@ -24,6 +24,8 @@ async function notifyNativeAssignment(assignment: CoachAssignmentNotice) {
           title: "Nueva rutina de tu coach",
           body: body.slice(0, 180),
           schedule: { at: new Date(Date.now() + 500) },
+          // Exacta (el valor por defecto desde el plugin 8.3) abriría los ajustes del sistema al entrar en la app.
+          isExactNotification: false,
         },
       ],
     });
