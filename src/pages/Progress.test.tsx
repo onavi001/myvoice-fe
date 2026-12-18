@@ -133,7 +133,8 @@ function deferred() {
 
 /** Abre el día de hoy en el historial y la tarjeta del ejercicio. */
 async function openEntry(name: string) {
-  const day = screen.getAllByRole("button", { name: /Hoy.*registros?/ }).at(-1)!;
+  const days = screen.getAllByRole("button", { name: /Hoy.*registros?/ });
+  const day = days[days.length - 1];
   if (day.getAttribute("aria-expanded") !== "true") await userEvent.click(day);
   await userEvent.click(screen.getByRole("button", { name: new RegExp(name), expanded: false }));
 }

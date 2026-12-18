@@ -90,7 +90,8 @@ function renderWithStore(ui: React.ReactNode) {
 }
 
 const numberField = (name: string) => screen.getByRole("spinbutton", { name }) as HTMLInputElement;
-const sentBody = () => JSON.parse((apiClient.mock.calls.at(-1) as [string, { body: string }])[1].body);
+const sentBody = () =>
+  JSON.parse((apiClient.mock.calls[apiClient.mock.calls.length - 1] as [string, { body: string }])[1].body);
 
 beforeEach(() => {
   apiClient.mockReset();
