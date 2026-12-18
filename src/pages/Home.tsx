@@ -33,7 +33,7 @@ export default function Home() {
 
   const titleVariants = {
     hidden: { opacity: 0, y: -20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" as const } },
   };
 
   const cardVariants = {
@@ -41,7 +41,7 @@ export default function Home() {
     visible: (i: number) => ({
       opacity: 1,
       y: 0,
-      transition: { duration: 0.6, delay: i * 0.2, ease: "easeOut" },
+      transition: { duration: 0.6, delay: i * 0.2, ease: "easeOut" as const },
     }),
   };
 
