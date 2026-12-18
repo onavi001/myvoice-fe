@@ -30,11 +30,31 @@
   status = 200
 
 # Cabeceras de seguridad para todo el sitio. Referrer-Policy deja el valor por defecto de los navegadores: los
-# videos de YouTube incrustados necesitan saber desde qué sitio se cargan. Sin CSP de momento: AdMob, YouTube y
-# Google Fonts necesitan una lista de orígenes probada antes de activarla.
+# videos de YouTube incrustados necesitan saber desde qué sitio se cargan.
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    # Solo informe: no bloquea nada. Los navegadores mandan lo que habría bloqueado a /api/csp-report y el
+    # backend lo agrupa (colección cspreports). Cuando no lleguen informes de orígenes legítimos, se cambia a
+    # Content-Security-Policy. AdSense carga desde varios dominios de Google; YouTube va en iframes.
+    Content-Security-Policy-Report-Only = """\
+      default-src 'self'; \
+      script-src 'self' https://pagead2.googlesyndication.com https://*.googlesyndication.com \
+        https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google \
+        https://www.googletagservices.com; \
+      style-src 'self' 'unsafe-inline'; \
+      img-src 'self' data: blob: https:; \
+      font-src 'self' data:; \
+      connect-src 'self' https://myvoice-be.vercel.app https://*.googlesyndication.com \
+        https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; \
+      frame-src https://www.youtube.com https://www.youtube-nocookie.com https://*.googlesyndication.com \
+        https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; \
+      worker-src 'self' blob:; \
+      object-src 'none'; \
+      base-uri 'self'; \
+      form-action 'self'; \
+      frame-ancestors 'none'; \
+      report-uri /api/csp-report"""
