@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copia de seguridad y transferencia entre dispositivos en Android 12 o posterior. El WebView guarda la sesión
+  (token en localStorage): no se copia, para que restaurar en otro teléfono no deje la cuenta abierta sin contraseña.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="app_webview/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="app_webview/" />
+    </device-transfer>
+</data-extraction-rules>

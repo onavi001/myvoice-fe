@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copia de seguridad en Android 11 o anterior. El WebView guarda la sesión (token en localStorage): no se copia,
+  para que restaurar en otro teléfono no deje la cuenta abierta sin contraseña.
+-->
+<full-backup-content>
+    <exclude domain="root" path="app_webview/" />
+</full-backup-content>
