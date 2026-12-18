@@ -14,11 +14,11 @@ export default function RoutineExportActions({ routine }: { routine: RoutineData
   const handleDownloadPdf = async () => {
     setBusy("pdf");
     try {
-      await downloadRoutineAsPdf(routine);
+      if ((await downloadRoutineAsPdf(routine)) === "cancelled") return;
       setToast({ message: "PDF listo para guardar o compartir", type: "success" });
     } catch {
       try {
-        downloadRoutineAsText(routine);
+        if ((await downloadRoutineAsText(routine)) === "cancelled") return;
         setToast({
           message: "No se pudo generar el PDF; se descargó un archivo de texto.",
           type: "success",

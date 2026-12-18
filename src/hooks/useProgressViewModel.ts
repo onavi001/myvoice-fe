@@ -17,6 +17,7 @@ import {
 import { filterProgressForRoutine } from "../utils/progressSessions";
 import { buildAchievementStats, buildProgressAchievements } from "../utils/progressAchievements";
 import { buildConsistencyInsights } from "../utils/consistencyInsights";
+import { saveOrShareFile } from "../utils/routineExport/files";
 import {
   buildActivityStrip,
   countTrainedDaysInStrip,
@@ -171,13 +172,11 @@ export function useProgressViewModel() {
       setToast({ message: "No se pudo exportar. Revisa tu conexión e inténtalo de nuevo.", variant: "error" });
       return;
     }
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", "progress.csv");
-    link.click();
-    URL.revokeObjectURL(url);
+    try {
+      await saveOrShareFile(new Blob([csv], { type: "text/csv;charset=utf-8;" }), "progreso.csv", "Mi progreso");
+    } catch {
+      setToast({ message: "No se pudo guardar el archivo. Inténtalo de nuevo.", variant: "error" });
+    }
   };
 
   const exercises = exerciseOptions;

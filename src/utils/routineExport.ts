@@ -1,29 +1,21 @@
 import { RoutineData } from "../models/Routine";
 import { Capacitor } from "@capacitor/core";
 import { slugify, buildRoutinePlainText } from "./routineExport/format";
-import { downloadBlob, saveAndShareNativeFile } from "./routineExport/files";
+import { isShareCancel, saveAndShareNativeFile, saveOrShareFile, type SaveFileResult } from "./routineExport/files";
 import { buildRoutinePdfBlob } from "./routineExport/pdf";
 
 export { buildRoutinePlainText } from "./routineExport/format";
 export { buildRoutinePdfBlob } from "./routineExport/pdf";
 
-export function downloadRoutineAsText(routine: RoutineData) {
+export function downloadRoutineAsText(routine: RoutineData): Promise<SaveFileResult> {
   const text = buildRoutinePlainText(routine);
   const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-  downloadBlob(blob, `${slugify(routine.name)}.txt`);
+  return saveOrShareFile(blob, `${slugify(routine.name)}.txt`, `Rutina ${routine.name}`);
 }
 
-export async function downloadRoutineAsPdf(routine: RoutineData) {
+export async function downloadRoutineAsPdf(routine: RoutineData): Promise<SaveFileResult> {
   const blob = await buildRoutinePdfBlob(routine);
-  const filename = `${slugify(routine.name)}.pdf`;
-
-  if (Capacitor.isNativePlatform()) {
-    const bytes = new Uint8Array(await blob.arrayBuffer());
-    await saveAndShareNativeFile(bytes, filename, `Rutina ${routine.name}`);
-    return;
-  }
-
-  downloadBlob(blob, filename);
+  return saveOrShareFile(blob, `${slugify(routine.name)}.pdf`, `Rutina ${routine.name}`);
 }
 
 export type ShareRoutineResult =
@@ -40,8 +32,10 @@ export async function shareRoutine(routine: RoutineData): Promise<ShareRoutineRe
       const filename = `${slugify(routine.name)}.pdf`;
       await saveAndShareNativeFile(bytes, filename, title);
       return { ok: true, method: "file" };
-    } catch {
-      // Fallback to text sharing below.
+    } catch (err) {
+      // Cerrar el menú no debe acabar copiando la rutina al portapapeles.
+      if (isShareCancel(err)) return { ok: false, method: "cancelled" };
+      // Otros fallos: se comparte como texto más abajo.
     }
   }
 
