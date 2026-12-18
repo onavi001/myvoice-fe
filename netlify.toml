@@ -28,3 +28,13 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# Cabeceras de seguridad para todo el sitio. Referrer-Policy deja el valor por defecto de los navegadores: los
+# videos de YouTube incrustados necesitan saber desde qué sitio se cargan. Sin CSP de momento: AdMob, YouTube y
+# Google Fonts necesitan una lista de orígenes probada antes de activarla.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
