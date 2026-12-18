@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { AppDispatch } from "../store";
@@ -42,6 +42,18 @@ export function useRoutineAiDraft(formData: RoutineAIFormData) {
   const [loadingState, setLoadingState] = useState<LoadingState>({ generating: false, saving: false });
   const [toast, setToast] = useState<RoutineAiToast>(null);
   const [freemiumFeature, setFreemiumFeature] = useState<UsageFeature | null>(null);
+
+  // Vuelta a Mis rutinas tras guardar. Se cancela al salir: si el usuario ya se fue a otra pantalla, no se le saca.
+  const backToRoutinesTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const goBackToRoutinesIn = (ms: number) => {
+    backToRoutinesTimer.current = setTimeout(() => navigate("/routine"), ms);
+  };
+  useEffect(
+    () => () => {
+      if (backToRoutinesTimer.current) clearTimeout(backToRoutinesTimer.current);
+    },
+    []
+  );
 
   useEffect(() => {
     void preloadRoutineInterstitial();
@@ -140,7 +152,7 @@ export function useRoutineAiDraft(formData: RoutineAIFormData) {
       setToast({ message: "Rutina guardada correctamente", type: "success" });
       completeOnboarding();
       leaving = true;
-      setTimeout(() => navigate("/routine"), 1000);
+      goBackToRoutinesIn(1000);
     } catch (err) {
       const error = err as ThunkError;
       if (error.status === 401) {
@@ -151,7 +163,7 @@ export function useRoutineAiDraft(formData: RoutineAIFormData) {
           type: "error",
         });
         leaving = true;
-        setTimeout(() => navigate("/routine"), 2000);
+        goBackToRoutinesIn(2000);
       } else if (routineId && daysSaved === 0) {
         // Sin días la rutina no sirve: se borra para que reintentar no deje una copia vacía.
         try {

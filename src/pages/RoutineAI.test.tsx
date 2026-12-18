@@ -2,7 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RoutineData } from "../models/Routine";
 import { RoutineAiOnboardingContext } from "../contexts/RoutineAiOnboardingContext";
@@ -64,6 +64,16 @@ type Responder = (url: string, init?: { method?: string; body?: string }) => unk
 let respond: Responder;
 const onboarding = { complete: vi.fn(), setDraftReady: vi.fn() };
 
+/** Como el menú de la app: permite irse a otra pantalla en cualquier momento. */
+function GoToProgress() {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate("/progress")}>
+      Ir a progreso
+    </button>
+  );
+}
+
 function renderPage() {
   const store = configureStore({
     reducer: { routine: routineReducer, user: userReducer, trainingProfile: trainingProfileReducer },
@@ -75,10 +85,12 @@ function renderPage() {
         value={{ isActive: false, step: null, advance: vi.fn(), skip: vi.fn(), ...onboarding }}
       >
         <MemoryRouter initialEntries={["/routine-ai"]}>
+          <GoToProgress />
           <Routes>
             <Route path="/routine-ai" element={<RoutineAI />} />
             <Route path="/routine" element={<p>Mis rutinas</p>} />
             <Route path="/login" element={<p>Pantalla de login</p>} />
+            <Route path="/progress" element={<p>Pantalla de progreso</p>} />
           </Routes>
         </MemoryRouter>
       </RoutineAiOnboardingContext.Provider>
@@ -343,6 +355,26 @@ describe("RoutineAI", () => {
     await userEvent.click(screen.getByRole("button", { name: "Guardar rutina" }));
     await screen.findByText("Rutina guardada correctamente");
     expect((screen.getByRole("button", { name: /Guardar rutina|Guardando/ }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("si el usuario se va a otra pantalla justo después de guardar, no lo devuelve a Mis rutinas", async () => {
+    const base = respond;
+    respond = (url, init) => {
+      if (url === "/api/routines" && init?.method === "POST") return { ...generated, _id: "r9", days: [] };
+      if (url === "/api/routines/r9/days") return { _id: "nd", ...JSON.parse(init?.body ?? "{}") };
+      return base(url, init);
+    };
+    renderPage();
+    await generateDraft();
+    await userEvent.click(screen.getByRole("button", { name: "Guardar rutina" }));
+    await screen.findByText("Rutina guardada correctamente");
+
+    await userEvent.click(screen.getByRole("button", { name: "Ir a progreso" }));
+    expect(screen.getByText("Pantalla de progreso")).toBeTruthy();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 1300)));
+
+    expect(screen.getByText("Pantalla de progreso")).toBeTruthy();
+    expect(screen.queryByText("Mis rutinas")).toBeNull();
   });
 
   it("descartar el borrador vuelve al formulario", async () => {
