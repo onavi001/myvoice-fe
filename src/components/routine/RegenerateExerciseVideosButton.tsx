@@ -5,8 +5,6 @@ import { RootState } from "../../store";
 import Button from "../Button";
 import { SmallLoader } from "../Loader";
 import useExerciseActions from "../../hooks/useExerciseActions";
-import { isNativeAndroid } from "../../services/ads/admobConfig";
-import { isProUser } from "../../utils/freemium";
 import type { ThunkError } from "../../store/routineSlice";
 import RegenerateVideosConfirmModal from "./RegenerateVideosConfirmModal";
 
@@ -45,8 +43,6 @@ export default function RegenerateExerciseVideosButton({
     }
   };
 
-  const showAdHint = isNativeAndroid() && !isProUser() && !fullWidth;
-
   const buttonClass = fullWidth
     ? "w-full flex items-center justify-center gap-1.5 bg-[#42A5F5] text-black px-3 py-2 rounded-xl text-xs font-semibold hover:bg-[#1E88E5] min-h-11 disabled:opacity-50 border border-[#1E88E5] touch-manipulation"
     : "flex items-center justify-center gap-1 bg-[#42A5F5] text-black px-2 py-1.5 rounded-full text-xs hover:bg-[#1E88E5] min-h-9 disabled:opacity-50 border border-[#1E88E5] touch-manipulation";
@@ -67,11 +63,6 @@ export default function RegenerateExerciseVideosButton({
           {reduxLoading ? <SmallLoader /> : <ArrowPathIcon className="w-4 h-4 shrink-0" />}
           <span className="truncate">{reduxLoading ? "Buscando…" : "Regenerar videos"}</span>
         </Button>
-        {showAdHint && !reduxLoading ? (
-          <p className="text-[10px] text-[#666] mt-1 text-center leading-snug">
-            En Android puede mostrarse un anuncio breve.
-          </p>
-        ) : null}
       </div>
 
       <RegenerateVideosConfirmModal

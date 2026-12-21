@@ -18,7 +18,7 @@ import ProgressPagination from "../components/progress/ProgressPagination";
 import ProgressSessionGroup from "../components/progress/ProgressSessionGroup";
 import { useProgressViewModel } from "../hooks/useProgressViewModel";
 import WebAdBanner from "../components/ads/WebAdBanner";
-import { isWebPlatform } from "../services/ads/admobConfig";
+import { isWebPlatform } from "../utils/platform";
 
 // chart.js (~185 kB con el plugin de zoom) solo se descarga si el usuario activa la gráfica.
 const ProgressChart = lazy(() => import("../components/progress/ProgressChart"));

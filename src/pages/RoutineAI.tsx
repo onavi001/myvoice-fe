@@ -12,7 +12,7 @@ import Toast from "../components/Toast";
 import { FuturisticLoader } from "../components/Loader";
 import FreemiumGateModal from "../components/FreemiumGateModal";
 import WebAdBanner from "../components/ads/WebAdBanner";
-import { isWebPlatform } from "../services/ads/admobConfig";
+import { isWebPlatform } from "../utils/platform";
 import { useRoutineAiForm } from "../hooks/useRoutineAiForm";
 import { useRoutineAiDraft } from "../hooks/useRoutineAiDraft";
 

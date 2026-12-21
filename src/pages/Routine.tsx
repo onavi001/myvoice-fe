@@ -18,7 +18,7 @@ import WorkoutMode from "../components/routine/WorkoutMode";
 import FreemiumGateModal from "../components/FreemiumGateModal";
 import { canUseFeature, UsageFeature } from "../utils/freemium";
 import WebAdBanner from "../components/ads/WebAdBanner";
-import { isWebPlatform } from "../services/ads/admobConfig";
+import { isWebPlatform } from "../utils/platform";
 import { RoutineDayCompleteProvider } from "../contexts/RoutineDayCompleteProvider";
 import RoutineViewToggle from "../components/routine/RoutineViewToggle";
 import { useRoutineViewMode } from "../hooks/useRoutineViewMode";

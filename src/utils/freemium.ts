@@ -73,7 +73,7 @@ export function freemiumBlockedMessage(feature: UsageFeature): string {
     aiImport: "importar rutinas con IA",
     aiRegenerateExercise: "regenerar ejercicios con IA",
   };
-  return `Límite mensual gratis alcanzado para ${labels[feature]} (${LIMITS[feature]}/mes). My Voice Pro próximamente sin límites ni anuncios.`;
+  return `Límite mensual gratis alcanzado para ${labels[feature]} (${LIMITS[feature]}/mes). My Voice Pro próximamente sin límites.`;
 }
 
 export function usageSummary(): string {

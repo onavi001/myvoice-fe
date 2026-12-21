@@ -10,13 +10,8 @@ import { RoutineAiOnboardingContext } from "../contexts/RoutineAiOnboardingConte
 const apiClient = vi.fn();
 vi.mock("../utils/apiClient", () => ({ apiClient: (...args: unknown[]) => apiClient(...args) }));
 
-const showInterstitial = vi.fn();
-vi.mock("../services/ads/admob", () => ({
-  preloadRoutineInterstitial: vi.fn(),
-  showRoutineGeneratedInterstitial: () => showInterstitial(),
-}));
-vi.mock("../services/ads/admobConfig", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../services/ads/admobConfig")>()),
+vi.mock("../utils/platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../utils/platform")>()),
   isWebPlatform: () => false,
 }));
 
@@ -138,7 +133,6 @@ async function generateAndEdit() {
 describe("RoutineAI", () => {
   beforeEach(() => {
     apiClient.mockReset();
-    showInterstitial.mockReset();
     onboarding.complete.mockReset();
     onboarding.setDraftReady.mockReset();
     localStorage.clear();
@@ -177,7 +171,6 @@ describe("RoutineAI", () => {
       notes: "",
     });
     expect(onboarding.setDraftReady).toHaveBeenLastCalledWith(true);
-    expect(showInterstitial).toHaveBeenCalledTimes(1);
     expect(getUsageCount("aiGenerate")).toBe(1);
   });
 
