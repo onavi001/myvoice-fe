@@ -437,6 +437,35 @@ describe("RoutineAI", () => {
     expect(screen.getByRole("button", { name: "Ganar músculo" })).toBeTruthy();
   });
 
+  it("cambiar de pestaña no reinicia las preguntas ya respondidas", async () => {
+    renderPage();
+    await answerWizard();
+    await userEvent.click(screen.getByRole("tab", { name: "Desde PDF / TXT" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Desde cero" }));
+    expect(screen.getByText("Paso 4 de 4")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Generar mi rutina" })).toBeTruthy();
+  });
+
+  it("mientras la IA genera no se puede cambiar de pestaña", async () => {
+    const base = respond;
+    let release: () => void = () => undefined;
+    respond = (url, init) =>
+      url === "/api/routines/generate"
+        ? new Promise((resolve) => {
+            release = () => resolve(structuredClone(generated));
+          })
+        : base(url, init);
+    renderPage();
+    await clickGenerate();
+    await screen.findByRole("status", { name: "Generando tu rutina" });
+    const importTab = screen.getByRole("tab", { name: "Desde PDF / TXT" }) as HTMLButtonElement;
+    expect(importTab.disabled).toBe(true);
+    await userEvent.click(importTab);
+    expect(screen.getByRole("status", { name: "Generando tu rutina" })).toBeTruthy();
+    release();
+    await screen.findByRole("button", { name: "Guardar y empezar" });
+  });
+
   describe("asistente de creación", () => {
     it("traduce las respuestas a lo que espera el servidor y nombra la rutina sola", async () => {
       renderPage();
