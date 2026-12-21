@@ -13,7 +13,6 @@ import {
 import type { RoutineImportPayload } from "../components/routine/RoutineAIImportSection";
 import type { RoutineAIFormData } from "../components/routine/RoutineAIFormFields";
 import { IRoutine, RoutineData } from "../models/Routine";
-import { preloadRoutineInterstitial, showRoutineGeneratedInterstitial } from "../services/ads/admob";
 import {
   AI_QUOTA_EXCEEDED,
   canUseFeature,
@@ -57,10 +56,6 @@ export function useRoutineAiDraft(formData: RoutineAIFormData) {
   );
 
   useEffect(() => {
-    void preloadRoutineInterstitial();
-  }, []);
-
-  useEffect(() => {
     if (isGenerating) {
       setDraftReady(false);
     }
@@ -70,7 +65,6 @@ export function useRoutineAiDraft(formData: RoutineAIFormData) {
     setCurrentRoutine(routine);
     setIsGenerating(false);
     setDraftReady(true);
-    void showRoutineGeneratedInterstitial();
   };
 
   /** Comprueba la cuota, ejecuta la petición de IA y traduce sus errores (401, cuota, resto). */

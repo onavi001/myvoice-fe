@@ -18,18 +18,10 @@ import { normalizeApiErrorMessage } from "../utils/apiErrors";
 import { calculateDayProgress, isDayFullyComplete } from "../utils/calculateProgress";
 import { useRoutineDayCompleteNotify } from "../contexts/RoutineDayCompleteContext";
 import { SESSION_COMPLETE_THRESHOLD, updatePlanStreakOnSessionComplete } from "../utils/planStreak";
-import {
-  AI_QUOTA_EXCEEDED,
-  canUseFeature,
-  isProUser,
-  markFeatureExhausted,
-  recordFeatureUsage,
-} from "../utils/freemium";
+import { AI_QUOTA_EXCEEDED, canUseFeature, markFeatureExhausted, recordFeatureUsage } from "../utils/freemium";
 import { useState } from "react";
 import { parseRestSeconds } from "../utils/exerciseFields";
 import { useNavigate } from "react-router-dom";
-import { showRegenerateVideosInterstitial } from "../services/ads/admob";
-import { isNativeAndroid } from "../services/ads/admobConfig";
 
 /** Cambios de un ejercicio en edición: los campos numéricos llevan el texto tal como se escribe. */
 export type ExerciseEditData = Omit<Partial<IExercise>, "sets" | "reps" | "weight"> & {
@@ -336,10 +328,6 @@ export default function useExerciseActions() {
     if (!token) {
       navigate("/login");
       return;
-    }
-
-    if (isNativeAndroid() && !isProUser()) {
-      await showRegenerateVideosInterstitial();
     }
 
     const query = searchQuery.trim();

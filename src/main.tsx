@@ -4,6 +4,9 @@ import { LazyMotion } from "framer-motion";
 import "./index.css";
 import App from "./App.tsx";
 import AppErrorBoundary from "./components/AppErrorBoundary.tsx";
+import { loadAdSenseOnWeb } from "./utils/adsense";
+
+loadAdSenseOnWeb();
 
 const loadMotionFeatures = () => import("./utils/motionFeatures").then((mod) => mod.default);
 

@@ -31,7 +31,7 @@ export default function FreemiumGateModal({ feature, onClose }: Props) {
           Uso este mes: {getUsageCount(feature)} / {getUsageLimit(feature)}
         </p>
         <p className="text-xs text-[#34C759] mb-4">
-          My Voice Pro (próximamente): IA ilimitada, sin anuncios y exportación PDF sin límites.
+          My Voice Pro (próximamente): IA ilimitada y exportación PDF sin límites.
         </p>
         <Button onClick={onClose} className="w-full min-h-11 rounded-xl">
           Entendido

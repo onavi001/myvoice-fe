@@ -1,27 +1,15 @@
 import { useState } from "react";
-import { useSelector } from "react-redux";
 import { ChatBubbleLeftIcon } from "@heroicons/react/24/solid";
 import Chatbot from "../components/Chatbot";
-import { useAdMobBanner } from "../hooks/useAdMobBanner";
-import { AdMobInsetContext } from "../contexts/AdMobInsetContext";
-import { RootState } from "../store";
 import CoachAssignmentNotifier from "./coach/CoachAssignmentNotifier";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [isChatbotOpen, setIsChatbotOpen] = useState(false);
-  const token = useSelector((state: RootState) => state.user.token);
-  const { adTopInset, adBottomInset, contentPaddingTop, contentPaddingBottom } = useAdMobBanner(Boolean(token));
 
   return (
-    <AdMobInsetContext.Provider value={{ top: adTopInset, bottom: adBottomInset }}>
+    <>
       <div className="min-h-screen bg-[#0A0A0A] text-white">
-        <main
-          className={contentPaddingBottom == null ? "pb-20" : undefined}
-          style={{
-            ...(contentPaddingTop != null ? { paddingTop: contentPaddingTop } : {}),
-            ...(contentPaddingBottom != null ? { paddingBottom: contentPaddingBottom } : {}),
-          }}
-        >
+        <main className="pb-20">
           <CoachAssignmentNotifier />
           {children}
         </main>
@@ -33,6 +21,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </button>
         {isChatbotOpen && <Chatbot onClose={() => setIsChatbotOpen(false)} />}
       </div>
-    </AdMobInsetContext.Provider>
+    </>
   );
 }

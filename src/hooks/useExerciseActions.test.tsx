@@ -11,16 +11,6 @@ type Init = { method?: string; body?: string };
 const apiClient = vi.fn();
 vi.mock("../utils/apiClient", () => ({ apiClient: (...args: unknown[]) => apiClient(...args) }));
 
-const showInterstitial = vi.fn();
-vi.mock("../services/ads/admob", () => ({
-  showRegenerateVideosInterstitial: () => showInterstitial(),
-}));
-let nativeAndroid = false;
-vi.mock("../services/ads/admobConfig", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../services/ads/admobConfig")>()),
-  isNativeAndroid: () => nativeAndroid,
-}));
-
 const { default: routineReducer } = await import("../store/routineSlice");
 const { default: userReducer } = await import("../store/userSlice");
 const { default: progressReducer } = await import("../store/progressSlice");
@@ -108,8 +98,6 @@ describe("useExerciseActions", () => {
   beforeEach(() => {
     apiClient.mockReset();
     apiClient.mockImplementation(async (url: string, init?: Init) => defaultResponder(url, init));
-    showInterstitial.mockReset();
-    nativeAndroid = false;
     localStorage.clear();
     location = "";
   });
@@ -396,23 +384,6 @@ describe("useExerciseActions", () => {
       await expect(result.current.handleRegenerateVideos("remo", "r1", "d1", "e2")).rejects.toMatchObject({
         message: "No hay conexión con el servidor. Comprueba tu internet.",
       });
-    });
-
-    it("en Android sin Pro muestra un anuncio antes de buscar", async () => {
-      nativeAndroid = true;
-      apiClient.mockImplementation(async (url: string, init?: Init) => {
-        if (url.startsWith("/api/videos?")) return [{ url: "https://y/2", isCurrent: true }];
-        if (url === "/api/videos" && init?.method === "POST") return { _id: "v2" };
-        return { videos: [{ _id: "v2", url: "https://y/2", isCurrent: true }] };
-      });
-      const { result } = setup();
-      await act(() => result.current.handleRegenerateVideos("remo", "r1", "d1", "e2"));
-      expect(showInterstitial).toHaveBeenCalledTimes(1);
-      expect(bodyOf("/api/videos", "POST")).toEqual({ url: "https://y/2", isCurrent: true });
-
-      localStorage.setItem("mv_pro_enabled", "true");
-      await act(() => result.current.handleRegenerateVideos("remo", "r1", "d1", "e2"));
-      expect(showInterstitial).toHaveBeenCalledTimes(1);
     });
   });
 });
