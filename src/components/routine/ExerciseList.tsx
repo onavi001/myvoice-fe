@@ -6,6 +6,7 @@ import { EyeIcon } from "@heroicons/react/16/solid";
 import { useState } from "react";
 import { IExercise } from "../../models/Exercise";
 import { Link } from "react-router-dom";
+import DayRestartCard from "./DayRestartCard";
 
 export default function ExerciseList({
   day,
@@ -105,6 +106,10 @@ export default function ExerciseList({
           isOpen={openBodyModal}
           onClose={() => setOpenBodyModal(false)}
         />
+      )}
+
+      {simple && normalizedExercises.length > 0 && !nextExerciseId && (
+        <DayRestartCard routineId={routineId} dayId={dayId} />
       )}
 
       {normalizedExercises.length === 0 && (

@@ -53,9 +53,13 @@ const ROUTINE = {
   updatedAt: "",
 };
 
-function fakeBackend() {
+function fakeBackend({ failReset = false } = {}) {
   apiClient.mockImplementation(async (url: string, init?: Init) => {
     const body = init?.body ? JSON.parse(init.body) : {};
+    if (init?.method === "PUT" && url === "/api/days/d1/reset") {
+      if (failReset) throw { message: "Error al resetear progreso del día", status: 500 };
+      return { ok: true };
+    }
     if (init?.method === "PUT" && url.startsWith("/api/exercises/")) {
       if ("weight" in body && typeof body.weight !== "number") throw { message: "Datos inválidos", status: 400 };
       const id = url.split("/").pop()!;
@@ -66,10 +70,20 @@ function fakeBackend() {
   });
 }
 
-function renderRoutine() {
+const DONE_ROUTINE = {
+  ...ROUTINE,
+  days: [
+    {
+      ...ROUTINE.days[0],
+      exercises: ROUTINE.days[0].exercises.map((ex) => ({ ...ex, completed: true })),
+    },
+  ],
+};
+
+function renderRoutine(routine: typeof ROUTINE = ROUTINE) {
   const store = setupStore();
   store.dispatch({ type: "user/setUser", payload: { user: { _id: "u1", role: "user" }, token: "t" } });
-  store.dispatch({ type: "routine/fetchRoutines/fulfilled", payload: [ROUTINE] });
+  store.dispatch({ type: "routine/fetchRoutines/fulfilled", payload: [routine] });
   store.dispatch({ type: "progress/fetchProgress/fulfilled", payload: [] });
   return render(
     <Provider store={store}>
@@ -196,5 +210,47 @@ describe("vista de Mi rutina", () => {
     const dialog = within(await screen.findByRole("dialog"));
     expect(dialog.getByLabelText("Series")).toBeTruthy();
     expect(dialog.getByText("Calentamiento del día")).toBeTruthy();
+  });
+
+  it("con el día pendiente no ofrece empezarlo de nuevo", async () => {
+    renderRoutine();
+    await screen.findByText("Press banca");
+    expect(screen.queryByRole("button", { name: "Empezar de nuevo este día" })).toBeNull();
+  });
+
+  it("con el día terminado permite empezarlo de nuevo sin pasar a la vista completa", async () => {
+    renderRoutine(DONE_ROUTINE);
+    expect(await screen.findByText("¡Día completado!")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Empezar de nuevo este día" }));
+
+    expect(
+      ((await screen.findByRole("checkbox", { name: "Marcar Press banca como hecho" })) as HTMLInputElement).checked
+    ).toBe(false);
+    expect(
+      apiClient.mock.calls.some(([url, init]) => url === "/api/days/d1/reset" && (init as Init).method === "PUT")
+    ).toBe(true);
+    expect(screen.getByRole("button", { name: /^Press banca/ }).textContent).toContain("Toca ahora");
+    expect(screen.queryByText("¡Día completado!")).toBeNull();
+  });
+
+  it("si empezar de nuevo falla, lo avisa y el día sigue marcado", async () => {
+    fakeBackend({ failReset: true });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    renderRoutine(DONE_ROUTINE);
+    await userEvent.click(await screen.findByRole("button", { name: "Empezar de nuevo este día" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Error al resetear progreso del día");
+    expect((screen.getByRole("checkbox", { name: "Marcar Press banca como hecho" }) as HTMLInputElement).checked).toBe(
+      true
+    );
+    expect((screen.getByRole("button", { name: "Empezar de nuevo este día" }) as HTMLButtonElement).disabled).toBe(
+      false
+    );
+  });
+
+  it("la vista completa no muestra la tarjeta (allí está el resumen de progreso)", async () => {
+    localStorage.setItem(ROUTINE_VIEW_STORAGE_KEY, "full");
+    renderRoutine(DONE_ROUTINE);
+    await screen.findByText("Press banca");
+    expect(screen.queryByRole("button", { name: "Empezar de nuevo este día" })).toBeNull();
   });
 });
