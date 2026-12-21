@@ -1,5 +1,7 @@
 import { createSelector } from "@reduxjs/toolkit";
 import { RootState } from "./index";
+import { normalizeExerciseName, type ExerciseSuggestion } from "../utils/exerciseSuggestions";
+import { normalizeListField } from "../utils/listFieldInput";
 
 const toId = (value: unknown) => String(value ?? "");
 
@@ -49,4 +51,35 @@ export const selectRoutineMuscleOptions = createSelector([selectPersonalRoutines
     routine.days?.forEach((day) => day.musclesWorked?.forEach((muscle) => uniqueMuscles.add(muscle)))
   );
   return ["", ...Array.from(uniqueMuscles).sort()];
+});
+
+/**
+ * Ejercicios que el usuario ya tiene en sus rutinas, con sus valores, para sugerirlos al crear otra.
+ * Si un nombre se repite, gana la primera aparición.
+ */
+export const selectExerciseHistory = createSelector([selectPersonalRoutines], (routines): ExerciseSuggestion[] => {
+  const byName = new Map<string, ExerciseSuggestion>();
+  routines.forEach((routine) =>
+    routine.days?.forEach((day) =>
+      day.exercises?.forEach((exercise) => {
+        const name = exercise?.name?.trim();
+        if (!name) return;
+        const key = normalizeExerciseName(name);
+        const validNumbers =
+          Number.isInteger(exercise.sets) && exercise.sets > 0 && Number.isInteger(exercise.reps) && exercise.reps > 0;
+        if (byName.has(key) || !validNumbers) return;
+        byName.set(key, {
+          name,
+          muscleGroup: normalizeListField(exercise.muscleGroup),
+          sets: exercise.sets,
+          reps: exercise.reps,
+          repsUnit: exercise.repsUnit === "seconds" ? "seconds" : "count",
+          rest: /^\d+$/.test(String(exercise.rest ?? "").trim()) ? String(exercise.rest).trim() : "60",
+          tips: normalizeListField(exercise.tips),
+          source: "history",
+        });
+      })
+    )
+  );
+  return Array.from(byName.values());
 });

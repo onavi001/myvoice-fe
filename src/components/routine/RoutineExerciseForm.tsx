@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useId, useRef, useState } from "react";
 import { m } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/20/solid";
@@ -7,6 +7,8 @@ import Card from "../Card";
 import Input from "../Input";
 import Textarea from "../Textarea";
 import { formatListField } from "../../utils/listFieldInput";
+import ExerciseNameCombobox from "./ExerciseNameCombobox";
+import { autofillChanges, type AutofillValues, type ExerciseSuggestion } from "../../utils/exerciseSuggestions";
 
 import type { ExerciseFormData } from "../../utils/routineFormData";
 import { TEXT_LIMITS } from "../../utils/textLimits";
@@ -46,6 +48,23 @@ const RoutineExerciseForm = memo(
     isCoachRestricted = false,
   }: RoutineExerciseFormProps) => {
     const navigate = useNavigate();
+    const moreId = useId();
+    // Abierto de entrada si ya hay algo ahí que el usuario deba ver (circuito o notas).
+    const [showMore, setShowMore] = useState(() => Boolean(exercise.circuitId || exercise.notes));
+    const [autofillMessage, setAutofillMessage] = useState<string | null>(null);
+    /** Valores que puso la última sugerencia: otra sugerencia puede reemplazarlos; lo escrito a mano, no. */
+    const autofilled = useRef<AutofillValues>({});
+
+    const applySuggestion = (suggestion: ExerciseSuggestion, picked: boolean) => {
+      if (picked) onChange(dayIndex, exercise._id, "name", suggestion.name);
+      const changes = autofillChanges(exercise, suggestion, autofilled.current);
+      const fields = Object.keys(changes) as (keyof AutofillValues)[];
+      for (const field of fields) onChange(dayIndex, exercise._id, field, changes[field] as string | number);
+      autofilled.current = { ...autofilled.current, ...changes };
+      if (fields.length > 0) {
+        setAutofillMessage("Completamos el resto con valores sugeridos. Puedes cambiar cualquiera.");
+      }
+    };
 
     return (
       <m.div
@@ -84,82 +103,35 @@ const RoutineExerciseForm = memo(
               transition={{ duration: 0.3 }}
               className="mt-3 space-y-3"
             >
-              <div className="grid grid-cols-1 gap-3">
-                <div>
-                  <label
-                    htmlFor={`exerciseName-${exercise._id}`}
-                    className="block text-[#E0E0E0] text-sm font-medium mb-1"
-                  >
-                    Nombre del Ejercicio
-                  </label>
-                  <Input
-                    id={`exerciseName-${exercise._id}`}
-                    name={`exerciseName-${exercise._id}`}
-                    maxLength={TEXT_LIMITS.name}
-                    value={exercise.name}
-                    onChange={(e) => onChange(dayIndex, exercise._id, "name", e.target.value)}
-                    placeholder="Nombre del ejercicio"
-                    disabled={isCoachRestricted}
-                    className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] disabled:bg-[#2D2D2D]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-12"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor={`circuitId-${exercise._id}`}
-                    className="block text-[#E0E0E0] text-sm font-medium mb-1"
-                  >
-                    Circuito (opcional)
-                  </label>
-                  <select
-                    id={`circuitId-${exercise._id}`}
-                    name={`circuitId-${exercise._id}`}
-                    value={exercise.circuitId || ""}
-                    onChange={(e) => onChange(dayIndex, exercise._id, "circuitId", e.target.value)}
-                    disabled={isCoachRestricted}
-                    className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] disabled:bg-[#2D2D2D]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-12"
-                  >
-                    <option value="">Sin Circuito</option>
-                    {circuitIds.map((id) => (
-                      <option key={id} value={id}>
-                        {id}
-                      </option>
-                    ))}
-                    <option value={`C${circuitIds.length + 1}`}>Nuevo: C{circuitIds.length + 1}</option>
-                  </select>
-                </div>
-                <div>
-                  <label
-                    htmlFor={`muscleGroup-${exercise._id}`}
-                    className="block text-[#E0E0E0] text-sm font-medium mb-1"
-                  >
-                    Músculos Trabajados
-                  </label>
-                  <Input
-                    id={`muscleGroup-${exercise._id}`}
-                    name={`muscleGroup-${exercise._id}`}
-                    value={formatListField(exercise.muscleGroup)}
-                    onChange={(e) => onChange(dayIndex, exercise._id, "muscleGroup", e.target.value)}
-                    placeholder="Ej. Pecho, espalda baja"
-                    disabled={isCoachRestricted}
-                    className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] disabled:bg-[#2D2D2D]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-12"
-                  />
-                </div>
-                <div>
-                  <label htmlFor={`tips-${exercise._id}`} className="block text-[#E0E0E0] text-sm font-medium mb-1">
-                    Consejos
-                  </label>
-                  <Input
-                    id={`tips-${exercise._id}`}
-                    name={`tips-${exercise._id}`}
-                    value={formatListField(exercise.tips)}
-                    onChange={(e) => onChange(dayIndex, exercise._id, "tips", e.target.value)}
-                    placeholder="Ej. Mantén la espalda recta, baja despacio"
-                    disabled={isCoachRestricted}
-                    className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] disabled:bg-[#2D2D2D]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-12"
-                  />
-                </div>
+              <div>
+                <label
+                  htmlFor={`exerciseName-${exercise._id}`}
+                  className="block text-[#E0E0E0] text-sm font-medium mb-1"
+                >
+                  Nombre del Ejercicio
+                </label>
+                <ExerciseNameCombobox
+                  id={`exerciseName-${exercise._id}`}
+                  name={`exerciseName-${exercise._id}`}
+                  maxLength={TEXT_LIMITS.name}
+                  value={exercise.name}
+                  onChange={(value) => onChange(dayIndex, exercise._id, "name", value)}
+                  onPick={(suggestion) => applySuggestion(suggestion, true)}
+                  onExactMatch={(suggestion) => applySuggestion(suggestion, false)}
+                  placeholder="Escribe y elige: p. ej. Sentadilla"
+                  disabled={isCoachRestricted}
+                  className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] disabled:bg-[#2D2D2D]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-12"
+                />
+                {autofillMessage && (
+                  <p role="status" className="text-xs text-[#9ED7A7] mt-1">
+                    {autofillMessage}
+                  </p>
+                )}
+                {!showMore && exercise.muscleGroup.some((muscle) => muscle.trim()) && (
+                  <p className="text-xs text-[#999] mt-1">Músculos: {formatListField(exercise.muscleGroup)}</p>
+                )}
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
                   <label htmlFor={`sets-${exercise._id}`} className="block text-[#E0E0E0] text-sm font-medium mb-1">
                     Series
@@ -204,8 +176,6 @@ const RoutineExerciseForm = memo(
                     <option value="seconds">Segundos (S)</option>
                   </select>
                 </div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label htmlFor={`rest-${exercise._id}`} className="block text-[#E0E0E0] text-sm font-medium mb-1">
                     Descanso (s)
@@ -221,20 +191,98 @@ const RoutineExerciseForm = memo(
                     className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] disabled:bg-[#2D2D2D]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-12"
                   />
                 </div>
-                <div className="sm:col-span-2">
-                  <label htmlFor={`notes-${exercise._id}`} className="block text-[#E0E0E0] text-sm font-medium mb-1">
-                    Notas
-                  </label>
-                  <Textarea
-                    id={`notes-${exercise._id}`}
-                    name={`notes-${exercise._id}`}
-                    maxLength={TEXT_LIMITS.long}
-                    value={exercise.notes || ""}
-                    onChange={(e) => onChange(dayIndex, exercise._id, "notes", e.target.value)}
-                    disabled={isCoachRestricted}
-                    className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] disabled:bg-[#2D2D2D]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors h-20 resize-none"
-                  />
-                </div>
+              </div>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowMore((open) => !open)}
+                  aria-expanded={showMore}
+                  aria-controls={moreId}
+                  className="flex w-full items-center justify-between rounded-lg py-2 text-sm font-medium text-[#BDBDBD] hover:text-white"
+                >
+                  Más opciones
+                  {showMore ? (
+                    <ChevronUpIcon className="w-4 h-4" aria-hidden />
+                  ) : (
+                    <ChevronDownIcon className="w-4 h-4" aria-hidden />
+                  )}
+                </button>
+                {showMore && (
+                  <div id={moreId} className="grid grid-cols-1 gap-3 pt-2">
+                    <div>
+                      <label
+                        htmlFor={`muscleGroup-${exercise._id}`}
+                        className="block text-[#E0E0E0] text-sm font-medium mb-1"
+                      >
+                        Músculos Trabajados
+                      </label>
+                      <Input
+                        id={`muscleGroup-${exercise._id}`}
+                        name={`muscleGroup-${exercise._id}`}
+                        value={formatListField(exercise.muscleGroup)}
+                        onChange={(e) => onChange(dayIndex, exercise._id, "muscleGroup", e.target.value)}
+                        placeholder="Ej. Pecho, espalda baja"
+                        disabled={isCoachRestricted}
+                        className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] disabled:bg-[#2D2D2D]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-12"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor={`tips-${exercise._id}`} className="block text-[#E0E0E0] text-sm font-medium mb-1">
+                        Consejos
+                      </label>
+                      <Input
+                        id={`tips-${exercise._id}`}
+                        name={`tips-${exercise._id}`}
+                        value={formatListField(exercise.tips)}
+                        onChange={(e) => onChange(dayIndex, exercise._id, "tips", e.target.value)}
+                        placeholder="Ej. Mantén la espalda recta, baja despacio"
+                        disabled={isCoachRestricted}
+                        className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] disabled:bg-[#2D2D2D]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-12"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor={`circuitId-${exercise._id}`}
+                        className="block text-[#E0E0E0] text-sm font-medium mb-1"
+                      >
+                        Circuito (opcional)
+                      </label>
+                      <select
+                        id={`circuitId-${exercise._id}`}
+                        name={`circuitId-${exercise._id}`}
+                        value={exercise.circuitId || ""}
+                        onChange={(e) => onChange(dayIndex, exercise._id, "circuitId", e.target.value)}
+                        disabled={isCoachRestricted}
+                        className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] disabled:bg-[#2D2D2D]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors min-h-12"
+                      >
+                        <option value="">Sin Circuito</option>
+                        {circuitIds.map((id) => (
+                          <option key={id} value={id}>
+                            {id}
+                          </option>
+                        ))}
+                        <option value={`C${circuitIds.length + 1}`}>Nuevo: C{circuitIds.length + 1}</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label
+                        htmlFor={`notes-${exercise._id}`}
+                        className="block text-[#E0E0E0] text-sm font-medium mb-1"
+                      >
+                        Notas
+                      </label>
+                      <Textarea
+                        id={`notes-${exercise._id}`}
+                        name={`notes-${exercise._id}`}
+                        maxLength={TEXT_LIMITS.long}
+                        value={exercise.notes || ""}
+                        onChange={(e) => onChange(dayIndex, exercise._id, "notes", e.target.value)}
+                        disabled={isCoachRestricted}
+                        className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] placeholder-[#CCCCCC] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#34C759] focus:ring-offset-2 focus:ring-offset-[#1A1A1A] disabled:bg-[#2D2D2D]/80 disabled:opacity-75 disabled:cursor-not-allowed transition-colors h-20 resize-none"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
               <div className="flex flex-col sm:flex-row gap-3">
                 <Button

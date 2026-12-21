@@ -9,10 +9,11 @@ const apiClient = vi.fn();
 vi.mock("../utils/apiClient", () => ({ apiClient: (...args: unknown[]) => apiClient(...args) }));
 
 const { default: routineReducer } = await import("../store/routineSlice");
+const { default: userReducer } = await import("../store/userSlice");
 const { default: RoutineForm } = await import("./RoutineForm");
 
 function renderPage() {
-  const store = configureStore({ reducer: { routine: routineReducer } });
+  const store = configureStore({ reducer: { routine: routineReducer, user: userReducer } });
   render(
     <Provider store={store}>
       <MemoryRouter initialEntries={["/routine-form"]}>
@@ -64,8 +65,10 @@ describe("RoutineForm (crear rutina)", () => {
 
     await user.type(screen.getByPlaceholderText("Ejemplo: Rutina de Fuerza"), "Fuerza");
     await user.click(screen.getByTestId("add-exercise"));
-    await user.type(screen.getByPlaceholderText("Nombre del ejercicio"), "Sentadilla");
-    await user.type(screen.getAllByPlaceholderText("Ej. Pecho, espalda baja")[1], "piernas, glúteos ");
+    // Un nombre que no está en el catálogo: no se autocompleta nada.
+    await user.type(screen.getByLabelText("Nombre del Ejercicio"), "Sentadilla isométrica");
+    await user.click(screen.getByRole("button", { name: "Más opciones" }));
+    await user.type(screen.getByLabelText("Músculos Trabajados"), "piernas, glúteos ");
     await user.click(screen.getByTestId("add-day"));
     await user.click(screen.getByRole("button", { name: "Crear rutina" }));
 
@@ -80,7 +83,12 @@ describe("RoutineForm (crear rutina)", () => {
     expect(body.days).toHaveLength(2);
     expect(body.days[0]).not.toHaveProperty("_id");
     expect(body.days[0]).not.toHaveProperty("isOpen");
-    expect(body.days[0].exercises[0]).toMatchObject({ name: "Sentadilla", muscleGroup: ["piernas", "glúteos"] });
+    expect(body.days[0].exercises[0]).toMatchObject({
+      name: "Sentadilla isométrica",
+      sets: 3,
+      reps: 10,
+      muscleGroup: ["piernas", "glúteos"],
+    });
     expect(body.days[0].exercises[0]).not.toHaveProperty("_id");
     expect(body.days[1]).toMatchObject({ dayName: "Día 2", exercises: [] });
   });
@@ -91,7 +99,7 @@ describe("RoutineForm (crear rutina)", () => {
     renderPage();
     await user.type(screen.getByPlaceholderText("Ejemplo: Rutina de Fuerza"), "Fuerza");
     await user.click(screen.getByTestId("add-exercise"));
-    await user.type(screen.getByPlaceholderText("Nombre del ejercicio"), "Sentadilla");
+    await user.type(screen.getByLabelText("Nombre del Ejercicio"), "Sentadilla");
 
     const sets = screen.getByLabelText("Series") as HTMLInputElement;
     const reps = screen.getByLabelText("Repeticiones") as HTMLInputElement;
