@@ -9,6 +9,16 @@ import Button from "../Button";
 import useExerciseActions from "../../hooks/useExerciseActions";
 import { useEscapeKey } from "../../hooks/useEscapeKey";
 import { useWakeLock } from "../../hooks/useWakeLock";
+
+type DayExercise = RoutineData["days"][number]["exercises"][number];
+
+/** Siguiente ejercicio sin hacer después de `from` (y si no hay, el primero pendiente desde el principio). */
+function nextPendingIndex(exercises: DayExercise[], from: number): number | null {
+  const order = [...exercises.keys()].slice(from + 1).concat([...exercises.keys()].slice(0, from));
+  const next = order.find((i) => !exercises[i].completed);
+  return next ?? null;
+}
+
 type Props = {
   routine: RoutineData;
   day: RoutineData["days"][number];
@@ -22,6 +32,8 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
   const exercises = day.exercises ?? [];
   const [index, setIndex] = useState(0);
   const [toggling, setToggling] = useState(false);
+  /** Aviso tras marcar: el ejercicio cambia solo y el usuario debe saber por qué. */
+  const [advanceMessage, setAdvanceMessage] = useState<string | null>(null);
   const { handleToggleCompleted } = useExerciseActions();
   const dispatch = useDispatch<AppDispatch>();
   // El modo entrenamiento cubre la página: sus avisos de error quedarían ocultos detrás, así que se muestran aquí.
@@ -35,14 +47,26 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
   const completedCount = exercises.filter((e) => e.completed).length;
   const pct = exercises.length ? Math.round((completedCount / exercises.length) * 100) : 0;
 
-  const goNext = () => setIndex((i) => Math.min(i + 1, exercises.length - 1));
-  const goPrev = () => setIndex((i) => Math.max(i - 1, 0));
+  const goNext = () => {
+    setAdvanceMessage(null);
+    setIndex((i) => Math.min(i + 1, exercises.length - 1));
+  };
+  const goPrev = () => {
+    setAdvanceMessage(null);
+    setIndex((i) => Math.max(i - 1, 0));
+  };
 
   const markDone = async () => {
     if (!current || current.completed || toggling) return;
     setToggling(true);
     try {
       await handleToggleCompleted(routineId, dayId, current._id.toString());
+      // Solo se avanza si se guardó: si falla, el error se ve aquí y el botón sigue disponible.
+      const next = nextPendingIndex(exercises, index);
+      if (next !== null) {
+        setIndex(next);
+        setAdvanceMessage(`«${current.name}» hecho. Sigue con «${exercises[next].name}».`);
+      }
     } catch {
       // El motivo queda en el estado de rutinas y se muestra abajo; antes la promesa rechazada no se atendía.
     } finally {
@@ -112,6 +136,14 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
               Cerrar
             </button>
           </div>
+        )}
+        {advanceMessage && (
+          <p
+            role="status"
+            className="mb-3 rounded-xl bg-[#34C759]/10 border border-[#34C759]/30 p-3 text-sm text-[#9ED7A7]"
+          >
+            {advanceMessage}
+          </p>
         )}
         <ExerciseWorkoutDetail
           key={current._id.toString()}

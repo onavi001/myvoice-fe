@@ -179,12 +179,15 @@ describe("modo entrenamiento", () => {
     expect(dialog.getByRole("heading", { name: "Press banca" })).toBeTruthy();
 
     await userEvent.click(dialog.getByRole("button", { name: "Marcar como hecho" }));
-    expect(await dialog.findByText(/Ejercicio 1\/2 · 1 hechos · 50%/)).toBeTruthy();
-    expect(dialog.queryByRole("button", { name: "Marcar como hecho" })).toBeNull();
+    // Al marcarlo pasa solo al siguiente ejercicio pendiente y lo anuncia.
+    expect(await dialog.findByText(/Ejercicio 2\/2 · 1 hechos · 50%/)).toBeTruthy();
+    expect(dialog.getByRole("heading", { name: "Fondos" })).toBeTruthy();
+    expect(dialog.getByRole("status").textContent).toBe("«Press banca» hecho. Sigue con «Fondos».");
     expect(calls("PUT", "/api/exercises/")[0]).toEqual({ url: "/api/exercises/e1", body: { completed: true } });
 
-    await userEvent.click(dialog.getByRole("button", { name: /Siguiente/ }));
-    expect(dialog.getByRole("heading", { name: "Fondos" })).toBeTruthy();
+    await userEvent.click(dialog.getByRole("button", { name: /Anterior/ }));
+    expect(dialog.getByRole("heading", { name: "Press banca" })).toBeTruthy();
+    expect(dialog.queryByRole("button", { name: "Marcar como hecho" })).toBeNull();
     await userEvent.click(dialog.getByRole("button", { name: "Salir" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
