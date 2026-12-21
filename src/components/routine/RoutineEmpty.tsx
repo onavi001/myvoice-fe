@@ -50,29 +50,31 @@ export default function RoutineEmpty() {
               <Button
                 id="onboarding-empty-ai-cta"
                 onClick={() => navigate("/routine-AI")}
-                className="w-full bg-[#34C759] text-black hover:bg-[#2DAF47] rounded-xl py-3 px-4 text-base font-semibold border border-[#2DAF47]"
+                className="w-full bg-[#34C759] text-black hover:bg-[#2DAF47] rounded-xl py-3.5 px-4 text-base font-semibold border border-[#2DAF47]"
               >
-                Generar Rutina con IA
+                Crear mi rutina
               </Button>
+              <p className="text-xs text-[#AAA] text-center mt-2">Responde 4 preguntas rápidas y la IA arma tu plan.</p>
             </m.div>
 
-            <m.div variants={itemVariants}>
-              <Button
-                onClick={() => setShowTemplates(true)}
-                className="w-full bg-[#42A5F5] text-black hover:bg-[#1E88E5] rounded-xl py-3 px-4 text-base font-semibold border border-[#1E88E5]"
-              >
-                Usar plantilla
-              </Button>
-            </m.div>
-
-            <m.div variants={itemVariants}>
-              <Button
-                onClick={() => navigate("/routine-form")}
-                variant="outline"
-                className="w-full min-h-11 rounded-xl py-3 px-4 text-base font-semibold"
-              >
-                Crear rutina manual
-              </Button>
+            <m.div variants={itemVariants} className="flex flex-col items-center gap-1 pt-2">
+              <p className="text-xs text-[#888]">¿Ya sabes lo que quieres?</p>
+              <div className="flex flex-wrap justify-center gap-x-4">
+                <button
+                  type="button"
+                  onClick={() => setShowTemplates(true)}
+                  className="min-h-11 px-2 text-sm font-medium text-[#90CAF9] underline-offset-4 hover:underline"
+                >
+                  Usar una plantilla
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/routine-form")}
+                  className="min-h-11 px-2 text-sm font-medium text-[#90CAF9] underline-offset-4 hover:underline"
+                >
+                  Crear manualmente
+                </button>
+              </div>
             </m.div>
 
             <m.div variants={itemVariants}>

@@ -122,6 +122,6 @@ describe("guía inicial", () => {
     expect(screen.getByRole("dialog", { name: "¡Bienvenido a My Voice!" }).getAttribute("aria-modal")).toBe("true");
     cleanup();
     renderStep("fill-form");
-    expect(screen.getByRole("dialog", { name: "Tu perfil de entrenamiento" }).hasAttribute("aria-modal")).toBe(false);
+    expect(screen.getByRole("dialog", { name: "Cuatro preguntas rápidas" }).hasAttribute("aria-modal")).toBe(false);
   });
 });

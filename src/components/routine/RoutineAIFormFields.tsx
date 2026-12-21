@@ -3,6 +3,7 @@ import Input from "../Input";
 import TrainingProfileFields from "../training/TrainingProfileFields";
 import SessionPlanPreview from "./SessionPlanPreview";
 import { TEXT_LIMITS } from "../../utils/textLimits";
+import { autoRoutineName } from "../../utils/routineWizard";
 
 export type BiologicalSex = "masculino" | "femenino";
 
@@ -25,59 +26,6 @@ const FIELD_CLASS =
 const TEXTAREA_CLASS = `${FIELD_CLASS} min-h-[5.5rem] resize-y leading-relaxed`;
 
 const LABEL_CLASS = "block text-[#E0E0E0] text-sm font-medium mb-2";
-
-type ChipOption<T extends string> = { value: T; label: string };
-
-function ChipGroup<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-  columns = "auto",
-}: {
-  label: string;
-  value: T;
-  options: ChipOption<T>[];
-  onChange: (v: T) => void;
-  columns?: "auto" | 2 | 3 | 7;
-}) {
-  const gridClass =
-    columns === 7
-      ? "grid grid-cols-7 gap-2"
-      : columns === 3
-        ? "grid grid-cols-3 gap-2"
-        : columns === 2
-          ? "grid grid-cols-2 gap-2"
-          : "flex flex-wrap gap-2";
-
-  return (
-    <fieldset className="space-y-2 border-0 p-0 m-0">
-      <legend className={LABEL_CLASS}>{label}</legend>
-      <div className={gridClass} role="group" aria-label={label}>
-        {options.map((opt) => {
-          const selected = value === opt.value;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => onChange(opt.value)}
-              aria-pressed={selected}
-              className={`min-h-12 rounded-xl text-sm font-semibold border transition-colors touch-manipulation ${
-                columns === 7 ? "px-0" : "px-4 py-3"
-              } ${
-                selected
-                  ? "bg-[#34C759] text-black border-[#34C759] shadow-sm"
-                  : "bg-[#2D2D2D] text-[#E0E0E0] border-[#4A4A4A] active:bg-[#383838]"
-              }`}
-            >
-              {opt.label}
-            </button>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
 
 function FormField({
   label,
@@ -106,12 +54,11 @@ type Props = {
   onChange: (field: keyof RoutineAIFormData, value: string | number) => void;
 };
 
+/**
+ * Opciones avanzadas del asistente: perfil físico, nombre y notas. Objetivo, nivel, equipo y días
+ * se eligen en las preguntas del asistente.
+ */
 export default function RoutineAIFormFields({ formData, onChange }: Props) {
-  const dayOptions = [1, 2, 3, 4, 5, 6, 7].map((d) => ({
-    value: String(d),
-    label: String(d),
-  }));
-
   return (
     <div className="space-y-5">
       <TrainingProfileFields
@@ -124,7 +71,11 @@ export default function RoutineAIFormFields({ formData, onChange }: Props) {
         onChange={(field, value) => onChange(field, value)}
       />
 
-      <FormField label="Nombre de la rutina" htmlFor="routine-ai-name">
+      <FormField
+        label="Nombre de la rutina"
+        htmlFor="routine-ai-name"
+        hint="Opcional: si lo dejas vacío usamos el nombre que aparece de ejemplo."
+      >
         <Input
           name="name"
           maxLength={TEXT_LIMITS.aiName}
@@ -132,52 +83,11 @@ export default function RoutineAIFormFields({ formData, onChange }: Props) {
           type="text"
           value={formData.name}
           onChange={(e) => onChange("name", e.target.value)}
-          placeholder="Ej: Rutina de volumen"
+          placeholder={autoRoutineName(formData.goal, formData.days)}
           className={FIELD_CLASS}
           autoComplete="off"
         />
       </FormField>
-
-      <ChipGroup
-        label="Objetivo"
-        value={formData.goal}
-        onChange={(v) => onChange("goal", v)}
-        options={[
-          { value: "fuerza", label: "Fuerza" },
-          { value: "hipertrofia", label: "Hipertrofia" },
-          { value: "resistencia", label: "Resistencia" },
-        ]}
-      />
-
-      <ChipGroup
-        label="Nivel"
-        value={formData.level}
-        onChange={(v) => onChange("level", v)}
-        options={[
-          { value: "principiante", label: "Principiante" },
-          { value: "intermedio", label: "Intermedio" },
-          { value: "avanzado", label: "Avanzado" },
-        ]}
-      />
-
-      <ChipGroup
-        label="Equipo disponible"
-        value={formData.equipment}
-        onChange={(v) => onChange("equipment", v)}
-        options={[
-          { value: "gym", label: "Gimnasio" },
-          { value: "casa", label: "Casa" },
-          { value: "pesas", label: "Pesas" },
-        ]}
-      />
-
-      <ChipGroup
-        label="Días por semana"
-        value={String(formData.days)}
-        onChange={(v) => onChange("days", Number(v))}
-        options={dayOptions}
-        columns={7}
-      />
 
       <FormField
         label="Notas para la IA"
