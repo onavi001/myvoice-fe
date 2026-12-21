@@ -146,7 +146,8 @@ describe("Crear rutina: validación", () => {
     await user.click(screen.getByRole("button", { name: "Crear rutina" }));
     await screen.findByText("Pantalla de rutinas");
     const body = JSON.parse((apiClient.mock.calls[0][1] as { body: string }).body);
-    expect(body.days[0].exercises[0]).toMatchObject({ name: "Sentadilla", sets: 4, reps: 10, rest: "90" });
+    // Las repeticiones las puso la sugerencia de "Sentadilla" (4 × 8); series y descanso, el usuario.
+    expect(body.days[0].exercises[0]).toMatchObject({ name: "Sentadilla", sets: 4, reps: 8, rest: "90" });
   });
 });
 
