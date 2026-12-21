@@ -1,4 +1,4 @@
-# Play Store release — v1.1.23 (versionCode 30)
+# Play Store release — v1.1.24 (versionCode 31)
 
 ## Archivo AAB
 
@@ -12,8 +12,8 @@ Salida: `android/app/build/outputs/bundle/release/app-release.aab`
 
 | Campo | Valor |
 |-------|--------|
-| `MV_VERSION_CODE` | 30 |
-| `MV_VERSION_NAME` | 1.1.23 |
+| `MV_VERSION_CODE` | 31 |
+| `MV_VERSION_NAME` | 1.1.24 |
 
 Definido en `android/gradle.properties`.
 
@@ -21,26 +21,25 @@ Definido en `android/gradle.properties`.
 
 **Novedades de esta versión** (máx. 500 caracteres en Play Console)
 
-- Crear tu rutina es más fácil: responde 4 preguntas rápidas y listo.
-- Al terminar ves un resumen claro de tu semana antes de guardar.
-- Te sugerimos una plantilla para empezar al instante, sin esperar.
+- Escribe el nombre de un ejercicio y completamos series, repeticiones y descanso por ti.
+- Te sugerimos primero los ejercicios que ya usas.
+- En el modo entrenamiento, al marcar un ejercicio pasas solo al siguiente.
 - Correcciones generales.
 
 ## Qué conviene probar en un dispositivo real
 
-Esta versión cambia la creación de rutinas (PR #123).
+Esta versión incluye el autocompletado de ejercicios (#128), el avance automático del modo entrenamiento (#129), el arreglo de las pestañas de IA (#125) y notificaciones locales 8.3.2 (#127).
 
-- Con un usuario nuevo: la guía inicial señala «Crear mi rutina», luego las preguntas y al final «Guardar y empezar».
-- Responder las 4 preguntas: cada toque pasa a la siguiente, «Atrás» conserva la respuesta y el teclado no tapa nada en «Opciones avanzadas».
-- Generar con IA: durante la espera se ven los mensajes y la barra; si falla la conexión, las respuestas siguen ahí para reintentar.
-- Resumen: se leen días y ejercicios; «Editar detalles» abre el editor y «Guardar y empezar» guarda y lleva a Mis rutinas.
-- Plantilla sugerida (gimnasio): crea la rutina al instante.
-- Importar desde PDF/TXT sigue funcionando y muestra la espera.
-- Banner de AdMob y anuncio intersticial tras generar.
+- Crear rutina manual: al escribir «press ban» aparece la lista; el teclado no la tapa y al tocar una sugerencia se rellenan series, repeticiones y descanso.
+- Escribir un nombre completo («Sentadilla») y pasar a otro campo lo rellena; cambiar un valor a mano no se pierde al elegir otra sugerencia.
+- Editar una rutina guardada: entrar y salir del nombre no cambia nada; «Más opciones» muestra circuito, músculos, consejos y notas.
+- Modo entrenamiento: «Marcar como hecho» pasa al siguiente pendiente con el aviso; al terminar aparece la celebración.
+- Crear rutina con IA: cambiar entre «Desde cero» y «Desde PDF / TXT» conserva las respuestas; durante la generación la otra pestaña está desactivada.
+- Recordatorios y notificación del coach siguen llegando.
 
 ## Después de publicar en Play Store
 
-Cuando la versión esté disponible, actualizar en el backend (variables de entorno de Vercel o `src/config/appVersion.ts`) `APP_ANDROID_LATEST_VERSION=1.1.23` y `APP_ANDROID_LATEST_VERSION_CODE=30` para que la app avise de la actualización. Hacerlo antes pediría actualizar a una versión que aún no existe.
+Cuando la versión esté disponible, actualizar en el backend (variables de entorno de Vercel o `src/config/appVersion.ts`) `APP_ANDROID_LATEST_VERSION=1.1.24` y `APP_ANDROID_LATEST_VERSION_CODE=31` para que la app avise de la actualización. Hacerlo antes pediría actualizar a una versión que aún no existe.
 
 ## Si Google rechazó por permisos de fotos
 
@@ -52,4 +51,4 @@ Ver **`docs/PLAYSTORE_PHOTO_PERMISSIONS.md`** y actualizar la declaración en Pl
 - [ ] `.env.production`: `VITE_API_BASE_URL` y AdMob (`VITE_ADMOB_TESTING=false`).
 - [ ] Play Console: permisos de fotos/vídeos sin READ_MEDIA ni cámara.
 - [ ] Pruebas en dispositivo de la lista de arriba.
-- [ ] Generar AAB y subir → versionCode **30**.
+- [ ] Generar AAB y subir → versionCode **31**.
