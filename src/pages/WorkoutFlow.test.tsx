@@ -108,6 +108,8 @@ describe("editar un ejercicio desde su tarjeta", () => {
   beforeEach(() => {
     apiClient.mockReset();
     localStorage.clear();
+    // Estas pruebas usan la vista completa (videos, series, descanso, regenerar).
+    localStorage.setItem("routineViewMode", "full");
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
   afterEach(() => {
@@ -146,6 +148,8 @@ describe("modo entrenamiento", () => {
   beforeEach(() => {
     apiClient.mockReset();
     localStorage.clear();
+    // Estas pruebas usan la vista completa (videos, series, descanso, regenerar).
+    localStorage.setItem("routineViewMode", "full");
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
   afterEach(() => {
@@ -232,6 +236,8 @@ describe("campos numéricos y descanso", () => {
   beforeEach(() => {
     apiClient.mockReset();
     localStorage.clear();
+    // Estas pruebas usan la vista completa (videos, series, descanso, regenerar).
+    localStorage.setItem("routineViewMode", "full");
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
   afterEach(() => {

@@ -11,7 +11,8 @@ import ModelWorkoutModal from "../ModelWorkoutModal";
 import Loader, { SmallLoader } from "../Loader";
 import { PlayCircleIcon, EyeIcon } from "@heroicons/react/16/solid";
 import useExerciseActions, { type ExerciseEditData } from "../../hooks/useExerciseActions";
-import { numberFieldValue, parseRestSeconds, timerStartError } from "../../utils/exerciseFields";
+import { formatExerciseSummary, numberFieldValue, parseRestSeconds, timerStartError } from "../../utils/exerciseFields";
+import ExerciseQuickLog from "./ExerciseQuickLog";
 import ExerciseSecondaryActions from "./ExerciseSecondaryActions";
 import Timer from "../Timer";
 import { getProgressionHint } from "../../utils/progression";
@@ -24,12 +25,18 @@ export default function ExerciseCard({
   dayId,
   exerciseId,
   onGenerateExercise,
+  simple = false,
+  isNext = false,
 }: {
   exercise: IExercise;
   routineId: string;
   dayId: string;
   exerciseId: string;
   onGenerateExercise: (routineId: string, dayId: string, exerciseId: string) => void;
+  /** Vista simple: resumen de lo que toca y, al abrir, solo peso y notas (sin videos). */
+  simple?: boolean;
+  /** El siguiente ejercicio pendiente del día (solo se señala en la vista simple). */
+  isNext?: boolean;
 }) {
   const { selectedRoutineId, routines } = useSelector((state: RootState) => state.routine);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -56,6 +63,7 @@ export default function ExerciseCard({
   useEffect(() => {
     if (
       isExpanded &&
+      !simple &&
       selectedRoutineId &&
       !hasFetchedVideos.current &&
       (!exercise.videos || exercise.videos.length === 0)
@@ -67,7 +75,17 @@ export default function ExerciseCard({
         // El error ya se registra en useExerciseActions; el ejercicio se queda sin videos.
       });
     }
-  }, [isExpanded, selectedRoutineId, exercise.name, exercise.videos, routineId, dayId, exerciseId, handleFetchVideos]);
+  }, [
+    isExpanded,
+    simple,
+    selectedRoutineId,
+    exercise.name,
+    exercise.videos,
+    routineId,
+    dayId,
+    exerciseId,
+    handleFetchVideos,
+  ]);
 
   const toggleExpand = () => {
     setIsExpanded((prev) => !prev);
@@ -119,6 +137,7 @@ export default function ExerciseCard({
   };
 
   const currentExercise = { ...exercise, ...editData };
+  const hint = getProgressionHint(exercise);
 
   const repsForTimer = currentExercise.repsUnit === "seconds" ? Number(currentExercise.reps) : NaN;
   const setDurationSeconds =
@@ -152,9 +171,18 @@ export default function ExerciseCard({
             className="flex-1 min-w-0 flex justify-between items-center p-2 text-left"
           >
             <span className="min-w-0">
-              <span className="text-sm font-semibold text-white truncate block">{exercise.name}</span>
-              {getProgressionHint(exercise) && (
-                <span className="text-[10px] text-[#888] line-clamp-1 block">{getProgressionHint(exercise)}</span>
+              <span className="flex items-center gap-2 min-w-0">
+                <span className="text-sm font-semibold text-white truncate">{exercise.name}</span>
+                {simple && isNext && (
+                  <span className="shrink-0 rounded-full bg-[#34C759] px-2 py-0.5 text-[10px] font-bold text-black">
+                    Toca ahora
+                  </span>
+                )}
+              </span>
+              {simple ? (
+                <span className="text-xs text-[#B0B0B0] tabular-nums block">{formatExerciseSummary(exercise)}</span>
+              ) : (
+                hint && <span className="text-[10px] text-[#888] line-clamp-1 block">{hint}</span>
               )}
             </span>
             <span className="text-[#B0B0B0] text-xs" aria-hidden>
@@ -162,7 +190,21 @@ export default function ExerciseCard({
             </span>
           </button>
         </div>
-        {isExpanded && (
+        {isExpanded && simple && (
+          <ExerciseQuickLog
+            fieldId={fieldId}
+            weight={currentExercise.weight}
+            weightUnit={currentExercise.weightUnit}
+            notes={currentExercise.notes}
+            hint={hint}
+            onChange={handleInputChange}
+            onSave={() => void onSave()}
+            canSave={Object.keys(editData).length > 0}
+            isSaving={isSaving}
+            saveError={saveError}
+          />
+        )}
+        {isExpanded && !simple && (
           <div className="p-3 bg-[#4A4A4A] text-xs space-y-3">
             <Button
               onClick={handleStartTimer}

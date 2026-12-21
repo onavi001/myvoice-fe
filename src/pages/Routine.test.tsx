@@ -80,6 +80,8 @@ describe("página de rutina", () => {
   beforeEach(() => {
     apiClient.mockReset();
     localStorage.clear();
+    // Estas pruebas usan la vista completa (videos, series, descanso, regenerar).
+    localStorage.setItem("routineViewMode", "full");
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
   afterEach(() => {

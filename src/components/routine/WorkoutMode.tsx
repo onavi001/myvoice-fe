@@ -25,9 +25,11 @@ type Props = {
   dayId: string;
   onClose: () => void;
   onGenerateExercise?: (routineId: string, dayId: string, exerciseId: string) => void;
+  /** Vista simple: solo peso, notas, video y temporizador. */
+  simple?: boolean;
 };
 
-export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateExercise }: Props) {
+export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateExercise, simple = false }: Props) {
   const routineId = routine._id.toString();
   const exercises = day.exercises ?? [];
   const [index, setIndex] = useState(0);
@@ -152,6 +154,7 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
           dayId={dayId}
           day={day}
           onGenerateExercise={onGenerateExercise}
+          simple={simple}
         />
       </main>
 

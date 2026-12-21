@@ -24,9 +24,18 @@ type Props = {
   dayId: string;
   day: RoutineData["days"][number];
   onGenerateExercise?: (routineId: string, dayId: string, exerciseId: string) => void;
+  /** Vista simple: sin datos del día, músculos, consejos, regenerar ni edición de series, reps y descanso. */
+  simple?: boolean;
 };
 
-export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day, onGenerateExercise }: Props) {
+export default function ExerciseWorkoutDetail({
+  exercise,
+  routineId,
+  dayId,
+  day,
+  onGenerateExercise,
+  simple = false,
+}: Props) {
   const exerciseId = exercise._id.toString();
   const { selectedRoutineId, routines } = useSelector((state: RootState) => state.routine);
   const { loadingVideos, handleSave, handleFetchVideos } = useExerciseActions();
@@ -67,6 +76,9 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
   }, [exercise.name, exercise.videos, routineId, dayId, exerciseId, handleFetchVideos]);
 
   const currentExercise = { ...exercise, ...editData };
+  const showDayDetails = !simple;
+  const warmups = day.warmupOptions ?? [];
+  const dayMuscles = day.musclesWorked ?? [];
   // La pista y la prescripción muestran lo guardado, no lo que se está escribiendo.
   const hint = getProgressionHint(exercise);
 
@@ -125,7 +137,7 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
           ) : null}
         </div>
 
-        {(day.explanation?.trim() || (day.warmupOptions?.length ?? 0) > 0 || (day.musclesWorked?.length ?? 0) > 0) && (
+        {(day.explanation?.trim() || (showDayDetails && (warmups.length > 0 || dayMuscles.length > 0))) && (
           <div className="p-4 border-b border-[#3C3C3C] bg-[#1f1f1f] text-sm space-y-2">
             {day.explanation?.trim() ? (
               <p>
@@ -133,20 +145,20 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
                 <span className="text-[#E0E0E0]">{day.explanation}</span>
               </p>
             ) : null}
-            {day.warmupOptions && day.warmupOptions.length > 0 ? (
+            {showDayDetails && warmups.length > 0 ? (
               <div>
                 <span className="text-[#888] font-semibold block mb-1">Calentamiento del día</span>
                 <ul className="list-disc pl-4 text-[#E0E0E0]">
-                  {day.warmupOptions.map((w, i) => (
+                  {warmups.map((w, i) => (
                     <li key={i}>{w}</li>
                   ))}
                 </ul>
               </div>
             ) : null}
-            {day.musclesWorked && day.musclesWorked.length > 0 ? (
+            {showDayDetails && dayMuscles.length > 0 ? (
               <p>
                 <span className="text-[#888] font-semibold">Músculos del día: </span>
-                {day.musclesWorked.join(", ")}
+                {dayMuscles.join(", ")}
               </p>
             ) : null}
           </div>
@@ -171,112 +183,120 @@ export default function ExerciseWorkoutDetail({ exercise, routineId, dayId, day,
             </p>
           )}
 
-          <div className="grid grid-cols-2 gap-3 text-left">
-            <div className="min-w-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setOpenBodyModal(true);
-                  setMusclesToShow(currentExercise.muscleGroup ?? []);
-                }}
-                className="flex items-center text-[#B0B0B0] font-semibold mb-1 touch-manipulation"
-              >
-                Músculo <EyeIcon className="w-4 h-4 ml-1 shrink-0" />
-              </button>
-              <p className="text-[#FFFFFF] break-words">
-                {(currentExercise.muscleGroup ?? []).length > 0 ? currentExercise.muscleGroup.join(", ") : "—"}
-              </p>
-            </div>
+          {!simple && (
+            <>
+              <div className="grid grid-cols-2 gap-3 text-left">
+                <div className="min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenBodyModal(true);
+                      setMusclesToShow(currentExercise.muscleGroup ?? []);
+                    }}
+                    className="flex items-center text-[#B0B0B0] font-semibold mb-1 touch-manipulation"
+                  >
+                    Músculo <EyeIcon className="w-4 h-4 ml-1 shrink-0" />
+                  </button>
+                  <p className="text-[#FFFFFF] break-words">
+                    {(currentExercise.muscleGroup ?? []).length > 0 ? currentExercise.muscleGroup.join(", ") : "—"}
+                  </p>
+                </div>
 
-            {currentExercise.tips && currentExercise.tips.length > 0 ? (
-              <div className="min-w-0">
-                <span className="text-[#B0B0B0] font-semibold">Consejos</span>
-                <ul className="list-disc pl-4 text-[#FFFFFF] mt-1 space-y-1">
-                  {currentExercise.tips.map((tip, i) => (
-                    <li key={i} className="break-words">
-                      {tip}
-                    </li>
-                  ))}
-                </ul>
+                {currentExercise.tips && currentExercise.tips.length > 0 ? (
+                  <div className="min-w-0">
+                    <span className="text-[#B0B0B0] font-semibold">Consejos</span>
+                    <ul className="list-disc pl-4 text-[#FFFFFF] mt-1 space-y-1">
+                      {currentExercise.tips.map((tip, i) => (
+                        <li key={i} className="break-words">
+                          {tip}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <div className="flex items-end">
+                    <p className="text-[#666] text-xs">Sin consejos</p>
+                  </div>
+                )}
               </div>
-            ) : (
-              <div className="flex items-end">
-                <p className="text-[#666] text-xs">Sin consejos</p>
-              </div>
-            )}
-          </div>
 
-          {onGenerateExercise ? (
-            <ExerciseSecondaryActions
-              routineId={routineId}
-              dayId={dayId}
-              exerciseId={exerciseId}
-              exerciseName={currentExercise.name}
-              onRegenerateExercise={() => onGenerateExercise(routineId, dayId, exerciseId)}
-              regenerateExerciseDisabled={editRoutine}
-            />
-          ) : null}
+              {onGenerateExercise ? (
+                <ExerciseSecondaryActions
+                  routineId={routineId}
+                  dayId={dayId}
+                  exerciseId={exerciseId}
+                  exerciseName={currentExercise.name}
+                  onRegenerateExercise={() => onGenerateExercise(routineId, dayId, exerciseId)}
+                  regenerateExerciseDisabled={editRoutine}
+                />
+              ) : null}
+            </>
+          )}
           {loadingVideos ? (
             <SmallLoader classNameLoader="py-6" />
           ) : (
             <VideoPlayer exercise={exercise} routineId={routineId} dayId={dayId} exerciseId={exerciseId} />
           )}
 
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <label htmlFor={fieldId("sets")} className="text-[#B0B0B0] text-xs block mb-1">
-                Series
-              </label>
-              <Input
-                name="sets"
-                id={fieldId("sets")}
-                type="number"
-                value={numberFieldValue(currentExercise.sets)}
-                onChange={(e) => handleInputChange("sets", e.target.value)}
-              />
+          {!simple && (
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <label htmlFor={fieldId("sets")} className="text-[#B0B0B0] text-xs block mb-1">
+                  Series
+                </label>
+                <Input
+                  name="sets"
+                  id={fieldId("sets")}
+                  type="number"
+                  value={numberFieldValue(currentExercise.sets)}
+                  onChange={(e) => handleInputChange("sets", e.target.value)}
+                />
+              </div>
+              <div>
+                <label htmlFor={fieldId("reps")} className="text-[#B0B0B0] text-xs block mb-1">
+                  Reps
+                </label>
+                <Input
+                  name="reps"
+                  id={fieldId("reps")}
+                  type="number"
+                  value={numberFieldValue(currentExercise.reps)}
+                  onChange={(e) => handleInputChange("reps", e.target.value)}
+                />
+              </div>
+              <div>
+                <label htmlFor={fieldId("repsUnit")} className="text-[#B0B0B0] text-xs block mb-1">
+                  Unidad reps
+                </label>
+                <select
+                  name="repsUnit"
+                  id={fieldId("repsUnit")}
+                  value={currentExercise.repsUnit || "count"}
+                  onChange={(e) => handleInputChange("repsUnit", e.target.value)}
+                  className="w-full min-h-11 bg-[#2D2D2D] border border-[#4A4A4A] text-white p-2 rounded-xl text-sm"
+                >
+                  <option value="count">Unidades (U)</option>
+                  <option value="seconds">Segundos (S)</option>
+                </select>
+              </div>
             </div>
-            <div>
-              <label htmlFor={fieldId("reps")} className="text-[#B0B0B0] text-xs block mb-1">
-                Reps
-              </label>
-              <Input
-                name="reps"
-                id={fieldId("reps")}
-                type="number"
-                value={numberFieldValue(currentExercise.reps)}
-                onChange={(e) => handleInputChange("reps", e.target.value)}
-              />
-            </div>
-            <div>
-              <label htmlFor={fieldId("repsUnit")} className="text-[#B0B0B0] text-xs block mb-1">
-                Unidad reps
-              </label>
-              <select
-                name="repsUnit"
-                id={fieldId("repsUnit")}
-                value={currentExercise.repsUnit || "count"}
-                onChange={(e) => handleInputChange("repsUnit", e.target.value)}
-                className="w-full min-h-11 bg-[#2D2D2D] border border-[#4A4A4A] text-white p-2 rounded-xl text-sm"
-              >
-                <option value="count">Unidades (U)</option>
-                <option value="seconds">Segundos (S)</option>
-              </select>
-            </div>
-          </div>
+          )}
 
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <label htmlFor={fieldId("rest")} className="text-[#B0B0B0] text-xs block mb-1">
-                Descanso
-              </label>
-              <Input
-                name="rest"
-                maxLength={TEXT_LIMITS.short}
-                id={fieldId("rest")}
-                value={currentExercise.rest ?? ""}
-                onChange={(e) => handleInputChange("rest", e.target.value)}
-              />
-            </div>
+          <div className={`grid ${simple ? "grid-cols-2" : "grid-cols-3"} gap-2`}>
+            {!simple && (
+              <div>
+                <label htmlFor={fieldId("rest")} className="text-[#B0B0B0] text-xs block mb-1">
+                  Descanso
+                </label>
+                <Input
+                  name="rest"
+                  maxLength={TEXT_LIMITS.short}
+                  id={fieldId("rest")}
+                  value={currentExercise.rest ?? ""}
+                  onChange={(e) => handleInputChange("rest", e.target.value)}
+                />
+              </div>
+            )}
             <div>
               <label htmlFor={fieldId("weight")} className="text-[#B0B0B0] text-xs block mb-1">
                 Peso

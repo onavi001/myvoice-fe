@@ -12,11 +12,14 @@ export default function ExerciseList({
   routineId,
   dayId,
   onGenerateExercise,
+  simple = false,
 }: {
   day: RoutineData["days"][number];
   routineId: string;
   dayId: string;
   onGenerateExercise: (routineId: string, dayId: string, exerciseId: string) => void;
+  /** Vista simple: sin músculos ni calentamiento del día, y con el siguiente ejercicio señalado. */
+  simple?: boolean;
 }) {
   const [openBodyModal, setOpenBodyModal] = useState(false);
   const [musclesToShow, setMusclesToShow] = useState<string[]>([]);
@@ -47,10 +50,21 @@ export default function ExerciseList({
   const { circuits, standalone } = groupExercisesByCircuit(normalizedExercises);
   const muscles = day.musclesWorked ?? [];
   const warmups = day.warmupOptions ?? [];
+  // El primero sin hacer en el orden en que se muestran (primero los individuales, luego los circuitos).
+  const nextExerciseId = [...standalone, ...Object.values(circuits).flat()].find((ex) => !ex.completed)?._id;
+  const cardProps = (exercise: IExercise) => ({
+    exercise,
+    routineId,
+    dayId,
+    exerciseId: String(exercise._id),
+    onGenerateExercise,
+    simple,
+    isNext: exercise._id === nextExerciseId,
+  });
 
   return (
     <>
-      {(muscles.length > 0 || warmups.length > 0) && (
+      {!simple && (muscles.length > 0 || warmups.length > 0) && (
         <Card className="mb-4 max-h-24 overflow-y-auto scrollbar-hidden">
           <div className="mx-5 grid grid-cols-2 gap-1">
             {muscles.length > 0 && (
@@ -110,14 +124,7 @@ export default function ExerciseList({
           <h3 className="text-sm font-semibold text-white mb-2">Ejercicios Individuales</h3>
           <ul className="space-y-2">
             {standalone.map((exercise) => (
-              <ExerciseCard
-                key={String(exercise._id)}
-                exercise={exercise}
-                routineId={routineId}
-                dayId={dayId}
-                exerciseId={String(exercise._id)}
-                onGenerateExercise={onGenerateExercise}
-              />
+              <ExerciseCard key={String(exercise._id)} {...cardProps(exercise)} />
             ))}
           </ul>
         </div>
@@ -128,14 +135,7 @@ export default function ExerciseList({
           <h3 className="text-sm font-semibold text-[#34C759] mb-2">Circuito: {circuitId}</h3>
           <ul className="space-y-2">
             {exercises.map((exercise) => (
-              <ExerciseCard
-                key={String(exercise._id)}
-                exercise={exercise}
-                routineId={routineId}
-                dayId={dayId}
-                exerciseId={String(exercise._id)}
-                onGenerateExercise={onGenerateExercise}
-              />
+              <ExerciseCard key={String(exercise._id)} {...cardProps(exercise)} />
             ))}
           </ul>
         </div>

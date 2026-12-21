@@ -20,12 +20,15 @@ import { canUseFeature, UsageFeature } from "../utils/freemium";
 import WebAdBanner from "../components/ads/WebAdBanner";
 import { isWebPlatform } from "../services/ads/admobConfig";
 import { RoutineDayCompleteProvider } from "../contexts/RoutineDayCompleteProvider";
+import RoutineViewToggle from "../components/routine/RoutineViewToggle";
+import { useRoutineViewMode } from "../hooks/useRoutineViewMode";
 
 export default function RoutinePage() {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const [workoutModeOpen, setWorkoutModeOpen] = useState(false);
   const [freemiumFeature, setFreemiumFeature] = useState<UsageFeature | null>(null);
+  const { mode: viewMode, setMode: setViewMode, simple } = useRoutineViewMode();
   const {
     userLoading,
     routinesLoading,
@@ -158,6 +161,7 @@ export default function RoutinePage() {
             setSelectedDayId={setSelectedDayId}
             setSelectedDay={setSelectedDay}
           />
+          <RoutineViewToggle mode={viewMode} onChange={setViewMode} />
           <CoachRoutineMessage routine={selectedRoutine} />
           <TodayWorkoutBanner
             routine={selectedRoutine}
@@ -167,12 +171,17 @@ export default function RoutinePage() {
             }}
             onStartWorkout={() => setWorkoutModeOpen(true)}
           />
-          <RoutineExportActions routine={selectedRoutine} />
-          <RoutineProgressSummary routine={selectedRoutine} day={selectedDay} dayId={selectedDayId} />
+          {!simple && (
+            <>
+              <RoutineExportActions routine={selectedRoutine} />
+              <RoutineProgressSummary routine={selectedRoutine} day={selectedDay} dayId={selectedDayId} />
+            </>
+          )}
           <ExerciseList
             day={selectedDay}
             routineId={selectedRoutine._id.toString()}
             dayId={selectedDayId}
+            simple={simple}
             onGenerateExercise={async (rid, did, eid) => {
               if (!canUseFeature("aiRegenerateExercise")) {
                 setFreemiumFeature("aiRegenerateExercise");
@@ -196,6 +205,7 @@ export default function RoutinePage() {
             day={selectedDay}
             dayId={selectedDayId}
             onClose={() => setWorkoutModeOpen(false)}
+            simple={simple}
             onGenerateExercise={async (rid, did, eid) => {
               if (!canUseFeature("aiRegenerateExercise")) {
                 setFreemiumFeature("aiRegenerateExercise");
