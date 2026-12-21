@@ -6,12 +6,7 @@ import Button from "../Button";
 import HappyCoach from "../mascot/HappyCoach";
 import { useEscapeKey } from "../../hooks/useEscapeKey";
 
-type TargetId =
-  | "onboarding-navbar-ai"
-  | "onboarding-empty-ai-cta"
-  | "onboarding-ai-form"
-  | "onboarding-ai-generate"
-  | "onboarding-ai-save";
+type TargetId = "onboarding-navbar-ai" | "onboarding-empty-ai-cta" | "onboarding-ai-form" | "onboarding-ai-save";
 
 type StepConfig = {
   target: TargetId | null;
@@ -32,28 +27,29 @@ const STEP_CONFIG: Record<RoutineAiOnboardingStep, StepConfig> = {
   "go-ai": {
     target: "onboarding-empty-ai-cta",
     title: "Rutina con IA",
-    body: "Pulsa el botón verde o, desde cualquier pantalla, el botón azul «Rutina con IA» en la barra superior.",
+    body: "Pulsa «Crear mi rutina» o, desde cualquier pantalla, el botón azul «Rutina con IA» en la barra superior.",
     primaryLabel: "Siguiente",
     showSpotlight: true,
   },
   "fill-form": {
     target: "onboarding-ai-form",
-    title: "Tu perfil de entrenamiento",
-    body: "Indica sexo biológico, altura, peso y tiempo por sesión. Luego elige nivel, objetivo, días y equipamiento. La IA adaptará el plan a ti.",
+    title: "Cuatro preguntas rápidas",
+    body: "Elige tu objetivo, tu experiencia, dónde entrenas y cuántos días. Cada respuesta pasa sola a la siguiente; si quieres, en «Opciones avanzadas» puedes indicar altura, peso y notas.",
     primaryLabel: "Siguiente",
     showSpotlight: true,
   },
   generate: {
-    target: "onboarding-ai-generate",
+    // El botón solo aparece en la última pregunta: se señala el asistente entero.
+    target: "onboarding-ai-form",
     title: "Generar con IA",
-    body: "Cuando el formulario esté listo, pulsa aquí. La IA creará días, ejercicios y buscará videos en YouTube.",
+    body: "En la última pregunta pulsa «Generar mi rutina». La IA creará días, ejercicios y buscará videos en YouTube; si no quieres esperar, puedes usar la plantilla que te sugerimos.",
     primaryLabel: "Entendido",
     showSpotlight: true,
   },
   save: {
     target: "onboarding-ai-save",
     title: "Guarda tu rutina",
-    body: "Revisa el borrador y pulsa «Guardar rutina» para verla en Mis Rutinas y empezar a entrenar.",
+    body: "Revisa el resumen y pulsa «Guardar y empezar» para verla en Mis Rutinas y entrenar. Si quieres cambiar algo, toca «Editar detalles».",
     primaryLabel: "Listo",
     showSpotlight: true,
   },

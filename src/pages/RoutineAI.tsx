@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useSelector } from "react-redux";
-import { RootState } from "../store";
 import RoutineAIImportSection from "../components/routine/RoutineAIImportSection";
 import Button from "../components/Button";
 import Card from "../components/Card";
-import RoutineAIFormFields from "../components/routine/RoutineAIFormFields";
+import RoutineAIWizard from "../components/routine/RoutineAIWizard";
+import RoutineAIDraftSummary from "../components/routine/RoutineAIDraftSummary";
+import GenerationProgress from "../components/routine/GenerationProgress";
+import { IMPORT_MESSAGES } from "../components/routine/generationMessages";
 import RoutineAIDraftEditor from "../components/routine/RoutineAIDraftEditor";
 import RoutineAICreateModeTabs, { type RoutineAICreateMode } from "../components/routine/RoutineAICreateModeTabs";
 import Toast from "../components/Toast";
@@ -16,8 +17,9 @@ import { useRoutineAiForm } from "../hooks/useRoutineAiForm";
 import { useRoutineAiDraft } from "../hooks/useRoutineAiDraft";
 
 export default function RoutineAI() {
-  const { loading } = useSelector((state: RootState) => state.routine);
   const [createMode, setCreateMode] = useState<RoutineAICreateMode>("generate");
+  // Tras generar se ve un resumen; el editor completo solo si el usuario lo pide.
+  const [editingDraft, setEditingDraft] = useState(false);
   const { formData, handleChange, resetForm } = useRoutineAiForm();
   const {
     currentRoutine,
@@ -37,11 +39,8 @@ export default function RoutineAI() {
   const handleReset = () => {
     resetForm();
     discardDraft();
+    setEditingDraft(false);
   };
-
-  if (loading) {
-    return <FuturisticLoader />;
-  }
 
   return (
     <div className="min-h-screen bg-[#1A1A1A] text-white px-4 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
@@ -58,41 +57,30 @@ export default function RoutineAI() {
 
           <Card className="bg-[#252525] border-2 border-[#4A4A4A] p-4 sm:p-5 rounded-xl shadow-md">
             {createMode === "generate" ? (
-              <>
-                <div id="onboarding-ai-form">
-                  <RoutineAIFormFields formData={formData} onChange={handleChange} />
-                </div>
-                <Button
-                  id="onboarding-ai-generate"
-                  onClick={handleGenerate}
-                  disabled={loadingState.generating}
-                  className="w-full mt-6 min-h-14 text-base font-semibold bg-[#34C759] text-black rounded-xl hover:bg-[#2ca44e] border border-[#34C759] shadow-md disabled:opacity-50 touch-manipulation"
-                >
-                  {loadingState.generating ? (
-                    <>
-                      <FuturisticLoader />
-                      Generando...
-                    </>
-                  ) : (
-                    "Generar Rutina"
-                  )}
-                </Button>
-              </>
+              <div id="onboarding-ai-form">
+                <RoutineAIWizard
+                  formData={formData}
+                  onChange={handleChange}
+                  onGenerate={handleGenerate}
+                  generating={loadingState.generating}
+                />
+              </div>
             ) : (
-              <RoutineAIImportSection disabled={loadingState.generating} onImport={handleImport} />
-            )}
-            {loadingState.generating && createMode === "import" && (
-              <p className="mt-4 text-center text-sm text-[#9ED7A7] flex items-center justify-center gap-2">
-                <FuturisticLoader />
-                Analizando archivos con IA...
-              </p>
+              <>
+                <RoutineAIImportSection disabled={loadingState.generating} onImport={handleImport} />
+                {loadingState.generating && <GenerationProgress messages={IMPORT_MESSAGES} />}
+              </>
             )}
           </Card>
         </div>
       ) : (
         currentRoutine && (
-          <div className="max-w-lg mx-auto pb-36">
-            <RoutineAIDraftEditor routine={currentRoutine} onChange={setCurrentRoutine} />
+          <div className="max-w-lg mx-auto pb-52">
+            {editingDraft ? (
+              <RoutineAIDraftEditor routine={currentRoutine} onChange={setCurrentRoutine} />
+            ) : (
+              <RoutineAIDraftSummary routine={currentRoutine} />
+            )}
 
             <div className="fixed bottom-0 left-0 right-0 z-20 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-[#1A1A1A]/95 border-t border-[#3C3C3C] backdrop-blur-sm">
               <div className="max-w-lg mx-auto flex flex-col gap-2">
@@ -108,8 +96,17 @@ export default function RoutineAI() {
                       Guardando...
                     </>
                   ) : (
-                    "Guardar rutina"
+                    "Guardar y empezar"
                   )}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setEditingDraft((open) => !open)}
+                  aria-expanded={editingDraft}
+                  disabled={loadingState.saving}
+                  className="w-full min-h-12 text-sm rounded-xl"
+                >
+                  Editar detalles
                 </Button>
                 <Button
                   variant="outlineDanger"

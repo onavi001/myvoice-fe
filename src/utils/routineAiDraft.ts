@@ -9,13 +9,16 @@ export type TrainingProfileFields = Pick<
   "biologicalSex" | "heightCm" | "weightKg" | "sessionDurationMin"
 >;
 
-/** Campos del formulario que no vienen del perfil de entrenamiento. */
+/**
+ * Campos del formulario que no vienen del perfil de entrenamiento. El nombre vacío significa
+ * "automático" (ver `routineNameFor`).
+ */
 const DEFAULT_ROUTINE_SETTINGS: Omit<RoutineAIFormData, keyof TrainingProfileFields> = {
-  level: "intermedio",
+  level: "principiante",
   goal: "hipertrofia",
   days: 3,
   equipment: "gym",
-  name: "Rutina de Volumen",
+  name: "",
   notes: "",
 };
 

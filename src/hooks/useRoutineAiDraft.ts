@@ -23,6 +23,7 @@ import {
 } from "../utils/freemium";
 import { markAiRoutineCreated } from "../utils/achievementMilestones";
 import { validateAndAdjustDay } from "../utils/routineAiDraft";
+import { routineNameFor } from "../utils/routineWizard";
 import { useRoutineAiOnboarding } from "../contexts/RoutineAiOnboardingContext";
 
 type LoadingState = {
@@ -102,8 +103,15 @@ export function useRoutineAiDraft(formData: RoutineAIFormData) {
     }
   };
 
-  const handleGenerate = () =>
-    runAiRequest("aiGenerate", () => dispatch(generateRoutine(formData)).unwrap(), "Error al generar la rutina");
+  const handleGenerate = () => {
+    const payload = { ...formData, name: routineNameFor(formData) };
+    return runAiRequest(
+      "aiGenerate",
+      // El servidor añade el objetivo al nombre ("… (hipertrofia)"): el borrador conserva el que eligió el usuario.
+      async () => ({ ...(await dispatch(generateRoutine(payload)).unwrap()), name: payload.name }),
+      "Error al generar la rutina"
+    );
+  };
 
   const handleImport = (payload: RoutineImportPayload) =>
     runAiRequest(
