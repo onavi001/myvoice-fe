@@ -97,6 +97,8 @@ describe("elegir rutina y día", () => {
   beforeEach(() => {
     apiClient.mockReset();
     localStorage.clear();
+    // Estas pruebas usan la vista completa (videos, series, descanso, regenerar).
+    localStorage.setItem("routineViewMode", "full");
   });
   afterEach(() => {
     cleanup();
@@ -147,6 +149,8 @@ describe("sustituir un ejercicio con IA", () => {
   beforeEach(() => {
     apiClient.mockReset();
     localStorage.clear();
+    // Estas pruebas usan la vista completa (videos, series, descanso, regenerar).
+    localStorage.setItem("routineViewMode", "full");
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
   afterEach(() => {

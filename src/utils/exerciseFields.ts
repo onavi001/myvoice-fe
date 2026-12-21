@@ -44,3 +44,21 @@ export function timerStartError(exercise: { sets: unknown; reps: unknown; rest: 
   }
   return null;
 }
+
+/** Resumen de una línea de lo que toca: "4 × 8 reps · 90 s · 60 kg" (sin descanso ni peso si no hay). */
+export function formatExerciseSummary(exercise: {
+  sets: unknown;
+  reps: unknown;
+  repsUnit?: string;
+  rest?: unknown;
+  weight?: unknown;
+  weightUnit?: string;
+}): string {
+  const reps = exercise.repsUnit === "seconds" ? `${exercise.reps} s` : `${exercise.reps} reps`;
+  const parts = [`${exercise.sets} × ${reps}`];
+  const rest = formatRest(exercise.rest);
+  if (rest.trim()) parts.push(rest);
+  const weight = Number(exercise.weight);
+  if (Number.isFinite(weight) && weight > 0) parts.push(`${weight} ${exercise.weightUnit || "kg"}`);
+  return parts.join(" · ");
+}
