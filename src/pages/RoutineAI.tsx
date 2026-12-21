@@ -53,24 +53,22 @@ export default function RoutineAI() {
 
       {isGenerating ? (
         <div className="max-w-lg mx-auto space-y-4">
-          <RoutineAICreateModeTabs mode={createMode} onChange={setCreateMode} />
+          <RoutineAICreateModeTabs mode={createMode} onChange={setCreateMode} disabled={loadingState.generating} />
 
           <Card className="bg-[#252525] border-2 border-[#4A4A4A] p-4 sm:p-5 rounded-xl shadow-md">
-            {createMode === "generate" ? (
-              <div id="onboarding-ai-form">
-                <RoutineAIWizard
-                  formData={formData}
-                  onChange={handleChange}
-                  onGenerate={handleGenerate}
-                  generating={loadingState.generating}
-                />
-              </div>
-            ) : (
-              <>
-                <RoutineAIImportSection disabled={loadingState.generating} onImport={handleImport} />
-                {loadingState.generating && <GenerationProgress messages={IMPORT_MESSAGES} />}
-              </>
-            )}
+            {/* Las dos vistas siguen montadas: cambiar de pestaña no pierde respuestas ni el archivo elegido. */}
+            <div id="onboarding-ai-form" hidden={createMode !== "generate"}>
+              <RoutineAIWizard
+                formData={formData}
+                onChange={handleChange}
+                onGenerate={handleGenerate}
+                generating={loadingState.generating && createMode === "generate"}
+              />
+            </div>
+            <div hidden={createMode !== "import"}>
+              <RoutineAIImportSection disabled={loadingState.generating} onImport={handleImport} />
+              {loadingState.generating && createMode === "import" && <GenerationProgress messages={IMPORT_MESSAGES} />}
+            </div>
           </Card>
         </div>
       ) : (
