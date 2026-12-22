@@ -70,9 +70,9 @@ ejemplo 1080 × 1920, con el texto en la parte de arriba y la pantalla de la app
 | 3 | Resumen de la rutina generada | **La IA la arma para ti** |
 | 4 | Mi rutina, vista simple, con «Toca ahora» | **Sabes qué toca en cada momento** |
 | 5 | Modo entrenamiento con temporizador | **Entrena paso a paso** |
-| 6 | Progreso con gráfica y medallas | **Mira cuánto avanzas** |
+| 6 | Progreso con medallas | **Gana medallas por tus logros** (con historial de entrenos se puede usar «Mira cuánto avanzas») |
 | 7 | Tarjeta «¿Entrenas con alguien?» | **Comparte tu rutina** |
-| 8 | Cualquier pantalla | **Gratis y sin anuncios** |
+| 8 | Inicio con Happy («¿Qué entreno hoy?») | **Gratis y sin anuncios** |
 
 ## Gráfico de funciones (1024 × 500)
 
@@ -82,6 +82,13 @@ Happy a la izquierda y, a la derecha: **«Tu rutina de gym con IA»** y debajo �
 
 - Categoría: **Salud y bienestar**.
 - Etiquetas (Play Console → Etiquetas de la app): Entrenamiento, Gimnasio, Fitness, Seguimiento de actividad.
+
+## Publicado
+
+Ficha, 8 capturas y gráfico de funciones subidos a Play Console el 2026-12-22. Las capturas 03, 04, 07 y 08 se
+tomaron con una rutina anterior a las tildes y a los días variados («Dia 1», «Gluteos»); conviene reemplazarlas
+con una rutina nueva. Las imágenes se generan a 1080 × 1920 con el texto encima a partir de capturas del teléfono
+pasadas sin WhatsApp (WhatsApp las reduce a 540 × 1200 y Play las rechaza por proporción).
 
 ## Después de cambiar la ficha
 
