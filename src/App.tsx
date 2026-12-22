@@ -8,6 +8,9 @@ import Navbar from "./components/Navbar";
 import Loader from "./components/Loader";
 import Layout from "./components/layout";
 import StartPage from "./pages/StartPage";
+import Welcome from "./pages/Welcome";
+import TrialStart from "./pages/TrialStart";
+import { markDeviceHasAccount } from "./utils/deviceAccount";
 import Login from "./pages/Login";
 import { Helmet, HelmetProvider } from "react-helmet-async";
 import OfflineNotice from "./components/OfflineNotice";
@@ -53,6 +56,8 @@ interface RouteConfig {
 }
 const PUBLIC_PATHS = [
   "/",
+  "/bienvenida",
+  "/empezar",
   "/login",
   "/forgot-password",
   "/reset-password",
@@ -120,6 +125,11 @@ const AppInitializer = memo(function AppInitializer({ children }: AppInitializer
     dispatch(verifyUser()).finally(() => setIsInitialLoad(false));
   }, [dispatch]);
 
+  // Con sesión, el teléfono recuerda que ya tiene cuenta: al cerrar sesión se vuelve al login, no a la bienvenida.
+  useEffect(() => {
+    if (token) markDeviceHasAccount();
+  }, [token]);
+
   useEffect(() => {
     if (isInitialLoad) return;
     const isPublicPath = PUBLIC_PATHS.includes(location.pathname) || location.pathname.startsWith("/join-coach/");
@@ -127,7 +137,7 @@ const AppInitializer = memo(function AppInitializer({ children }: AppInitializer
       navigate("/login", { replace: true });
     } else if (token && location.pathname === "/login") {
       navigate("/routine", { replace: true });
-    } else if (token && location.pathname === "/") {
+    } else if (token && (location.pathname === "/" || location.pathname === "/bienvenida")) {
       navigate("/home", { replace: true });
     }
   }, [token, location.pathname, isInitialLoad, navigate]);
@@ -204,6 +214,8 @@ const routes: RouteConfig[] = [
   { path: "/auth/forgot-password", element: <ForgotPassword />, protected: false },
   { path: "/auth/reset-password", element: <ResetPassword />, protected: false },
   { path: "/", element: <StartPage />, protected: false },
+  { path: "/bienvenida", element: <Welcome />, protected: false },
+  { path: "/empezar", element: <TrialStart />, protected: false },
   { path: "/home", element: <Home />, protected: true },
   { path: "/routine", element: <Routine />, protected: true },
   { path: "/routine-AI", element: <RoutineAI />, protected: true },
@@ -233,6 +245,10 @@ function RouteSeo() {
     "/": {
       title: "My Voice Fit | Rutinas y progreso",
       description: "Organiza tu gym con rutinas, progreso e IA. App gratis en Android y acceso web.",
+    },
+    "/empezar": {
+      title: "Crea tu rutina gratis | My Voice Fit",
+      description: "Responde 4 preguntas y la IA arma tu rutina de gym. Sin registrarte.",
     },
     "/login": {
       title: "Iniciar Sesion | My Voice",

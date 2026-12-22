@@ -39,7 +39,10 @@ export default function Login() {
   const location = useLocation();
   const redirectAfterAuth = resolveRedirect(location.state);
 
-  const [isRegister, setIsRegister] = useState(false);
+  // "Crear cuenta" desde otras pantallas (p. ej. al acabarse las pruebas sin cuenta) abre directo el registro.
+  const [isRegister, setIsRegister] = useState(
+    () => typeof location.state === "object" && location.state !== null && "register" in location.state
+  );
   const [formData, setFormData] = useState({ username: "", email: "", password: "" });
   const [formError, setFormError] = useState<string | null>(null);
 
