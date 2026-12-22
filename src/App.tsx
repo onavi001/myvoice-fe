@@ -7,7 +7,7 @@ import { m, AnimatePresence } from "framer-motion";
 import Navbar from "./components/Navbar";
 import Loader from "./components/Loader";
 import Layout from "./components/layout";
-import Landing from "./pages/Landing";
+import StartPage from "./pages/StartPage";
 import Login from "./pages/Login";
 import { Helmet, HelmetProvider } from "react-helmet-async";
 import OfflineNotice from "./components/OfflineNotice";
@@ -203,7 +203,7 @@ const routes: RouteConfig[] = [
   { path: "/reset-password", element: <ResetPassword />, protected: false },
   { path: "/auth/forgot-password", element: <ForgotPassword />, protected: false },
   { path: "/auth/reset-password", element: <ResetPassword />, protected: false },
-  { path: "/", element: <Landing />, protected: false },
+  { path: "/", element: <StartPage />, protected: false },
   { path: "/home", element: <Home />, protected: true },
   { path: "/routine", element: <Routine />, protected: true },
   { path: "/routine-AI", element: <RoutineAI />, protected: true },
