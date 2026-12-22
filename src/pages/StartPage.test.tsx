@@ -44,6 +44,7 @@ describe("página de inicio", () => {
   afterEach(() => {
     cleanup();
     native.value = false;
+    localStorage.clear();
   });
 
   it("en la web muestra la presentación con el enlace de descarga", () => {
@@ -51,11 +52,18 @@ describe("página de inicio", () => {
     expect(screen.getByText(/Descargar gratis/)).toBeTruthy();
   });
 
-  it("en la app Android sin sesión va directo al login", () => {
+  it("en la app Android, la primera vez muestra la bienvenida", () => {
     native.value = true;
     renderStart(false);
-    expect(screen.getByText("Página /login")).toBeTruthy();
+    expect(screen.getByText("Página /bienvenida")).toBeTruthy();
     expect(screen.queryByText(/Descargar gratis/)).toBeNull();
+  });
+
+  it("en la app Android, si ya hubo una cuenta en el teléfono va directo al login", () => {
+    native.value = true;
+    localStorage.setItem("mv_device_has_account", "true");
+    renderStart(false);
+    expect(screen.getByText("Página /login")).toBeTruthy();
   });
 
   it("en la app Android con sesión va a inicio", () => {

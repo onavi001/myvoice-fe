@@ -93,6 +93,9 @@ export default function Landing() {
                 Ya tengo cuenta
               </Link>
             </div>
+            <Link to="/empezar" className="inline-block text-sm font-semibold text-[#34C759] hover:underline">
+              O pruébala ahora: crea tu rutina sin registrarte →
+            </Link>
           </div>
 
           <div className="order-1 md:order-2 flex justify-center">

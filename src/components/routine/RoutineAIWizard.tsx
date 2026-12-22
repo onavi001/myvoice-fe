@@ -67,10 +67,12 @@ type Props = {
   onChange: (field: keyof RoutineAIFormData, value: string | number) => void;
   onGenerate: () => void;
   generating: boolean;
+  /** Las plantillas se guardan al instante en la cuenta: sin sesión no se ofrecen. */
+  allowTemplates?: boolean;
 };
 
 /** Crear rutina con IA en pocas preguntas de un toque; lo demás queda en "Opciones avanzadas". */
-export default function RoutineAIWizard({ formData, onChange, onGenerate, generating }: Props) {
+export default function RoutineAIWizard({ formData, onChange, onGenerate, generating, allowTemplates = true }: Props) {
   const [step, setStep] = useState(0);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -90,7 +92,7 @@ export default function RoutineAIWizard({ formData, onChange, onGenerate, genera
   }
 
   const choiceStep = CHOICE_STEPS[step];
-  const template = choiceStep ? null : suggestTemplate(formData);
+  const template = choiceStep || !allowTemplates ? null : suggestTemplate(formData);
   const busy = loadingId !== null;
 
   return (
