@@ -72,6 +72,19 @@ describe("routine reducer", () => {
     expect(state).toMatchObject({ loading: false, status: "failed", error: "falló" });
   });
 
+  it("una carga que termina después de crear una rutina no la borra y la deja seleccionada", () => {
+    // Al iniciar sesión la app carga las rutinas mientras se guarda la rutina de prueba.
+    let state = reducer(init(), fetchRoutines.pending("r", undefined));
+    state = reducer(state, createRoutine.fulfilled(routine("nueva"), "c", {} as never));
+    state = reducer(state, fetchRoutines.fulfilled([routine("vieja")], "r", undefined));
+    expect(state.routines.map((r) => r._id)).toEqual(["vieja", "nueva"]);
+    expect(state.selectedRoutineId).toBe("nueva");
+    // La siguiente carga ya trae la lista del servidor tal cual.
+    state = reducer(state, fetchRoutines.pending("r2", undefined));
+    state = reducer(state, fetchRoutines.fulfilled([routine("vieja")], "r2", undefined));
+    expect(state.routines.map((r) => r._id)).toEqual(["vieja"]);
+  });
+
   it("fetchRoutineById reemplaza o agrega sin marcar la lista como fallida al fallar", () => {
     let state = reducer(init(), fetchRoutineById.fulfilled(routine("a"), "r", "a"));
     expect(state.routines).toHaveLength(1);
