@@ -55,9 +55,9 @@ export const ROUTINE_TEMPLATES: RoutineTemplate[] = [
           dayName: "Día B",
           explanation: "Cadena posterior + tracción",
           warmupOptions: ["Caminata 5 min"],
-          musclesWorked: ["Gluteos", "Espalda"],
+          musclesWorked: ["Glúteos", "Espalda"],
           exercises: [
-            baseExercise("Peso muerto rumano", 3, 10, ["Gluteos"]),
+            baseExercise("Peso muerto rumano", 3, 10, ["Glúteos"]),
             baseExercise("Dominadas asistidas", 3, 8, ["Espalda"]),
             baseExercise("Press militar", 3, 10, ["Hombros"]),
             baseExercise("Curl femoral", 3, 12, ["Piernas"]),
@@ -72,7 +72,7 @@ export const ROUTINE_TEMPLATES: RoutineTemplate[] = [
           exercises: [
             baseExercise("Zancadas", 3, 12, ["Piernas"]),
             baseExercise("Fondos en banco", 3, 12, ["Pecho"]),
-            baseExercise("Curl bíceps", 3, 12, ["Biceps"]),
+            baseExercise("Curl bíceps", 3, 12, ["Bíceps"]),
             baseExercise("Crunch", 3, 15, ["Core"]),
           ],
         },
@@ -92,12 +92,12 @@ export const ROUTINE_TEMPLATES: RoutineTemplate[] = [
           dayName: "Push",
           explanation: "Pecho, hombro, tríceps",
           warmupOptions: ["Rotaciones hombro"],
-          musclesWorked: ["Pecho", "Hombros", "Triceps"],
+          musclesWorked: ["Pecho", "Hombros", "Tríceps"],
           exercises: [
             baseExercise("Press banca", 4, 8, ["Pecho"]),
             baseExercise("Press inclinado mancuernas", 3, 10, ["Pecho"]),
             baseExercise("Elevaciones laterales", 3, 15, ["Hombros"]),
-            baseExercise("Extensiones tríceps", 3, 12, ["Triceps"]),
+            baseExercise("Extensiones tríceps", 3, 12, ["Tríceps"]),
           ],
         },
         {
@@ -105,12 +105,12 @@ export const ROUTINE_TEMPLATES: RoutineTemplate[] = [
           dayName: "Pull",
           explanation: "Espalda y bíceps",
           warmupOptions: ["Colgarse barra 30s"],
-          musclesWorked: ["Espalda", "Biceps"],
+          musclesWorked: ["Espalda", "Bíceps"],
           exercises: [
             baseExercise("Dominadas", 4, 8, ["Espalda"]),
             baseExercise("Remo en barra", 4, 10, ["Espalda"]),
             baseExercise("Face pull", 3, 15, ["Hombros"]),
-            baseExercise("Curl barra", 3, 12, ["Biceps"]),
+            baseExercise("Curl barra", 3, 12, ["Bíceps"]),
           ],
         },
         {
@@ -118,11 +118,11 @@ export const ROUTINE_TEMPLATES: RoutineTemplate[] = [
           dayName: "Pierna",
           explanation: "Cuádriceps, glúteo, femoral",
           warmupOptions: ["Sentadilla vacía 2×10"],
-          musclesWorked: ["Piernas", "Gluteos"],
+          musclesWorked: ["Piernas", "Glúteos"],
           exercises: [
             baseExercise("Sentadilla", 4, 8, ["Piernas"]),
             baseExercise("Prensa", 3, 12, ["Piernas"]),
-            baseExercise("Hip thrust", 3, 10, ["Gluteos"]),
+            baseExercise("Hip thrust", 3, 10, ["Glúteos"]),
             baseExercise("Curl femoral", 3, 12, ["Piernas"]),
           ],
         },
@@ -157,7 +157,7 @@ export const ROUTINE_TEMPLATES: RoutineTemplate[] = [
           musclesWorked: ["Piernas"],
           exercises: [
             baseExercise("Sentadilla", 4, 8, ["Piernas"]),
-            baseExercise("Peso muerto", 3, 8, ["Gluteos"]),
+            baseExercise("Peso muerto", 3, 8, ["Glúteos"]),
             baseExercise("Gemelos", 4, 15, ["Piernas"]),
           ],
         },
@@ -181,7 +181,7 @@ export const ROUTINE_TEMPLATES: RoutineTemplate[] = [
           musclesWorked: ["Piernas"],
           exercises: [
             baseExercise("Zancadas", 3, 12, ["Piernas"]),
-            baseExercise("Hip thrust", 4, 10, ["Gluteos"]),
+            baseExercise("Hip thrust", 4, 10, ["Glúteos"]),
             baseExercise("Curl femoral", 3, 12, ["Piernas"]),
           ],
         },

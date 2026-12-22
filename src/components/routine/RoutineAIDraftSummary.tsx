@@ -12,6 +12,9 @@ function prescription(exercise: DraftExercise): string | null {
 const listOf = <T,>(value: T[] | undefined): T[] => (Array.isArray(value) ? value : []);
 const textOf = (value: string | undefined): string => (typeof value === "string" ? value.trim() : "");
 
+/** «Día 1», «Dia 1»: el nombre solo repite el número del día. */
+const isGenericDayName = (name: string) => /^d[ií]a\s*\d+$/i.test(name);
+
 const plural = (count: number, singular: string, pluralWord: string) =>
   `${count} ${count === 1 ? singular : pluralWord}`;
 
@@ -37,11 +40,13 @@ export default function RoutineAIDraftSummary({ routine }: Props) {
         {routine.days.map((day, index) => {
           const muscles = listOf(day.musclesWorked).map(textOf).filter(Boolean).join(", ");
           const dayName = textOf(day.dayName);
+          const dayLabel = `Día ${index + 1}`;
+          const showOwnName = dayName !== "" && !isGenericDayName(dayName);
           const exercises = listOf(day.exercises);
           return (
             <li key={day._id} className="rounded-xl border border-[#3C3C3C] bg-[#252525] p-4">
-              <p className="text-xs font-semibold text-[#888]">Día {index + 1}</p>
-              {dayName && <h3 className="text-base font-semibold text-white">{dayName}</h3>}
+              {showOwnName && <p className="text-xs font-semibold text-[#888]">{dayLabel}</p>}
+              <h3 className="text-base font-semibold text-white">{showOwnName ? dayName : dayLabel}</h3>
               {muscles && <p className="text-xs text-[#9ED7A7] mt-0.5">{muscles}</p>}
               {exercises.length > 0 ? (
                 <ul className="mt-3 space-y-1.5">
