@@ -100,6 +100,8 @@ export const validateAndAdjustDay = (day: RoutineData["days"][number]): Partial<
               : [],
             completed: ex.completed ?? false,
             videos: Array.isArray(ex.videos) ? ex.videos : [],
+            // Los ejercicios del mismo circuito comparten circuitId: sin él se guardaban como sueltos.
+            ...(typeof ex.circuitId === "string" && ex.circuitId.trim() ? { circuitId: ex.circuitId.trim() } : {}),
           })) as IExercise[])
         : [getDefaultExercise() as IExercise],
   };

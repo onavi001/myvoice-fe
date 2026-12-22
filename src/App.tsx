@@ -10,6 +10,7 @@ import Layout from "./components/layout";
 import StartPage from "./pages/StartPage";
 import Welcome from "./pages/Welcome";
 import TrialStart from "./pages/TrialStart";
+import SharedRoutine from "./pages/SharedRoutine";
 import { markDeviceHasAccount } from "./utils/deviceAccount";
 import Login from "./pages/Login";
 import { Helmet, HelmetProvider } from "react-helmet-async";
@@ -132,7 +133,10 @@ const AppInitializer = memo(function AppInitializer({ children }: AppInitializer
 
   useEffect(() => {
     if (isInitialLoad) return;
-    const isPublicPath = PUBLIC_PATHS.includes(location.pathname) || location.pathname.startsWith("/join-coach/");
+    const isPublicPath =
+      PUBLIC_PATHS.includes(location.pathname) ||
+      location.pathname.startsWith("/join-coach/") ||
+      location.pathname.startsWith("/r/");
     if (!token && !isPublicPath) {
       navigate("/login", { replace: true });
     } else if (token && location.pathname === "/login") {
@@ -216,6 +220,7 @@ const routes: RouteConfig[] = [
   { path: "/", element: <StartPage />, protected: false },
   { path: "/bienvenida", element: <Welcome />, protected: false },
   { path: "/empezar", element: <TrialStart />, protected: false },
+  { path: "/r/:code", element: <SharedRoutine />, protected: false },
   { path: "/home", element: <Home />, protected: true },
   { path: "/routine", element: <Routine />, protected: true },
   { path: "/routine-AI", element: <RoutineAI />, protected: true },

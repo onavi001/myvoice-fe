@@ -132,7 +132,7 @@ export default function TrialStart() {
     <div className="min-h-screen bg-[#1A1A1A] text-white px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
       <div className="max-w-lg mx-auto">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h1 className="text-xl font-bold text-[#34C759]">Crea tu rutina gratis</h1>
+          <h1 className="text-xl font-bold text-[#34C759]">{routine ? "Guarda tu rutina" : "Crea tu rutina gratis"}</h1>
           {!token && (
             <Link to="/login" className="text-sm text-[#B0B0B0] underline-offset-2 hover:underline">
               Ya tengo cuenta

@@ -7,15 +7,16 @@ import RoutineEmpty from "../components/routine/RoutineEmpty";
 import RoutineProgressSummary from "../components/routine/RoutineProgressSummary";
 import RoutineExportActions from "../components/routine/RoutineExportActions";
 import { useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
-import type { AppDispatch } from "../store";
+import type { AppDispatch, RootState } from "../store";
 import { clearRoutineError, fetchRoutines } from "../store/routineSlice";
 import Button from "../components/Button";
 import { useRoutinePageController } from "../hooks/useRoutinePageController";
 import TodayWorkoutBanner from "../components/routine/TodayWorkoutBanner";
 import WorkoutMode from "../components/routine/WorkoutMode";
 import FirstWorkoutCard from "../components/routine/FirstWorkoutCard";
+import ShareRoutineCard from "../components/routine/ShareRoutineCard";
 import FreemiumGateModal from "../components/FreemiumGateModal";
 import { canUseFeature, UsageFeature } from "../utils/freemium";
 import WebAdBanner from "../components/ads/WebAdBanner";
@@ -29,6 +30,7 @@ export default function RoutinePage() {
   const navigate = useNavigate();
   const [workoutModeOpen, setWorkoutModeOpen] = useState(false);
   const location = useLocation();
+  const currentUserId = useSelector((state: RootState) => state.user.user?._id);
   // Al guardar la primera rutina (probar antes de registrarse) se invita a empezar el Día 1.
   const [showFirstWorkout, setShowFirstWorkout] = useState(
     () => (location.state as { firstWorkout?: boolean } | null)?.firstWorkout === true
@@ -216,6 +218,9 @@ export default function RoutinePage() {
               await onGenerateExercise(rid, did, eid);
             }}
           />
+          {currentUserId && String(selectedRoutine.userId) === currentUserId && (
+            <ShareRoutineCard routineId={selectedRoutine._id.toString()} routineName={selectedRoutine.name} />
+          )}
           {isWebPlatform() && <WebAdBanner />}
         </div>
         <GenerateExerciseModal
