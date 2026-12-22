@@ -106,6 +106,13 @@ const routineSlice = createSlice({
     setRoutineError(state, action: PayloadAction<string>) {
       state.error = action.payload;
     },
+    /** Se compartió (código) o se dejó de compartir (null) una rutina. */
+    setRoutineShareCode(state, action: PayloadAction<{ routineId: string; shareCode: string | null }>) {
+      const routine = state.routines.find((r) => toId(r._id) === action.payload.routineId);
+      if (!routine) return;
+      if (action.payload.shareCode) routine.shareCode = action.payload.shareCode;
+      else delete routine.shareCode;
+    },
     clearCoachRoutineMarkers(state, action: PayloadAction<{ coachId: string }>) {
       for (const routine of state.routines) {
         if (routine.couchId === action.payload.coachId) {
@@ -274,5 +281,6 @@ const routineSlice = createSlice({
   },
 });
 
-export const { clearCoachRoutineMarkers, clearRoutineError, setRoutineError } = routineSlice.actions;
+export const { clearCoachRoutineMarkers, clearRoutineError, setRoutineError, setRoutineShareCode } =
+  routineSlice.actions;
 export default routineSlice.reducer;

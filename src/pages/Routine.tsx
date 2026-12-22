@@ -219,7 +219,11 @@ export default function RoutinePage() {
             }}
           />
           {currentUserId && String(selectedRoutine.userId) === currentUserId && (
-            <ShareRoutineCard routineId={selectedRoutine._id.toString()} routineName={selectedRoutine.name} />
+            <ShareRoutineCard
+              routineId={selectedRoutine._id.toString()}
+              routineName={selectedRoutine.name}
+              shareCode={selectedRoutine.shareCode}
+            />
           )}
           {isWebPlatform() && <WebAdBanner />}
         </div>

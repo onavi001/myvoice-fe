@@ -15,6 +15,8 @@ export interface RoutineData {
   couchId?: string;
   coachMessage?: string;
   assignmentSeenAt?: string;
+  /** Código del enlace público (/r/:código) si la rutina está compartida. */
+  shareCode?: string;
   name: string;
   days: {
     _id: string;
