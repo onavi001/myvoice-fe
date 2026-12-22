@@ -22,6 +22,7 @@ import { ArrowLeftIcon, CheckIcon, XMarkIcon, ChevronLeftIcon, ChevronRightIcon 
 import { ThunkError } from "../store/userManagementSlice";
 import { setUser } from "../store/userSlice";
 import AdminFeedbackSection from "../components/admin/AdminFeedbackSection";
+import AdminGrowthSection from "../components/admin/AdminGrowthSection";
 
 /** Una solicitud puede quedar sin usuario si la cuenta se borró después de enviarla. */
 const requesterName = (request: { userId: { username: string } | null }) =>
@@ -220,6 +221,8 @@ const Admin: React.FC = () => {
             <h1 className="text-base sm:text-xl text-[#E0E0E0]">Administración</h1>
           </div>
         </div>
+
+        <AdminGrowthSection onUnauthorized={handleUnauthorized} />
 
         <Input
           name="search"

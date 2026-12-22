@@ -77,6 +77,14 @@ function fakeBackend({ users = [], requests = [], items = [], feedbackError, upd
       if (loadFailures?.requests) throw Object.assign(new Error("Error al obtener solicitudes"), { status: 500 });
       return requests;
     }
+    if (url.startsWith("/api/admin/growth")) {
+      return {
+        weeks: 8,
+        cohorts: [],
+        totals: { registered: 0, createdRoutine: 0, trained: 0, week2Eligible: 0, returnedWeek2: 0 },
+        activeLast7Days: 0,
+      };
+    }
     if (url === "/api/feedback/admin") {
       if (feedbackError) throw Object.assign(new Error(feedbackError.message), { status: feedbackError.status });
       return items;
