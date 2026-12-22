@@ -8,7 +8,7 @@ import RoutineAIDraftSummary from "../components/routine/RoutineAIDraftSummary";
 import type { RoutineAIFormData } from "../components/routine/RoutineAIFormFields";
 import TrialSignupForm, { type TrialSignupData } from "../components/trial/TrialSignupForm";
 import type { AppDispatch, RootState } from "../store";
-import { loginUser, registerUser } from "../store/userSlice";
+import { loginUser, loginWithGoogle, registerUser } from "../store/userSlice";
 import type { RoutineData } from "../models/Routine";
 import { generateTrialRoutine } from "../services/trialApi";
 import type { ApiError } from "../utils/apiClient";
@@ -108,6 +108,19 @@ export default function TrialStart() {
     }
   };
 
+  const handleGoogle = async (idToken: string) => {
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const session = await dispatch(loginWithGoogle({ idToken })).unwrap();
+      await saveToAccount(session.user._id);
+    } catch (err) {
+      const message = typeof err === "string" ? err : (err as { message?: string })?.message;
+      setSaveError(message || "No se pudo entrar con Google. Inténtalo de nuevo.");
+      setSaving(false);
+    }
+  };
+
   const discard = () => {
     clearPendingTrialRoutine();
     setRoutine(null);
@@ -176,7 +189,12 @@ export default function TrialStart() {
                   </Button>
                   {showSignup && (
                     <div id="trial-signup">
-                      <TrialSignupForm busy={saving} error={saveError} onSubmit={(data) => void handleSignup(data)} />
+                      <TrialSignupForm
+                        busy={saving}
+                        error={saveError}
+                        onSubmit={(data) => void handleSignup(data)}
+                        onGoogle={(idToken) => void handleGoogle(idToken)}
+                      />
                     </div>
                   )}
                 </>
