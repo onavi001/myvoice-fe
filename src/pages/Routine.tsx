@@ -8,13 +8,14 @@ import RoutineProgressSummary from "../components/routine/RoutineProgressSummary
 import RoutineExportActions from "../components/routine/RoutineExportActions";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import type { AppDispatch } from "../store";
 import { clearRoutineError, fetchRoutines } from "../store/routineSlice";
 import Button from "../components/Button";
 import { useRoutinePageController } from "../hooks/useRoutinePageController";
 import TodayWorkoutBanner from "../components/routine/TodayWorkoutBanner";
 import WorkoutMode from "../components/routine/WorkoutMode";
+import FirstWorkoutCard from "../components/routine/FirstWorkoutCard";
 import FreemiumGateModal from "../components/FreemiumGateModal";
 import { canUseFeature, UsageFeature } from "../utils/freemium";
 import WebAdBanner from "../components/ads/WebAdBanner";
@@ -27,6 +28,11 @@ export default function RoutinePage() {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const [workoutModeOpen, setWorkoutModeOpen] = useState(false);
+  const location = useLocation();
+  // Al guardar la primera rutina (probar antes de registrarse) se invita a empezar el Día 1.
+  const [showFirstWorkout, setShowFirstWorkout] = useState(
+    () => (location.state as { firstWorkout?: boolean } | null)?.firstWorkout === true
+  );
   const [freemiumFeature, setFreemiumFeature] = useState<UsageFeature | null>(null);
   const { mode: viewMode, setMode: setViewMode, simple } = useRoutineViewMode();
   const {
@@ -53,6 +59,12 @@ export default function RoutinePage() {
   } = useRoutinePageController();
 
   const actionError = routinesError || error;
+
+  // Se quita también del historial: volver atrás o recargar no la vuelve a mostrar.
+  const dismissFirstWorkout = () => {
+    setShowFirstWorkout(false);
+    navigate(location.pathname, { replace: true, state: null });
+  };
 
   // Solo sin rutinas cargadas el error ocupa la página. Si falla una acción (marcar un ejercicio, guardar sus
   // videos…), la rutina sigue a la vista con un aviso: antes la página entera quedaba en "Error" sin salida.
@@ -163,14 +175,28 @@ export default function RoutinePage() {
           />
           <RoutineViewToggle mode={viewMode} onChange={setViewMode} />
           <CoachRoutineMessage routine={selectedRoutine} />
-          <TodayWorkoutBanner
-            routine={selectedRoutine}
-            onSelectSuggestedDay={(day) => {
-              setSelectedDay(day);
-              setSelectedDayId(day._id.toString());
-            }}
-            onStartWorkout={() => setWorkoutModeOpen(true)}
-          />
+          {showFirstWorkout && selectedRoutine.days[0] ? (
+            <FirstWorkoutCard
+              day={selectedRoutine.days[0]}
+              onStart={() => {
+                const firstDay = selectedRoutine.days[0];
+                setSelectedDay(firstDay);
+                setSelectedDayId(firstDay._id.toString());
+                dismissFirstWorkout();
+                setWorkoutModeOpen(true);
+              }}
+              onDismiss={dismissFirstWorkout}
+            />
+          ) : (
+            <TodayWorkoutBanner
+              routine={selectedRoutine}
+              onSelectSuggestedDay={(day) => {
+                setSelectedDay(day);
+                setSelectedDayId(day._id.toString());
+              }}
+              onStartWorkout={() => setWorkoutModeOpen(true)}
+            />
+          )}
           {!simple && (
             <>
               <RoutineExportActions routine={selectedRoutine} />

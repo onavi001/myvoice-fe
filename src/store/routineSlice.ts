@@ -44,6 +44,11 @@ interface RoutineState {
   status: "idle" | "loading" | "succeeded" | "failed";
   loadingVideos: Record<string, boolean>;
   error: string | null;
+  /**
+   * Rutinas creadas mientras se cargaba la lista (null si no hay carga en curso). Al iniciar sesión, la carga
+   * inicial puede terminar después de guardar una rutina y la respuesta del servidor aún no la trae.
+   */
+  createdDuringFetch: string[] | null;
 }
 
 const initialState: RoutineState = {
@@ -53,6 +58,7 @@ const initialState: RoutineState = {
   status: "idle",
   loadingVideos: {},
   error: null,
+  createdDuringFetch: null,
 };
 
 type DayRef = { routineId: string; dayId: string };
@@ -115,14 +121,21 @@ const routineSlice = createSlice({
       // Listado y detalle
       .addCase(fetchRoutines.pending, (state) => {
         setAsyncLoading(state);
+        state.createdDuringFetch = [];
       })
       .addCase(fetchRoutines.fulfilled, (state, action) => {
         setAsyncSucceeded(state);
-        state.routines = action.payload;
-        state.selectedRoutineId = action.payload.length > 0 ? toId(action.payload[0]._id) : null;
+        const created = state.createdDuringFetch ?? [];
+        const fromServer = new Set(action.payload.map((r) => toId(r._id)));
+        const kept = state.routines.filter((r) => created.includes(toId(r._id)) && !fromServer.has(toId(r._id)));
+        state.routines = [...action.payload, ...kept];
+        const lastCreated = created[created.length - 1];
+        state.selectedRoutineId = lastCreated ?? (state.routines.length > 0 ? toId(state.routines[0]._id) : null);
+        state.createdDuringFetch = null;
       })
       .addCase(fetchRoutines.rejected, (state, action) => {
         setAsyncFailed(state, action.payload?.message ?? "Error desconocido");
+        state.createdDuringFetch = null;
       })
       .addCase(fetchRoutineById.fulfilled, (state, action) => {
         state.loading = false;
@@ -137,6 +150,7 @@ const routineSlice = createSlice({
         state.status = "succeeded";
         upsertRoutine(state.routines, action.payload);
         state.selectedRoutineId = toId(action.payload._id);
+        state.createdDuringFetch?.push(toId(action.payload._id));
       })
       .addCase(updateRoutine.fulfilled, (state, action) => {
         state.status = "succeeded";
