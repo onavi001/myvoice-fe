@@ -1,6 +1,7 @@
 import { PROGRESS_ROUTINE_STORAGE_KEY } from "./progressOverview";
 import { AI_ROUTINE_KEY } from "./achievementMilestones";
 import { clearAccountAiUsage } from "./freemium";
+import { cancelFirstWeekNudges } from "./firstWeekNudges";
 
 export const CHATBOT_STORAGE_KEY = "chatbotMessages";
 
@@ -15,4 +16,7 @@ const ACCOUNT_KEYS = [CHATBOT_STORAGE_KEY, "routineId", "dayId", PROGRESS_ROUTIN
 export function clearAccountLocalData(): void {
   for (const key of ACCOUNT_KEYS) localStorage.removeItem(key);
   clearAccountAiUsage();
+  cancelFirstWeekNudges().catch(() => {
+    /* Sin permiso o fuera de la app no hay avisos que cancelar. */
+  });
 }
