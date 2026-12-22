@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { AppDispatch, RootState } from "../store";
-import { loginUser, registerUser } from "../store/userSlice";
+import { loginUser, loginWithGoogle, registerUser } from "../store/userSlice";
 
 import Button from "../components/Button";
 import Input from "../components/Input";
@@ -10,6 +10,8 @@ import gymAI from "/gymAI.png";
 
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import InstallPrompt from "../components/InstallPrompt";
+import GoogleSignInButton from "../components/GoogleSignInButton";
+import { googleWebClientId } from "../utils/googleIdentity";
 import { PASSWORD_HINT, passwordRuleError } from "../utils/passwordRule";
 import { TEXT_LIMITS } from "../utils/textLimits";
 
@@ -83,6 +85,16 @@ export default function Login() {
       } else {
         setFormError(message);
       }
+    }
+  };
+
+  const handleGoogle = async (idToken: string) => {
+    setFormError(null);
+    try {
+      await dispatch(loginWithGoogle({ idToken })).unwrap();
+      navigate(redirectAfterAuth);
+    } catch (err) {
+      setFormError(typeof err === "string" && err ? err : "No se pudo entrar con Google");
     }
   };
 
@@ -176,6 +188,7 @@ export default function Login() {
               {isRegister && <p className="text-xs text-[#B0B0B0]">{PASSWORD_HINT}</p>}
               {formError && (
                 <m.p
+                  role="alert"
                   className="text-[#EF5350] text-sm"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -192,6 +205,13 @@ export default function Login() {
                 {loading ? "Cargando..." : isRegister ? "Registrarse" : "Iniciar Sesión"}
               </Button>
             </m.form>
+
+            {googleWebClientId() && (
+              <div className="mt-4 max-w-md mx-auto md:mx-0 space-y-3">
+                <p className="text-center text-xs text-[#888]">o</p>
+                <GoogleSignInButton onCredential={(idToken) => void handleGoogle(idToken)} />
+              </div>
+            )}
 
             {/* Alternar entre login y register + forgot-password */}
             <m.div

@@ -45,6 +45,13 @@ function fakeBackend({ trialError }: { trialError?: { status: number; message: s
       if (body.password.length < 8) throw Object.assign(new Error("Contraseña corta"), { status: 400 });
       return { _id: "u9" };
     }
+    if (url === "/api/auth/google" && method === "POST") {
+      return {
+        token: "tok",
+        user: { _id: "u9", username: "Ana", email: "ana@gmail.com", role: "user" },
+        created: true,
+      };
+    }
     if (url === "/api/auth/login" && method === "POST") {
       return { token: "tok", user: { _id: "u9", username: "Ana", email: "ana@x.com", role: "user" } };
     }
@@ -125,6 +132,36 @@ describe("probar antes de registrarse", () => {
     expect(calls("POST", "/api/routines/r1/days")).toHaveLength(1);
     expect(readPendingTrialRoutine()).toBeNull();
     expect(hasDeviceAccount()).toBe(true);
+  });
+
+  it("puede guardarla entrando con Google (web)", async () => {
+    vi.stubEnv("VITE_GOOGLE_WEB_CLIENT_ID", "web-client.apps.googleusercontent.com");
+    let callback: ((r: { credential: string }) => void) | null = null;
+    (window as unknown as { google?: unknown }).google = {
+      accounts: {
+        id: {
+          initialize: (config: { callback: (r: { credential: string }) => void }) => {
+            callback = config.callback;
+          },
+          renderButton: () => {},
+        },
+      },
+    };
+    try {
+      fakeBackend();
+      renderTrial();
+      const user = await answerAndGenerate();
+      await user.click(screen.getByRole("button", { name: "Guardar mi rutina gratis" }));
+      await vi.waitFor(() => expect(callback).not.toBeNull());
+      callback!({ credential: "id-token" });
+      expect(await screen.findByText("Página /routine (primer entrenamiento)")).toBeTruthy();
+      expect(calls("POST", "/api/auth/google")).toHaveLength(1);
+      expect(calls("POST", "/api/users")).toHaveLength(0);
+      expect(calls("POST", "/api/routines")).toHaveLength(1);
+    } finally {
+      vi.unstubAllEnvs();
+      delete (window as unknown as { google?: unknown }).google;
+    }
   });
 
   it("valida la contraseña antes de crear la cuenta", async () => {

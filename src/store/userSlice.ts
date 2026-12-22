@@ -94,6 +94,22 @@ export const loginUser = createAsyncThunk<
   }
 });
 
+/** Entrar o registrarse con Google: el backend verifica el ID token y crea la cuenta si no existe. */
+export const loginWithGoogle = createAsyncThunk<
+  { user: IUser; token: string; created: boolean },
+  { idToken: string },
+  { rejectValue: string }
+>("user/loginWithGoogle", async ({ idToken }, { rejectWithValue }) => {
+  try {
+    return await apiClient<{ token: string; user: IUser; created: boolean }>("/api/auth/google", {
+      method: "POST",
+      body: JSON.stringify({ idToken }),
+    });
+  } catch (error) {
+    return rejectWithValue(normalizeApiErrorMessage(error, "No se pudo entrar con Google"));
+  }
+});
+
 export const verifyUser = createAsyncThunk<VerifyResult, void, { rejectValue: string; state: RootState }>(
   "user/verifyUser",
   async (_, { rejectWithValue, dispatch, getState }) => {
@@ -230,6 +246,19 @@ const userSlice = createSlice({
         state.loading = false;
         state.user = action.payload.user;
         state.token = action.payload.token;
+      })
+      .addCase(loginWithGoogle.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(loginWithGoogle.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload.user;
+        state.token = action.payload.token;
+      })
+      .addCase(loginWithGoogle.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload ?? "No se pudo entrar con Google";
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.loading = false;
