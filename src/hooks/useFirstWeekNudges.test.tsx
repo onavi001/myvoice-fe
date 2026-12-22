@@ -1,0 +1,120 @@
+// Avisos de la primera semana: se programan en el teléfono según la rutina y los entrenos de la cuenta.
+import { cleanup, render, waitFor } from "@testing-library/react";
+import { Provider } from "react-redux";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const native = vi.hoisted(() => ({ value: true }));
+vi.mock("@capacitor/core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@capacitor/core")>();
+  return { ...actual, Capacitor: { ...actual.Capacitor, isNativePlatform: () => native.value } };
+});
+
+const permission = vi.hoisted(() => ({ display: "granted" }));
+const notifications = vi.hoisted(() => ({
+  checkPermissions: vi.fn(async () => ({ display: permission.display })),
+  requestPermissions: vi.fn(async () => ({ display: "granted" })),
+  schedule: vi.fn(async () => ({ notifications: [] })),
+  cancel: vi.fn(async () => {}),
+}));
+vi.mock("@capacitor/local-notifications", () => ({ LocalNotifications: notifications }));
+
+vi.mock("../utils/apiClient", () => ({ apiClient: vi.fn(), setUnauthorizedHandler: () => {} }));
+
+const { setupStore } = await import("../store");
+const { useFirstWeekNudges } = await import("./useFirstWeekNudges");
+
+function Probe() {
+  useFirstWeekNudges();
+  return null;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const routine = {
+  _id: "r1",
+  userId: "u1",
+  name: "Ganar músculo",
+  days: [
+    { _id: "d1", dayName: "Día 1", musclesWorked: [], warmupOptions: [], explanation: "", exercises: [{}, {}, {}] },
+  ],
+};
+
+function setup({ createdDaysAgo = 0, progress = [] as Array<{ date: string }> } = {}) {
+  const store = setupStore();
+  store.dispatch({
+    type: "user/setUser",
+    payload: {
+      token: "t",
+      user: {
+        _id: "u1",
+        username: "ana",
+        email: "ana@example.com",
+        role: "user",
+        createdAt: new Date(Date.now() - createdDaysAgo * DAY_MS).toISOString(),
+      },
+    },
+  });
+  store.dispatch({ type: "routine/fetchRoutines/fulfilled", payload: [routine] });
+  store.dispatch({ type: "progress/fetchProgress/fulfilled", payload: progress });
+  render(
+    <Provider store={store}>
+      <Probe />
+    </Provider>
+  );
+  return store;
+}
+
+const scheduledIds = () =>
+  notifications.schedule.mock.calls.flatMap((call) =>
+    (call as unknown as [{ notifications: { id: number }[] }])[0].notifications.map((n) => n.id)
+  );
+
+describe("useFirstWeekNudges", () => {
+  beforeEach(() => {
+    native.value = true;
+    permission.display = "granted";
+    vi.clearAllMocks();
+  });
+  afterEach(cleanup);
+
+  it("recién registrado y sin entrenar: programa los avisos de empezar sin pedir permiso", async () => {
+    setup();
+    await waitFor(() => expect(scheduledIds()).toEqual([1101, 1102]));
+    expect(notifications.requestPermissions).not.toHaveBeenCalled();
+  });
+
+  it("al registrar el primer entreno cambia a solo el aviso de racha", async () => {
+    const store = setup();
+    await waitFor(() => expect(scheduledIds()).toEqual([1101, 1102]));
+    notifications.schedule.mockClear();
+
+    store.dispatch({
+      type: "progress/addProgress/fulfilled",
+      payload: { _id: "p1", date: new Date().toISOString() },
+    });
+    await waitFor(() => expect(scheduledIds()).toEqual([1103]));
+    const cancelled = notifications.cancel.mock.calls.flatMap((call) =>
+      (call as unknown as [{ notifications: { id: number }[] }])[0].notifications.map((n) => n.id)
+    );
+    expect(cancelled).toEqual(expect.arrayContaining([1101, 1102]));
+  });
+
+  it("sin permiso de notificaciones no programa nada", async () => {
+    permission.display = "denied";
+    setup();
+    await waitFor(() => expect(notifications.checkPermissions).toHaveBeenCalled());
+    expect(notifications.schedule).not.toHaveBeenCalled();
+  });
+
+  it("en la web no hace nada", async () => {
+    native.value = false;
+    setup();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(notifications.checkPermissions).not.toHaveBeenCalled();
+  });
+
+  it("una cuenta de hace un mes no recibe avisos de primera semana", async () => {
+    setup({ createdDaysAgo: 30 });
+    await waitFor(() => expect(notifications.checkPermissions).toHaveBeenCalled());
+    expect(notifications.schedule).not.toHaveBeenCalled();
+  });
+});

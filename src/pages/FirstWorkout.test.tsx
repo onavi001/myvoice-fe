@@ -1,5 +1,5 @@
 // Primer entrenamiento guiado: justo después de guardar la primera rutina se invita a empezar el Día 1.
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router-dom";
@@ -19,6 +19,7 @@ vi.mock("@capacitor/core", async (importOriginal) => {
 });
 
 const notifications = vi.hoisted(() => ({
+  checkPermissions: vi.fn(async () => ({ display: "prompt" })),
   requestPermissions: vi.fn(async () => ({ display: "granted" })),
   schedule: vi.fn(async () => ({ notifications: [] })),
 }));
@@ -142,5 +143,13 @@ describe("primer entrenamiento", () => {
     const at = new Date(scheduled.schedule.at);
     expect(at.getHours()).toBe(18);
     expect(at.getTime()).toBeGreaterThan(Date.now());
+  });
+
+  it("en la app, al empezar el Día 1 pide permiso para avisarle si deja de entrenar", async () => {
+    native.value = true;
+    renderRoutine({ firstWorkout: true });
+    await userEvent.click(screen.getByRole("button", { name: "Empezar el Día 1" }));
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+    await waitFor(() => expect(notifications.requestPermissions).toHaveBeenCalledTimes(1));
   });
 });

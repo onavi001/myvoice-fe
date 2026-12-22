@@ -4,6 +4,7 @@ import Button from "../Button";
 import HappyCoach from "../mascot/HappyCoach";
 import type { RoutineData } from "../../models/Routine";
 import { FIRST_WORKOUT_REMINDER_HOUR, scheduleFirstWorkoutReminder } from "../../utils/firstWorkoutReminder";
+import { requestNudgePermission } from "../../utils/firstWeekNudges";
 import { isWebPlatform } from "../../utils/platform";
 
 type Day = RoutineData["days"][number];
@@ -64,7 +65,11 @@ export default function FirstWorkoutCard({ day, onStart, onDismiss }: Props) {
       ) : (
         <div className="mt-3 flex flex-col gap-2">
           <Button
-            onClick={onStart}
+            onClick={() => {
+              // Para poder avisarle si deja de entrenar. Android pregunta una sola vez; no frena el entreno.
+              requestNudgePermission().catch(() => {});
+              onStart();
+            }}
             className="w-full min-h-14 rounded-xl flex items-center justify-center gap-2 text-base font-semibold"
           >
             <PlayIcon className="h-5 w-5" aria-hidden />
