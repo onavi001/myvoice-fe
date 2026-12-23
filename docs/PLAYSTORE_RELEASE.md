@@ -1,4 +1,4 @@
-# Play Store release — v1.1.29 (versionCode 36)
+# Play Store release — v1.1.30 (versionCode 37)
 
 ## Archivo AAB
 
@@ -12,8 +12,8 @@ Salida: `android/app/build/outputs/bundle/release/app-release.aab`
 
 | Campo | Valor |
 |-------|--------|
-| `MV_VERSION_CODE` | 36 |
-| `MV_VERSION_NAME` | 1.1.29 |
+| `MV_VERSION_CODE` | 37 |
+| `MV_VERSION_NAME` | 1.1.30 |
 
 Definido en `android/gradle.properties`.
 
@@ -21,27 +21,24 @@ Definido en `android/gradle.properties`.
 
 **Novedades de esta versión** (máx. 500 caracteres en Play Console)
 
-- Te avisamos en tus primeras semanas para que empieces a entrenar y no pierdas el ritmo.
-- Ahora puedes dejar de compartir una rutina: el enlace que enviaste deja de funcionar.
-- Rutinas con tildes y días más variados.
+- Medallas nuevas: cada logro tiene su propio dibujo y las rachas muestran su número.
+- Happy se ve más nítido.
 - Correcciones generales.
 
 ## Qué conviene probar en un dispositivo real
 
-Esta versión añade los avisos de la primera semana (#149), el botón «Dejar de compartir» (#148) y el resumen sin «Día 1» repetido (#145). Las tildes y los días variados vienen del backend y ya funcionan en la 1.1.28.
+Esta versión añade las medallas rediseñadas y las imágenes nuevas de Happy (#151).
 
-- Cuenta nueva: crear rutina en «Crear mi rutina gratis»; en «¡Tu rutina está lista!» tocar «Empezar el Día 1» → Android pide permiso de notificaciones una vez y el modo entrenamiento abre igual.
-- Sin entrenar: al día siguiente del registro, hacia las 18:00, llega «¿Listo para entrenar? Tu primer día (…) te espera.» (al tercer día, otro).
-- Registrar una serie: los avisos de empezar se cancelan; 3 días sin entrenar → aviso de racha.
-- Cerrar sesión: no llegan avisos de esa cuenta.
-- «Hoy no, recuérdamelo mañana» sigue funcionando y no duplica el aviso del día siguiente.
-- Mi rutina → «Compartir rutina» → aparece «Dejar de compartir»; al confirmar, el enlace abre «no encontrada».
-- Resumen de la rutina generada: «Día 1» aparece una sola vez.
-- Siguen sin aparecer anuncios; recordatorios semanales y notificación del coach siguen llegando.
+- Progreso → Logros: cada medalla tiene su dibujo; las de racha muestran 2, 4, 8, 16, 26; «Plan x4» y «Plan x10» muestran ×4 y ×10.
+- Las medallas bloqueadas se ven grises con candado (sin «+»).
+- La medalla destacada en la barra superior se ve bien en tamaño pequeño.
+- Compartir una medalla: la imagen usa el diseño nuevo y Happy aparece nítido, sin manchas grises.
+- Happy en «Tu rutina está lista», temporizador y Progreso: sin halos, parpadea y mueve la cola como antes.
+- Siguen llegando los avisos de la primera semana y los recordatorios.
 
 ## Después de publicar en Play Store
 
-Cuando la versión esté disponible, actualizar en el backend (variables de entorno de Vercel o `src/config/appVersion.ts`) `APP_ANDROID_LATEST_VERSION=1.1.29` y `APP_ANDROID_LATEST_VERSION_CODE=36` para que la app avise de la actualización. Hacerlo antes pediría actualizar a una versión que aún no existe.
+Cuando la versión esté disponible, actualizar en el backend (variables de entorno de Vercel o `src/config/appVersion.ts`) `APP_ANDROID_LATEST_VERSION=1.1.30` y `APP_ANDROID_LATEST_VERSION_CODE=37` para que la app avise de la actualización. Hacerlo antes pediría actualizar a una versión que aún no existe.
 
 ## Si Google rechazó por permisos de fotos
 
