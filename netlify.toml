@@ -37,18 +37,19 @@
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    # Solo informe: no bloquea nada. Los navegadores mandan lo que habría bloqueado a /api/csp-report y el
-    # backend lo agrupa (colección cspreports). Cuando no lleguen informes de orígenes legítimos, se cambia a
-    # Content-Security-Policy. AdSense carga desde varios dominios de Google; YouTube va en iframes. "Continuar con
-    # Google" usa accounts.google.com (script, iframe y estilos de /gsi), cubierto por *.google.com y style-src.
-    Content-Security-Policy-Report-Only = """\
+    # Content-Security-Policy activa: el navegador bloquea lo que no esté en la lista y manda el informe a
+    # /api/csp-report (colección cspreports). Antes de activarla estuvo en modo solo informe (2026-12-18 a 2026-12-23):
+    # solo llegaron fonts.gstatic.com (tipografía del botón de Google, permitida) y app.netlify.com (barra de las
+    # vistas previas de Netlify, no hace falta en producción). AdSense carga desde varios dominios de Google; YouTube
+    # va en iframes. "Continuar con Google" usa accounts.google.com (script, iframe y estilos de /gsi).
+    Content-Security-Policy = """\
       default-src 'self'; \
       script-src 'self' https://pagead2.googlesyndication.com https://*.googlesyndication.com \
         https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google \
         https://www.googletagservices.com; \
       style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; \
       img-src 'self' data: blob: https:; \
-      font-src 'self' data:; \
+      font-src 'self' data: https://fonts.gstatic.com; \
       connect-src 'self' https://myvoice-be.vercel.app https://*.googlesyndication.com \
         https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; \
       frame-src https://www.youtube.com https://www.youtube-nocookie.com https://*.googlesyndication.com \
