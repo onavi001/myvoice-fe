@@ -88,7 +88,7 @@ export default function ProgressAchievements({ achievements }: Props) {
             selected.unlocked && selectedPalette
               ? {
                   borderColor: `${selectedPalette.circuit}55`,
-                  background: `linear-gradient(135deg, ${selectedPalette.shieldBottom}22 0%, #252525 50%, ${selectedPalette.shieldTop}18 100%)`,
+                  background: `linear-gradient(135deg, ${selectedPalette.faceBottom}22 0%, #252525 50%, ${selectedPalette.faceTop}18 100%)`,
                 }
               : undefined
           }
@@ -122,7 +122,7 @@ export default function ProgressAchievements({ achievements }: Props) {
                     isWoodMedal && selectedPalette
                       ? {
                           borderColor: `${selectedPalette.circuit}99`,
-                          backgroundColor: `${selectedPalette.shieldMid}28`,
+                          backgroundColor: `${selectedPalette.glyphShade}28`,
                           color: selectedPalette.rim,
                         }
                       : undefined
@@ -159,7 +159,7 @@ export default function ProgressAchievements({ achievements }: Props) {
                     isWoodMedal && selectedPalette
                       ? {
                           borderColor: `${selectedPalette.circuit}99`,
-                          backgroundColor: `${selectedPalette.shieldMid}28`,
+                          backgroundColor: `${selectedPalette.glyphShade}28`,
                           color: selectedPalette.rim,
                         }
                       : undefined

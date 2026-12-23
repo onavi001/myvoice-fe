@@ -7,7 +7,7 @@ export type PercentBox = {
   height: string;
 };
 
-/** Eyelid masks aligned to sclera only (512×341 reference). */
+/** Eyelid masks aligned to sclera only (1024×683 art, same framing as 512×341). */
 export const HAPPY_BLINK_EYES: Record<HappyCoachVariant, [PercentBox, PercentBox]> = {
   idle: [
     { left: "44.8%", top: "21.8%", width: "4.6%", height: "3.4%" },

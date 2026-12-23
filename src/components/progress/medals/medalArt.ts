@@ -1,121 +1,158 @@
 import type { AchievementTier } from "../../../utils/progressAchievements";
 
-/** Paletas alineadas a MyVoice: oscuro, verde #34C759, cyan circuito #5DD4F7 */
+/**
+ * Colores por nivel. `rim`, `core`, `circuit` y `glow` los usan también otras pantallas
+ * (texto del nivel, halo); el resto es solo para el dibujo de la medalla.
+ */
 export type MedalPalette = {
-  shieldTop: string;
-  shieldMid: string;
-  shieldBottom: string;
+  /** Borde metálico: claro arriba, oscuro abajo. */
+  rimTop: string;
+  rimBottom: string;
+  /** Cara interior, más profunda para que el dibujo resalte. */
+  faceTop: string;
+  faceBottom: string;
+  /** Relleno del dibujo central y su sombra. */
+  glyph: string;
+  glyphShade: string;
+  ribbon: string;
+  ribbonStripe: string;
   rim: string;
   circuit: string;
   core: string;
-  ribbon: string;
   glow: string;
 };
 
 export const MEDAL_PALETTES: Record<AchievementTier, MedalPalette> = {
   starter: {
-    shieldTop: "#A1887F",
-    shieldMid: "#D7B896",
-    shieldBottom: "#5D4037",
+    rimTop: "#F6E3C8",
+    rimBottom: "#8D6E63",
+    faceTop: "#7A5546",
+    faceBottom: "#3E2723",
+    glyph: "#FFEBD2",
+    glyphShade: "#D7B896",
+    ribbon: "#4E342E",
+    ribbonStripe: "#D7B896",
     rim: "#FFE0B2",
     circuit: "#8D6E63",
     core: "#FFF8E1",
-    ribbon: "#3E2723",
     glow: "rgba(215, 184, 150, 0.55)",
   },
   bronze: {
-    shieldTop: "#8B5A2B",
-    shieldMid: "#CD7F32",
-    shieldBottom: "#5C3D1E",
+    rimTop: "#F7BE86",
+    rimBottom: "#7A4A1F",
+    faceTop: "#A8652C",
+    faceBottom: "#552F0F",
+    glyph: "#FFE3BF",
+    glyphShade: "#E8A86B",
+    ribbon: "#7A3E12",
+    ribbonStripe: "#E8A86B",
     rim: "#E8A86B",
     circuit: "#A67C52",
     core: "#FFE0B2",
-    ribbon: "#6D4C2A",
     glow: "rgba(205, 127, 50, 0.55)",
   },
   silver: {
-    shieldTop: "#90A4AE",
-    shieldMid: "#CFD8DC",
-    shieldBottom: "#546E7A",
+    rimTop: "#FFFFFF",
+    rimBottom: "#78909C",
+    faceTop: "#5E7A88",
+    faceBottom: "#22323A",
+    glyph: "#F2F6F8",
+    glyphShade: "#B0BEC5",
+    ribbon: "#37474F",
+    ribbonStripe: "#5DD4F7",
     rim: "#ECEFF1",
     circuit: "#5DD4F7",
     core: "#FFFFFF",
-    ribbon: "#455A64",
     glow: "rgba(93, 212, 247, 0.45)",
   },
   gold: {
-    shieldTop: "#F9A825",
-    shieldMid: "#FFD54F",
-    shieldBottom: "#E65100",
+    rimTop: "#FFF7B0",
+    rimBottom: "#D97900",
+    faceTop: "#C27400",
+    faceBottom: "#5E3300",
+    glyph: "#FFE97F",
+    glyphShade: "#FFB300",
+    ribbon: "#1B5E20",
+    ribbonStripe: "#34C759",
     rim: "#FFF59D",
     circuit: "#34C759",
     core: "#FFFDE7",
-    ribbon: "#F57F17",
-    glow: "rgba(52, 199, 89, 0.5)",
+    glow: "rgba(255, 196, 0, 0.5)",
   },
   platinum: {
-    shieldTop: "#5DD4F7",
-    shieldMid: "#34C759",
-    shieldBottom: "#0D47A1",
+    rimTop: "#F0FBFF",
+    rimBottom: "#3FA9D6",
+    faceTop: "#0B7F8C",
+    faceBottom: "#0B2545",
+    glyph: "#E6FBFF",
+    glyphShade: "#5DD4F7",
+    ribbon: "#0D47A1",
+    ribbonStripe: "#5DD4F7",
     rim: "#E1F5FE",
     circuit: "#5DD4F7",
     core: "#FFFFFF",
-    ribbon: "#1565C0",
     glow: "rgba(93, 212, 247, 0.65)",
   },
 };
 
-export type MedalGlyph =
-  | "spark"
-  | "routine-plus"
-  | "ai-sparkles"
-  | "week-complete"
-  | "streak"
-  | "streak-long"
-  | "day-chain"
-  | "milestone"
-  | "plan-shield"
-  | "iron-path";
+/** Paleta gris para medallas bloqueadas. */
+export const LOCKED_PALETTE: MedalPalette = {
+  rimTop: "#5A5A5A",
+  rimBottom: "#2A2A2A",
+  faceTop: "#333333",
+  faceBottom: "#1C1C1C",
+  glyph: "#5C5C5C",
+  glyphShade: "#444444",
+  ribbon: "#2A2A2A",
+  ribbonStripe: "#3A3A3A",
+  rim: "#555555",
+  circuit: "#444444",
+  core: "#5C5C5C",
+  glow: "rgba(0, 0, 0, 0)",
+};
 
-export function glyphForAchievementId(id: string): MedalGlyph {
+export type MedalGlyph =
+  "clipboard" | "sparkles" | "dumbbell" | "calendar-check" | "calendar-7" | "calendar-30" | "flame" | "target";
+
+export type MedalArtSpec = {
+  glyph: MedalGlyph;
+  /** Cifra corta bajo el dibujo para distinguir medallas del mismo tipo. */
+  label?: string;
+};
+
+const WEEK_STREAK = /^week_streak_(\d+)$/;
+
+export function medalArtForAchievementId(id: string): MedalArtSpec {
+  const week = WEEK_STREAK.exec(id);
+  if (week) return { glyph: "flame", label: week[1] };
+
   switch (id) {
     case "first_routine":
-      return "routine-plus";
+      return { glyph: "clipboard" };
     case "first_ai_routine":
-      return "ai-sparkles";
+      return { glyph: "sparkles" };
     case "first_session":
-      return "spark";
+      return { glyph: "dumbbell" };
     case "first_perfect_week":
-      return "week-complete";
-    case "week_streak_2":
-    case "week_streak_4":
-      return "streak";
-    case "week_streak_8":
-    case "week_streak_16":
-    case "week_streak_26":
-      return "streak-long";
-    case "day_streak_7":
-      return "day-chain";
-    case "days_30":
-      return "milestone";
+      return { glyph: "calendar-check" };
     case "perfect_weeks_4":
-      return "plan-shield";
+      return { glyph: "calendar-check", label: "×4" };
+    case "day_streak_7":
+      return { glyph: "calendar-7" };
+    case "days_30":
+      return { glyph: "calendar-30" };
     case "plan_streak_10":
-      return "iron-path";
+      return { glyph: "target", label: "×10" };
     default:
-      return "spark";
+      return { glyph: "sparkles" };
   }
 }
 
-/** Escudo hexagonal + circuitos decorativos (viewBox 0 0 80 96) */
-export function shieldPaths(): {
-  outer: string;
-  inner: string;
-  circuit: string[];
-} {
-  return {
-    outer: "M40 4 L68 20 L68 52 L40 72 L12 52 L12 20 Z",
-    inner: "M40 14 L60 26 L60 50 L40 62 L20 50 L20 26 Z",
-    circuit: ["M12 20 L20 26 M68 20 L60 26", "M20 50 L12 52 M60 50 L68 52", "M40 4 L40 14 M40 62 L40 72"],
-  };
-}
+/** Escudo hexagonal (viewBox 0 0 80 96). */
+export const MEDAL_SHAPES = {
+  outer: "M40 4 L69 20.5 L69 53.5 L40 70 L11 53.5 L11 20.5 Z",
+  inner: "M40 10.5 L63.5 24 L63.5 50 L40 63.5 L16.5 50 L16.5 24 Z",
+  sheen: "M16.5 24 L40 10.5 L63.5 24 L63.5 31 Q40 21 16.5 35 Z",
+  ribbonLeft: "M27 56 L19 91 L26.5 86 L32.5 92 L38 62 Z",
+  ribbonRight: "M53 56 L61 91 L53.5 86 L47.5 92 L42 62 Z",
+} as const;

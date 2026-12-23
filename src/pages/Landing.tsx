@@ -102,7 +102,7 @@ export default function Landing() {
             <div className="relative">
               <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-[#34C759]/20 to-transparent blur-2xl" />
               <img
-                src="/assets/happy/happy-coach-idle.png"
+                src="/assets/happy/happy-coach-idle.png?v=8"
                 alt="Happy, mascota de My Voice Fit"
                 width={320}
                 height={320}
