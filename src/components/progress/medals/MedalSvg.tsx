@@ -1,5 +1,12 @@
 import type { AchievementTier } from "../../../utils/progressAchievements";
-import { glyphForAchievementId, MEDAL_PALETTES, shieldPaths, type MedalGlyph, type MedalPalette } from "./medalArt";
+import {
+  LOCKED_PALETTE,
+  MEDAL_PALETTES,
+  MEDAL_SHAPES,
+  medalArtForAchievementId,
+  type MedalGlyph,
+  type MedalPalette,
+} from "./medalArt";
 
 export type MedalSvgProps = {
   achievementId: string;
@@ -11,120 +18,142 @@ export type MedalSvgProps = {
   idSuffix?: string;
 };
 
-function CenterGlyph({ kind, palette, dimmed }: { kind: MedalGlyph; palette: MedalPalette; dimmed: boolean }) {
-  const fill = dimmed ? "#4A4A4A" : palette.core;
-  const accent = dimmed ? "#555" : palette.circuit;
-  const stroke = dimmed ? "#333" : "#0D0D0D";
+const INK = "#0D0D0D";
+const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
+function CalendarBody({ p }: { p: MedalPalette }) {
+  return (
+    <>
+      <rect x="-11" y="-9" width="22" height="21" rx="3.5" fill={p.glyph} stroke={INK} strokeWidth="1.4" />
+      <path d="M-11 -2.5 V-5.5 A3.5 3.5 0 0 1 -7.5 -9 H7.5 A3.5 3.5 0 0 1 11 -5.5 V-2.5 Z" fill={p.glyphShade} />
+      <path d="M-11 -2.5 H11" stroke={INK} strokeWidth="1.2" />
+      <rect x="-6.5" y="-12.5" width="3" height="6" rx="1.5" fill={p.glyph} stroke={INK} strokeWidth="1.2" />
+      <rect x="3.5" y="-12.5" width="3" height="6" rx="1.5" fill={p.glyph} stroke={INK} strokeWidth="1.2" />
+    </>
+  );
+}
+
+function GlyphShape({ kind, p }: { kind: MedalGlyph; p: MedalPalette }) {
   switch (kind) {
-    case "spark":
+    case "clipboard":
       return (
-        <g transform="translate(40, 38)">
-          <circle r="10" fill={accent} opacity={dimmed ? 0.3 : 0.35} />
-          <path d="M0 -14 L3 -4 L13 0 L3 4 L0 14 L-3 4 L-13 0 L-3 -4 Z" fill={fill} stroke={stroke} strokeWidth="1.5" />
-        </g>
+        <>
+          <rect x="-9" y="-10" width="18" height="23" rx="3" fill={p.glyph} stroke={INK} strokeWidth="1.4" />
+          <rect x="-5" y="-13" width="10" height="5.5" rx="2" fill={p.glyphShade} stroke={INK} strokeWidth="1.2" />
+          <path d="M0 -1.5 V8.5 M-5 3.5 H5" stroke={p.faceBottom} strokeWidth="3" strokeLinecap="round" />
+        </>
       );
-    case "routine-plus":
+    case "sparkles":
       return (
-        <g transform="translate(40, 38)">
-          <circle r="11" fill={accent} opacity={dimmed ? 0.2 : 0.25} />
-          <path d="M0 -8 V8 M-8 0 H8" stroke={fill} strokeWidth="3.5" strokeLinecap="round" />
-        </g>
-      );
-    case "ai-sparkles":
-      return (
-        <g transform="translate(40, 38)">
-          <path d="M0 -10 L2 -3 L9 0 L2 3 L0 10 L-2 3 L-9 0 L-2 -3 Z" fill={fill} stroke={stroke} strokeWidth="1.2" />
-          <circle cx="10" cy="-8" r="2" fill={accent} />
-          <circle cx="-9" cy="7" r="1.5" fill={accent} opacity={0.85} />
-        </g>
-      );
-    case "week-complete":
-      return (
-        <g transform="translate(40, 38)">
-          <circle r="12" fill="none" stroke={accent} strokeWidth="2.5" opacity={0.8} />
+        <>
           <path
-            d="M-6 0 L-2 4 L8 -6"
+            d="M-3 -12 L0.2 -3.2 L9 0 L0.2 3.2 L-3 12 L-6.2 3.2 L-15 0 L-6.2 -3.2 Z"
+            fill={p.glyph}
+            stroke={INK}
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M9 -13 L10.6 -9.6 L14 -8 L10.6 -6.4 L9 -3 L7.4 -6.4 L4 -8 L7.4 -9.6 Z"
+            fill={p.glyphShade}
+            stroke={INK}
+            strokeWidth="1.1"
+            strokeLinejoin="round"
+          />
+          <circle cx="9.5" cy="8" r="2.2" fill={p.glyphShade} stroke={INK} strokeWidth="1" />
+        </>
+      );
+    case "dumbbell":
+      return (
+        <g transform="rotate(-30)">
+          <rect x="-8" y="-2" width="16" height="4" rx="1.5" fill={p.glyphShade} stroke={INK} strokeWidth="1.2" />
+          <rect x="-13" y="-8.5" width="5.5" height="17" rx="2" fill={p.glyph} stroke={INK} strokeWidth="1.4" />
+          <rect x="7.5" y="-8.5" width="5.5" height="17" rx="2" fill={p.glyph} stroke={INK} strokeWidth="1.4" />
+          <rect x="-16.5" y="-5" width="4" height="10" rx="1.5" fill={p.glyphShade} stroke={INK} strokeWidth="1.2" />
+          <rect x="12.5" y="-5" width="4" height="10" rx="1.5" fill={p.glyphShade} stroke={INK} strokeWidth="1.2" />
+        </g>
+      );
+    case "calendar-check":
+      return (
+        <>
+          <CalendarBody p={p} />
+          <path
+            d="M-5 4.5 L-1.5 8 L5.5 1"
             fill="none"
-            stroke={fill}
-            strokeWidth="3"
+            stroke={p.faceBottom}
+            strokeWidth="2.8"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-        </g>
+        </>
       );
-    case "streak":
+    case "calendar-7":
+    case "calendar-30":
       return (
-        <g transform="translate(40, 40)">
-          <path d="M0 -12 C6 -8 8 0 0 10 C-8 0 -6 -8 0 -12Z" fill={fill} stroke={stroke} strokeWidth="1.5" />
-          <path d="M0 -6 L0 2 M-4 0 L4 0" stroke={accent} strokeWidth="2" strokeLinecap="round" opacity={0.9} />
-        </g>
+        <>
+          <CalendarBody p={p} />
+          <text
+            x="0"
+            y="9.6"
+            textAnchor="middle"
+            fontFamily={FONT}
+            fontWeight="800"
+            fontSize={kind === "calendar-7" ? 11.5 : 10}
+            fill={p.faceBottom}
+          >
+            {kind === "calendar-7" ? "7" : "30"}
+          </text>
+        </>
       );
-    case "streak-long":
+    case "flame":
       return (
-        <g transform="translate(40, 38)">
+        <>
           <path
-            d="M-10 8 L-6 -6 L0 2 L6 -10 L10 8 Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth="1.5"
+            d="M0 -14 C2 -9 9 -5 9.5 3 C10 9.5 5.5 13 0 13 C-5.5 13 -10 9.5 -9.5 3.5 C-9 -1 -6.5 -3 -5.5 -7.5 C-3.5 -4.5 -2.5 -2.5 -1.5 -1 C-0.5 -5 -2 -9 0 -14 Z"
+            fill={p.glyph}
+            stroke={INK}
+            strokeWidth="1.4"
             strokeLinejoin="round"
           />
-          <path d="M-14 10 L14 10" stroke={accent} strokeWidth="2" strokeLinecap="round" />
-        </g>
-      );
-    case "day-chain":
-      return (
-        <g transform="translate(40, 40)">
-          {[-12, -4, 4, 12].map((x, i) => (
-            <circle
-              key={i}
-              cx={x}
-              cy={i % 2 === 0 ? -2 : 4}
-              r="3.5"
-              fill={i < 3 && !dimmed ? palette.circuit : fill}
-              stroke={stroke}
-              strokeWidth="1"
-            />
-          ))}
-          <path d="M-12 -2 L-4 4 L4 -2 L12 4" fill="none" stroke={accent} strokeWidth="1.5" opacity={0.7} />
-        </g>
-      );
-    case "milestone":
-      return (
-        <g transform="translate(40, 38)">
           <path
-            d="M-10 10 L0 -14 L10 10 L6 10 L6 6 L-6 6 L-6 10 Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth="1.5"
-            strokeLinejoin="round"
+            d="M0.5 1 C3 4 5 6 4.6 9 C4.3 11.3 2.4 12.6 0 12.6 C-2.6 12.6 -4.6 11 -4.6 8.4 C-4.6 6 -3 4.6 -2.2 3 C-1.2 4.4 -0.4 5 0 5.4 C0.6 4 0.6 2.6 0.5 1 Z"
+            fill={p.glyphShade}
           />
-          <rect x="-6" y="2" width="12" height="4" rx="1" fill={accent} opacity={0.85} />
-        </g>
+        </>
       );
-    case "plan-shield":
+    case "target":
       return (
-        <g transform="translate(40, 38)">
-          <path d="M0 -12 L10 -4 L10 8 L0 14 L-10 8 L-10 -4 Z" fill={fill} stroke={stroke} strokeWidth="1.5" />
-          {[-6, -2, 2, 6].map((x) => (
-            <line key={x} x1={x} y1="-2" x2={x} y2="6" stroke={accent} strokeWidth="2" strokeLinecap="round" />
-          ))}
-        </g>
-      );
-    case "iron-path":
-      return (
-        <g transform="translate(40, 38)">
-          <rect x="-3" y="-10" width="6" height="20" rx="2" fill={fill} stroke={stroke} strokeWidth="1.5" />
-          <rect x="-12" y="-6" width="5" height="12" rx="1.5" fill={accent} stroke={stroke} strokeWidth="1" />
-          <rect x="7" y="-6" width="5" height="12" rx="1.5" fill={accent} stroke={stroke} strokeWidth="1" />
-          <circle cx="0" cy="-12" r="2" fill={palette.circuit} />
-          <circle cx="0" cy="12" r="2" fill={palette.circuit} />
-        </g>
+        <>
+          <circle r="12.5" fill={p.glyph} stroke={INK} strokeWidth="1.4" />
+          <circle r="8.5" fill={p.faceBottom} />
+          <circle r="5" fill={p.glyph} />
+          <circle r="2" fill={p.faceBottom} />
+          <path d="M2 -2 L11 -11 M8 -12.5 L11 -11 L12.5 -8" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M2 -2 L11 -11" stroke={p.glyphShade} strokeWidth="1" strokeLinecap="round" />
+        </>
       );
     default:
       return null;
   }
+}
+
+function Padlock() {
+  return (
+    <g data-medal-lock="" transform="translate(40 58)">
+      <circle r="8.5" fill="#1A1A1A" stroke="#4A4A4A" strokeWidth="1.2" />
+      <path d="M-2.8 -1 V-3 A2.8 2.8 0 0 1 2.8 -3 V-1" fill="none" stroke="#9A9A9A" strokeWidth="1.5" />
+      <rect x="-4" y="-1.2" width="8" height="6" rx="1.4" fill="#9A9A9A" />
+    </g>
+  );
+}
+
+function Sparkle({ x, y, s, color }: { x: number; y: number; s: number; color: string }) {
+  return (
+    <path
+      d={`M${x} ${y - s} L${x + s * 0.3} ${y - s * 0.3} L${x + s} ${y} L${x + s * 0.3} ${y + s * 0.3} L${x} ${y + s} L${x - s * 0.3} ${y + s * 0.3} L${x - s} ${y} L${x - s * 0.3} ${y - s * 0.3} Z`}
+      fill={color}
+    />
+  );
 }
 
 export default function MedalSvg({
@@ -135,71 +164,90 @@ export default function MedalSvg({
   height,
   idSuffix = "default",
 }: MedalSvgProps) {
-  const palette = MEDAL_PALETTES[tier];
-  const glyph = glyphForAchievementId(achievementId);
-  const { outer, inner, circuit } = shieldPaths();
-  const dimmed = !unlocked;
+  const p = unlocked ? MEDAL_PALETTES[tier] : LOCKED_PALETTE;
+  const { glyph, label } = medalArtForAchievementId(achievementId);
+  const pill = unlocked && label ? label : null;
+  const glyphY = pill ? 34 : 37;
 
-  const gradId = `shield-${achievementId}-${tier}-${idSuffix}`;
-  const glowId = `glow-${achievementId}-${tier}-${idSuffix}`;
+  const key = `${achievementId}-${tier}-${idSuffix}`;
+  const rimId = `medal-rim-${key}`;
+  const faceId = `medal-face-${key}`;
+  const clipId = `medal-clip-${key}`;
 
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 96" width={width} height={height} aria-hidden>
       <defs>
-        <linearGradient id={gradId} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor={dimmed ? "#3A3A3A" : palette.shieldTop} />
-          <stop offset="50%" stopColor={dimmed ? "#2D2D2D" : palette.shieldMid} />
-          <stop offset="100%" stopColor={dimmed ? "#1A1A1A" : palette.shieldBottom} />
+        <linearGradient id={rimId} x1="20%" y1="0%" x2="80%" y2="100%">
+          <stop offset="0%" stopColor={p.rimTop} />
+          <stop offset="55%" stopColor={p.rimBottom} />
+          <stop offset="100%" stopColor={p.rimTop} stopOpacity={0.85} />
         </linearGradient>
-        <radialGradient id={glowId} cx="50%" cy="35%" r="55%">
-          <stop offset="0%" stopColor={unlocked ? palette.core : "#444"} stopOpacity={unlocked ? 0.35 : 0.1} />
-          <stop offset="100%" stopColor="transparent" stopOpacity={0} />
+        <radialGradient id={faceId} cx="50%" cy="28%" r="75%">
+          <stop offset="0%" stopColor={p.faceTop} />
+          <stop offset="100%" stopColor={p.faceBottom} />
         </radialGradient>
+        <clipPath id={clipId}>
+          <path d={MEDAL_SHAPES.inner} />
+        </clipPath>
       </defs>
 
-      <path
-        d="M22 76 L40 88 L58 76 L58 82 L40 94 L22 82 Z"
-        fill={dimmed ? "#2A2A2A" : palette.ribbon}
-        stroke={dimmed ? "#444" : "#0D0D0D"}
-        strokeWidth="1"
-      />
-      <path d="M28 76 L40 84 L52 76" fill="none" stroke={dimmed ? "#555" : palette.rim} strokeWidth="1" opacity="0.6" />
+      <path d={MEDAL_SHAPES.ribbonLeft} fill={p.ribbon} stroke={INK} strokeWidth="1" strokeLinejoin="round" />
+      <path d={MEDAL_SHAPES.ribbonRight} fill={p.ribbon} stroke={INK} strokeWidth="1" strokeLinejoin="round" />
+      <path d="M31 60 L24.5 87 M49 60 L55.5 87" stroke={p.ribbonStripe} strokeWidth="2" opacity={0.9} />
 
-      <path d={outer} fill={`url(#${gradId})`} stroke={dimmed ? "#444" : palette.rim} strokeWidth="2" />
+      <path d={MEDAL_SHAPES.outer} fill={`url(#${rimId})`} stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
+      <path d={MEDAL_SHAPES.inner} fill={`url(#${faceId})`} stroke={INK} strokeWidth="1" strokeLinejoin="round" />
+      <path d={MEDAL_SHAPES.sheen} fill="#FFFFFF" opacity={unlocked ? 0.13 : 0.05} clipPath={`url(#${clipId})`} />
       <path
-        d={inner}
-        fill={`url(#${glowId})`}
-        stroke={dimmed ? "#333" : palette.circuit}
-        strokeWidth="1"
-        opacity={unlocked ? 1 : 0.5}
+        d="M16.5 24 L40 10.5 L63.5 24"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="0.8"
+        opacity={unlocked ? 0.35 : 0.1}
       />
 
-      {circuit.map((d, i) => (
-        <path
-          key={i}
-          d={d}
-          stroke={dimmed ? "#3A3A3A" : palette.circuit}
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          opacity={unlocked ? 0.85 : 0.35}
-        />
-      ))}
-      {unlocked && (
+      {unlocked && (tier === "gold" || tier === "platinum") && (
         <>
-          <circle cx="40" cy="18" r="2" fill={palette.circuit} opacity="0.9" />
-          <circle cx="22" cy="26" r="1.5" fill={palette.circuit} opacity="0.7" />
-          <circle cx="58" cy="26" r="1.5" fill={palette.circuit} opacity="0.7" />
+          <Sparkle x={24} y={16} s={3.2} color={p.rimTop} />
+          <Sparkle x={58} y={14} s={2.4} color={p.rimTop} />
         </>
       )}
 
-      <CenterGlyph kind={glyph} palette={palette} dimmed={dimmed} />
+      <g data-medal-glyph={glyph} transform={`translate(40 ${glyphY})`} opacity={unlocked ? 1 : 0.55}>
+        <g transform="translate(0 1.4)" opacity={0.35}>
+          <GlyphShape kind={glyph} p={{ ...p, glyph: INK, glyphShade: INK, faceBottom: INK }} />
+        </g>
+        <GlyphShape kind={glyph} p={p} />
+      </g>
 
-      {dimmed && (
-        <g opacity="0.5">
-          <rect x="26" y="30" width="28" height="22" rx="4" fill="#1A1A1A" opacity="0.6" />
-          <path d="M40 34 L40 46 M34 40 L46 40" stroke="#666" strokeWidth="2" strokeLinecap="round" />
+      {pill && (
+        <g transform="translate(40 55.5)">
+          <rect
+            x={-(pill.length * 3.4 + 5)}
+            y="-6"
+            width={pill.length * 6.8 + 10}
+            height="12"
+            rx="6"
+            fill={p.faceBottom}
+            stroke={p.rimTop}
+            strokeWidth="1.2"
+          />
+          <text
+            data-medal-label=""
+            x="0"
+            y="3.4"
+            textAnchor="middle"
+            fontFamily={FONT}
+            fontWeight="800"
+            fontSize="9.5"
+            fill={p.glyph}
+          >
+            {pill}
+          </text>
         </g>
       )}
+
+      {!unlocked && <Padlock />}
     </svg>
   );
 }

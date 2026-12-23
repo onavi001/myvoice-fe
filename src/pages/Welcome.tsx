@@ -9,7 +9,7 @@ export default function Welcome() {
     <div className="min-h-screen bg-[#0A0A0A] text-[#E0E0E0] flex flex-col px-6 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <main className="flex flex-1 flex-col items-center justify-center text-center">
         <img
-          src="/assets/happy/happy-coach-idle.png"
+          src="/assets/happy/happy-coach-idle.png?v=8"
           alt="Happy, mascota de My Voice Fit"
           width={200}
           height={200}
