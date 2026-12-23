@@ -1,0 +1,48 @@
+# Videos promocionales
+
+Genera los videos de My Voice Fit para TikTok, Reels de Instagram y Facebook, historias y estados de WhatsApp.
+
+```bash
+python3 scripts/promo-videos/make_videos.py              # los 4 videos (unos 30 s)
+python3 scripts/promo-videos/make_videos.py constancia   # solo uno: rutina, constancia o estado
+```
+
+Salen en `marketing/promo-videos/out/` (ignorada por git):
+
+| Archivo | Duración | Para |
+|---------|----------|------|
+| `1-rutina-en-1-minuto-9x16.mp4` | 17 s | TikTok, Reels, historias |
+| `2-medallas-constancia-9x16.mp4` | 15 s | TikTok, Reels |
+| `3-estado-whatsapp-9x16.mp4` | 9 s | Estado de WhatsApp, historias |
+| `4-rutina-feed-4x5.mp4` | 17 s | Publicación normal de Facebook e Instagram |
+
+Son 1080 px de ancho, H.264 a 30 fps, con una pista de audio en silencio: la música se añade al publicar desde la
+biblioteca de TikTok o Instagram, que ya tiene licencia para usarse ahí.
+
+## Requisitos
+
+- macOS (usa la tipografía Avenir Next del sistema)
+- `ffmpeg` (`brew install ffmpeg`)
+- Python 3 con Pillow, numpy y scipy
+- `npm install` hecho en el repo (usa esbuild, React y sharp para dibujar las medallas)
+
+## De dónde sale cada imagen
+
+- **Happy:** se recorta en cada ejecución desde `public/assets/happy/source/`, con un borde gris sutil para que
+  resalte sobre fondo oscuro.
+- **Medallas:** se dibujan con el componente `MedalSvg` de la app (`render-medals.tsx`). Si cambia el diseño de
+  las medallas, basta con volver a generar los videos.
+- **Pantallas de la app:** recortes de capturas reales en `marketing/promo-videos/screens/`, de 1080 px de ancho:
+  - `question.png`: paso 1 de «Crea tu rutina gratis»
+  - `ready.png`: «¡Tu rutina está lista!»
+  - `timer.png`: temporizador de series
+  - `today.png`: «¿Qué entreno hoy?» de Happy
+
+  Para actualizarlas, toma capturas nuevas en el teléfono, recorta la parte que importa con el mismo nombre y vuelve
+  a generar.
+
+## Cambiar textos o escenas
+
+Cada video es una función en `make_videos.py` (`video_rutina`, `video_constancia`, `video_estado`) que devuelve sus
+escenas con la duración de cada una. En los titulares, lo que va entre `*asteriscos*` sale en verde. Deja los textos
+en la franja central: arriba y abajo los tapan los botones de TikTok e Instagram.
