@@ -8,6 +8,12 @@ export interface IRoutine {
   updatedAt: Date;
 }
 
+export interface DayAdjustment {
+  summary: string;
+  appliedAt: string;
+  expiresAt: string;
+}
+
 // Tipo plano para el frontend
 export interface RoutineData {
   _id: string;
@@ -24,6 +30,8 @@ export interface RoutineData {
     musclesWorked: string[];
     warmupOptions: string[];
     explanation: string;
+    /** Ajuste de "solo por hoy" (ver /api/days/:id/adjust); el backend lo deshace al vencer. */
+    adjustment?: DayAdjustment | null;
     exercises: {
       _id: string;
       name: string;

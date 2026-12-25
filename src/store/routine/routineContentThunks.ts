@@ -190,3 +190,43 @@ export const generateExerciseVideos = createAsyncThunk<
     return rejectWithValue(toRoutineThunkError(error, "Error al obtener videos"));
   }
 });
+
+type AdjustedDayChange = {
+  exerciseId: string;
+  action: "modify" | "replace";
+  after: Pick<
+    RoutineExercise,
+    "name" | "sets" | "reps" | "repsUnit" | "weight" | "weightUnit" | "rest" | "tips" | "muscleGroup"
+  >;
+};
+
+// Aplicar el ajuste de "solo por hoy" que propuso la IA: el backend guarda cómo estaba cada ejercicio.
+export const applyDayAdjustment = createAsyncThunk<
+  { routineId: string; dayId: string; day: RoutineDay },
+  { routineId: string; dayId: string; summary: string; expiresAt: Date; changes: AdjustedDayChange[] },
+  { rejectValue: ThunkError }
+>("routine/applyDayAdjustment", async ({ routineId, dayId, summary, expiresAt, changes }, { rejectWithValue }) => {
+  try {
+    const day = await apiClient<RoutineDay>(`/api/days/${dayId}/adjust/apply`, {
+      method: "POST",
+      body: JSON.stringify({ summary, expiresAt: expiresAt.toISOString(), changes }),
+    });
+    return { routineId, dayId, day };
+  } catch (error) {
+    return rejectWithValue(toRoutineThunkError(error, "No se pudo aplicar el ajuste"));
+  }
+});
+
+// Volver a la sesión original antes de que acabe el día.
+export const restoreDayAdjustment = createAsyncThunk<
+  { routineId: string; dayId: string; day: RoutineDay },
+  { routineId: string; dayId: string },
+  { rejectValue: ThunkError }
+>("routine/restoreDayAdjustment", async ({ routineId, dayId }, { rejectWithValue }) => {
+  try {
+    const day = await apiClient<RoutineDay>(`/api/days/${dayId}/adjust/restore`, { method: "POST" });
+    return { routineId, dayId, day };
+  } catch (error) {
+    return rejectWithValue(toRoutineThunkError(error, "No se pudo volver a la sesión original"));
+  }
+});
