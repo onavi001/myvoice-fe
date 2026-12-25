@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Input from "../Input";
 import Textarea from "../Textarea";
 import Button from "../Button";
@@ -11,7 +12,8 @@ type Props = {
   weight: number | string | undefined;
   weightUnit: string | undefined;
   notes: string | undefined;
-  hint: string | null;
+  /** Sugerencia de progresión ya montada. */
+  hint: ReactNode;
   onChange: (field: keyof ExerciseEditData, value: string) => void;
   onSave: () => void;
   canSave: boolean;
@@ -34,7 +36,7 @@ export default function ExerciseQuickLog({
 }: Props) {
   return (
     <div className="p-3 bg-[#333] text-sm space-y-3">
-      {hint && <p className="text-xs text-[#B0B0B0]">{hint}</p>}
+      {hint}
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label htmlFor={fieldId("weight")} className="text-[#B0B0B0] text-xs block mb-1">

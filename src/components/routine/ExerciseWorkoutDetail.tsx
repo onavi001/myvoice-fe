@@ -14,7 +14,8 @@ import Timer from "../Timer";
 import useExerciseActions, { type ExerciseEditData } from "../../hooks/useExerciseActions";
 import { formatRest, numberFieldValue, parseRestSeconds, timerStartError } from "../../utils/exerciseFields";
 import ExerciseSecondaryActions from "./ExerciseSecondaryActions";
-import { getProgressionHint } from "../../utils/progression";
+import { useProgressionSuggestion } from "../../hooks/useProgressionSuggestion";
+import ProgressionHint from "./ProgressionHint";
 import { primeTimerAudio } from "../../utils/shortBeep";
 import { TEXT_LIMITS } from "../../utils/textLimits";
 
@@ -38,7 +39,7 @@ export default function ExerciseWorkoutDetail({
 }: Props) {
   const exerciseId = exercise._id.toString();
   const { selectedRoutineId, routines } = useSelector((state: RootState) => state.routine);
-  const { loadingVideos, handleSave, handleFetchVideos } = useExerciseActions();
+  const { loadingVideos, handleSave, handleApplyProgression, handleFetchVideos } = useExerciseActions();
   const [editData, setEditData] = useState<ExerciseEditData>({});
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -80,7 +81,7 @@ export default function ExerciseWorkoutDetail({
   const warmups = day.warmupOptions ?? [];
   const dayMuscles = day.musclesWorked ?? [];
   // La pista y la prescripción muestran lo guardado, no lo que se está escribiendo.
-  const hint = getProgressionHint(exercise);
+  const suggestion = useProgressionSuggestion(exercise);
 
   const repsForTimer = currentExercise.repsUnit === "seconds" ? Number(currentExercise.reps) : NaN;
   const setDurationSeconds =
@@ -129,8 +130,15 @@ export default function ExerciseWorkoutDetail({
           {currentExercise.rest ? (
             <p className="text-sm text-[#888] mt-1">Descanso: {formatRest(currentExercise.rest)} entre series</p>
           ) : null}
-          {hint ? (
-            <p className="text-sm text-[#B0B0B0] mt-3 bg-[#1A1A1A] rounded-xl p-3 border border-[#3C3C3C]">{hint}</p>
+          {suggestion ? (
+            <ProgressionHint
+              className="mt-3"
+              suggestion={suggestion}
+              current={{ sets: exercise.sets, reps: exercise.reps, weight: exercise.weight }}
+              onApply={
+                editRoutine ? undefined : (target) => handleApplyProgression(routineId, dayId, exerciseId, target)
+              }
+            />
           ) : null}
           {currentExercise.completed ? (
             <p className="mt-3 text-sm font-semibold text-[#34C759]">✓ Ejercicio completado</p>

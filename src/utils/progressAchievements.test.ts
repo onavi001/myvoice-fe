@@ -52,3 +52,42 @@ describe("medallas de semanas seguidas", () => {
     expect(stats.maxWeekStreak).toBe(1);
   });
 });
+
+describe("medallas de récords personales", () => {
+  const lift = (day: number, weight: number): ProgressData =>
+    ({
+      ...oneExercise(day),
+      _id: `lift${day}`,
+      exerciseName: "Sentadilla",
+      sets: 4,
+      reps: 8,
+      repsUnit: "count",
+      weight,
+      weightUnit: "kg",
+    }) as ProgressData;
+
+  const medal = (stats: ReturnType<typeof buildAchievementStats>, id: string) =>
+    buildProgressAchievements(stats).find((a) => a.id === id);
+
+  it("se desbloquean al superar marcas anteriores", () => {
+    const none = buildAchievementStats([lift(1, 60), lift(3, 60)], [routine]);
+    expect(none.personalRecords).toBe(0);
+    expect(medal(none, "first_pr")?.unlocked).toBe(false);
+
+    const one = buildAchievementStats([lift(1, 60), lift(3, 62.5)], [routine]);
+    expect(one.personalRecords).toBe(1);
+    expect(medal(one, "first_pr")?.unlocked).toBe(true);
+    expect(medal(one, "prs_10")?.unlocked).toBe(false);
+
+    const ten = buildAchievementStats(
+      Array.from({ length: 11 }, (_, i) => lift(i + 1, 60 + i * 2.5)),
+      [routine]
+    );
+    expect(ten.personalRecords).toBe(10);
+    expect(medal(ten, "prs_10")?.unlocked).toBe(true);
+  });
+
+  it("también cuentan para el coach", () => {
+    expect(buildCoachAchievementStats([lift(1, 60), lift(3, 62.5)], [routine]).personalRecords).toBe(1);
+  });
+});

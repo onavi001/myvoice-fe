@@ -132,6 +132,38 @@ function GlyphShape({ kind, p }: { kind: MedalGlyph; p: MedalPalette }) {
           <path d="M2 -2 L11 -11" stroke={p.glyphShade} strokeWidth="1" strokeLinecap="round" />
         </>
       );
+    case "trophy":
+      return (
+        <>
+          <path
+            d="M-7.5 -9 H-12.5 V-6 C-12.5 -1.5 -9.5 1 -6 1.2 M7.5 -9 H12.5 V-6 C12.5 -1.5 9.5 1 6 1.2"
+            fill="none"
+            stroke={INK}
+            strokeWidth="3.4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M-7.5 -9 H-12.5 V-6 C-12.5 -1.5 -9.5 1 -6 1.2 M7.5 -9 H12.5 V-6 C12.5 -1.5 9.5 1 6 1.2"
+            fill="none"
+            stroke={p.glyphShade}
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          <path
+            d="M-8.5 -12 H8.5 V-3 C8.5 2.5 5 5.5 0 5.5 C-5 5.5 -8.5 2.5 -8.5 -3 Z"
+            fill={p.glyph}
+            stroke={INK}
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path d="M-2.2 5.5 H2.2 L2.8 9 H-2.8 Z" fill={p.glyphShade} stroke={INK} strokeWidth="1.2" />
+          <rect x="-7" y="9" width="14" height="4.5" rx="1.5" fill={p.glyph} stroke={INK} strokeWidth="1.4" />
+          <path
+            d="M0 -9 L1.3 -6.4 L4.1 -6 L2 -4 L2.5 -1.2 L0 -2.5 L-2.5 -1.2 L-2 -4 L-4.1 -6 L-1.3 -6.4 Z"
+            fill={p.glyphShade}
+          />
+        </>
+      );
     default:
       return null;
   }

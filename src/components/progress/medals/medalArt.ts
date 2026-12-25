@@ -112,7 +112,15 @@ export const LOCKED_PALETTE: MedalPalette = {
 };
 
 export type MedalGlyph =
-  "clipboard" | "sparkles" | "dumbbell" | "calendar-check" | "calendar-7" | "calendar-30" | "flame" | "target";
+  | "clipboard"
+  | "sparkles"
+  | "dumbbell"
+  | "calendar-check"
+  | "calendar-7"
+  | "calendar-30"
+  | "flame"
+  | "target"
+  | "trophy";
 
 export type MedalArtSpec = {
   glyph: MedalGlyph;
@@ -143,6 +151,10 @@ export function medalArtForAchievementId(id: string): MedalArtSpec {
       return { glyph: "calendar-30" };
     case "plan_streak_10":
       return { glyph: "target", label: "×10" };
+    case "first_pr":
+      return { glyph: "trophy" };
+    case "prs_10":
+      return { glyph: "trophy", label: "×10" };
     default:
       return { glyph: "sparkles" };
   }

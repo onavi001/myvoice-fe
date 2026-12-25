@@ -15,7 +15,8 @@ import { formatExerciseSummary, numberFieldValue, parseRestSeconds, timerStartEr
 import ExerciseQuickLog from "./ExerciseQuickLog";
 import ExerciseSecondaryActions from "./ExerciseSecondaryActions";
 import Timer from "../Timer";
-import { getProgressionHint } from "../../utils/progression";
+import { useProgressionSuggestion } from "../../hooks/useProgressionSuggestion";
+import ProgressionHint from "./ProgressionHint";
 import { primeTimerAudio } from "../../utils/shortBeep";
 import { TEXT_LIMITS } from "../../utils/textLimits";
 
@@ -48,7 +49,8 @@ export default function ExerciseCard({
   const [isToggling, setIsToggling] = useState(false);
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [timerError, setTimerError] = useState<string | null>(null);
-  const { loadingVideos, handleSave, handleToggleCompleted, handleFetchVideos } = useExerciseActions();
+  const { loadingVideos, handleSave, handleToggleCompleted, handleApplyProgression, handleFetchVideos } =
+    useExerciseActions();
   const [openBodyModal, setOpenBodyModal] = useState(false);
   const [musclesToShow, setMusclesToShow] = useState<string[]>([]);
   const hasFetchedVideos = useRef(false);
@@ -137,7 +139,15 @@ export default function ExerciseCard({
   };
 
   const currentExercise = { ...exercise, ...editData };
-  const hint = getProgressionHint(exercise);
+  // La sugerencia usa lo guardado, no lo que se está escribiendo.
+  const suggestion = useProgressionSuggestion(exercise);
+  const progressionHint = suggestion ? (
+    <ProgressionHint
+      suggestion={suggestion}
+      current={{ sets: exercise.sets, reps: exercise.reps, weight: exercise.weight }}
+      onApply={editRoutine ? undefined : (target) => handleApplyProgression(routineId, dayId, exerciseId, target)}
+    />
+  ) : null;
 
   const repsForTimer = currentExercise.repsUnit === "seconds" ? Number(currentExercise.reps) : NaN;
   const setDurationSeconds =
@@ -182,7 +192,7 @@ export default function ExerciseCard({
               {simple ? (
                 <span className="text-xs text-[#B0B0B0] tabular-nums block">{formatExerciseSummary(exercise)}</span>
               ) : (
-                hint && <span className="text-[10px] text-[#888] line-clamp-1 block">{hint}</span>
+                suggestion && <span className="text-[10px] text-[#888] line-clamp-1 block">{suggestion.summary}</span>
               )}
             </span>
             <span className="text-[#B0B0B0] text-xs" aria-hidden>
@@ -196,7 +206,7 @@ export default function ExerciseCard({
             weight={currentExercise.weight}
             weightUnit={currentExercise.weightUnit}
             notes={currentExercise.notes}
-            hint={hint}
+            hint={progressionHint}
             onChange={handleInputChange}
             onSave={() => void onSave()}
             canSave={Object.keys(editData).length > 0}
@@ -223,6 +233,8 @@ export default function ExerciseCard({
                 {timerError}
               </p>
             )}
+
+            {progressionHint}
 
             <div className="grid grid-cols-2 gap-2 text-left">
               <div className="min-w-0">

@@ -66,9 +66,10 @@ function setup(routine: RoutineData = baseRoutine(), token: string | null = "t")
   store.dispatch({ type: "routine/fetchRoutines/fulfilled", payload: [routine] });
   store.dispatch({ type: "routine/selectRoutine/fulfilled", payload: "r1" });
   const notifyDayComplete = vi.fn();
+  const notifyPersonalRecord = vi.fn();
   const wrapper = ({ children }: { children: ReactNode }) => (
     <Provider store={store}>
-      <RoutineDayCompleteContext.Provider value={{ notifyDayComplete }}>
+      <RoutineDayCompleteContext.Provider value={{ notifyDayComplete, notifyPersonalRecord }}>
         <MemoryRouter initialEntries={["/routine"]}>
           <Routes>
             <Route path="*" element={<LocationProbe />} />
@@ -79,7 +80,7 @@ function setup(routine: RoutineData = baseRoutine(), token: string | null = "t")
     </Provider>
   );
   const hook = renderHook(() => useExerciseActions(), { wrapper });
-  return { store, notifyDayComplete, ...hook };
+  return { store, notifyDayComplete, notifyPersonalRecord, ...hook };
 }
 
 const calls = (url: string, method = "GET") =>
@@ -186,6 +187,62 @@ describe("useExerciseActions", () => {
   });
 
   describe("handleToggleCompleted", () => {
+    const pastEntry = (weight: number, daysAgo: number) => ({
+      _id: `p${daysAgo}`,
+      userId: "u1",
+      routineId: "r1",
+      routineName: "Fuerza",
+      dayId: "d1",
+      dayName: "Lunes",
+      exerciseId: "e2",
+      exerciseName: "Ejercicio e2",
+      sets: 4,
+      reps: 8,
+      repsUnit: "count",
+      weightUnit: "kg",
+      weight,
+      notes: "",
+      date: new Date(Date.now() - daysAgo * 86_400_000).toISOString(),
+      completed: true,
+    });
+
+    it("avisa de un récord personal cuando supera la mejor marca anterior", async () => {
+      const { result, store, notifyPersonalRecord } = setup();
+      store.dispatch({ type: "progress/fetchProgress/fulfilled", payload: [pastEntry(55, 7), pastEntry(57.5, 3)] });
+      await act(() => result.current.handleToggleCompleted("r1", "d1", "e2"));
+      expect(notifyPersonalRecord).toHaveBeenCalledWith({
+        kind: "weight",
+        exerciseName: "Ejercicio e2",
+        value: "60 kg × 8",
+        previous: "57,5 kg",
+      });
+    });
+
+    it("no avisa de récord la primera vez ni si iguala la marca", async () => {
+      const first = setup();
+      await act(() => first.result.current.handleToggleCompleted("r1", "d1", "e2"));
+      expect(first.notifyPersonalRecord).not.toHaveBeenCalled();
+      cleanup();
+
+      const same = setup();
+      same.store.dispatch({ type: "progress/fetchProgress/fulfilled", payload: [pastEntry(60, 3)] });
+      await act(() => same.result.current.handleToggleCompleted("r1", "d1", "e2"));
+      expect(same.notifyPersonalRecord).not.toHaveBeenCalled();
+    });
+
+    it("no avisa de récord si no se pudo guardar el progreso", async () => {
+      apiClient.mockImplementation(async (url: string, init?: Init) => {
+        if (url === "/api/progress") throw Object.assign(new Error("Network"), { status: 0 });
+        return defaultResponder(url, init);
+      });
+      const { result, store, notifyPersonalRecord } = setup();
+      store.dispatch({ type: "progress/fetchProgress/fulfilled", payload: [pastEntry(50, 3)] });
+      await act(async () => {
+        await result.current.handleToggleCompleted("r1", "d1", "e2").catch(() => undefined);
+      });
+      expect(notifyPersonalRecord).not.toHaveBeenCalled();
+    });
+
     it("al completar el último ejercicio registra progreso, avisa del día completo y suma a la racha", async () => {
       const { result, store, notifyDayComplete } = setup();
       await act(() => result.current.handleToggleCompleted("r1", "d1", "e2"));
@@ -384,6 +441,26 @@ describe("useExerciseActions", () => {
       await expect(result.current.handleRegenerateVideos("remo", "r1", "d1", "e2")).rejects.toMatchObject({
         message: "No hay conexión con el servidor. Comprueba tu internet.",
       });
+    });
+  });
+
+  describe("handleApplyProgression", () => {
+    it("actualiza series, reps y peso sin registrar progreso", async () => {
+      const { result, store } = setup();
+      await act(() => result.current.handleApplyProgression("r1", "d1", "e2", { sets: 4, reps: 9, weight: 60 }));
+      expect(bodyOf("/api/exercises/e2", "PUT")).toEqual({ sets: 4, reps: 9, weight: 60 });
+      expect(calls("/api/progress", "POST")).toHaveLength(0);
+      expect(store.getState().routine.routines[0].days[0].exercises[1].reps).toBe(9);
+    });
+
+    it("propaga el error del servidor", async () => {
+      apiClient.mockImplementation(async () => {
+        throw Object.assign(new Error("Peso inválido"), { status: 400 });
+      });
+      const { result } = setup();
+      await expect(
+        result.current.handleApplyProgression("r1", "d1", "e2", { sets: 4, reps: 9, weight: 60 })
+      ).rejects.toMatchObject({ status: 400 });
     });
   });
 });

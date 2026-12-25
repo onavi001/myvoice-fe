@@ -61,6 +61,13 @@ describe("computePersonalRecords con kg y lb", () => {
     expect(best).toMatchObject({ weight: 40, weightUnit: "kg" });
   });
 
+  it("junta el mismo ejercicio escrito distinto y guarda las reps de la mejor marca", () => {
+    const heavier = { ...record("b", "press", 40, "kg"), reps: 6 };
+    const records = computePersonalRecords([record("a", "Press", 40, "kg"), heavier, record("c", "Préss", 35, "kg")]);
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({ weight: 40, reps: 8 });
+  });
+
   it("ordena los récords por el peso real y los muestra en su unidad", () => {
     const records = computePersonalRecords([record("a", "Remo", 100, "lb"), record("b", "Sentadilla", 50, "kg")]);
     expect(records.map((r) => [r.exerciseName, r.weight, r.weightUnit])).toEqual([

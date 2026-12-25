@@ -1,17 +1,25 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import RoutineCompleteCelebrate from "../components/routine/RoutineCompleteCelebrate";
+import PersonalRecordToast from "../components/routine/PersonalRecordToast";
+import type { PersonalRecordHit } from "../utils/exerciseHistory";
 import { RoutineDayCompleteContext, type RoutineDayCompletePayload } from "./RoutineDayCompleteContext";
 
 export function RoutineDayCompleteProvider({ children }: { children: ReactNode }) {
   const [celebration, setCelebration] = useState<RoutineDayCompletePayload | null>(null);
+  const [record, setRecord] = useState<PersonalRecordHit | null>(null);
 
   const notifyDayComplete = useCallback((payload: RoutineDayCompletePayload) => {
     setCelebration(payload);
   }, []);
 
-  const dismiss = useCallback(() => setCelebration(null), []);
+  const notifyPersonalRecord = useCallback((hit: PersonalRecordHit) => {
+    setRecord(hit);
+  }, []);
 
-  const value = useMemo(() => ({ notifyDayComplete }), [notifyDayComplete]);
+  const dismiss = useCallback(() => setCelebration(null), []);
+  const dismissRecord = useCallback(() => setRecord(null), []);
+
+  const value = useMemo(() => ({ notifyDayComplete, notifyPersonalRecord }), [notifyDayComplete, notifyPersonalRecord]);
 
   return (
     <RoutineDayCompleteContext.Provider value={value}>
@@ -23,6 +31,7 @@ export function RoutineDayCompleteProvider({ children }: { children: ReactNode }
           onDismiss={dismiss}
         />
       ) : null}
+      {record ? <PersonalRecordToast record={record} onDismiss={dismissRecord} /> : null}
     </RoutineDayCompleteContext.Provider>
   );
 }
