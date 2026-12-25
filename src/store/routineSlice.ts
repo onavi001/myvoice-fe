@@ -4,7 +4,7 @@
  * - routineContentThunks: días, ejercicios y videos.
  * - routineAiThunks: generación con IA (borradores).
  */
-import { createSlice, isRejected, type PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, isFulfilled, isRejected, type PayloadAction } from "@reduxjs/toolkit";
 import type { RoutineData } from "../models/Routine";
 import { setAsyncFailed, setAsyncLoading, setAsyncSucceeded } from "./asyncState";
 import { markAssignmentSeen } from "./coach/athleteCoachThunks";
@@ -19,11 +19,13 @@ import {
   updateRoutine,
 } from "./routine/routineThunks";
 import {
+  applyDayAdjustment,
   createDay,
   createExercise,
   deleteDay,
   deleteExercise,
   generateExerciseVideos,
+  restoreDayAdjustment,
   setExerciseVideos,
   updateDay,
   updateExercise,
@@ -252,6 +254,14 @@ const routineSlice = createSlice({
         if (routine) routine.assignmentSeenAt = new Date().toISOString();
       })
       // Un CRUD fallido marca el estado como "failed"; el resto de errores solo se muestran.
+      // El backend devuelve el día completo con los ejercicios ajustados o restaurados. Sus errores los muestra
+      // la tarjeta del ajuste, no el aviso general de la rutina.
+      .addMatcher(isFulfilled(applyDayAdjustment, restoreDayAdjustment), (state, action) => {
+        const routine = findRoutine(state, action.payload.routineId);
+        if (!routine) return;
+        const index = routine.days.findIndex((d) => toId(d._id) === toId(action.payload.dayId));
+        if (index !== -1) routine.days[index] = action.payload.day;
+      })
       .addMatcher(isRejected(createRoutine, updateRoutine, deleteRoutine), (state) => {
         state.status = "failed";
       })

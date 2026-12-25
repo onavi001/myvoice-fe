@@ -1,9 +1,10 @@
-export type UsageFeature = "aiGenerate" | "aiImport" | "aiRegenerateExercise";
+export type UsageFeature = "aiGenerate" | "aiImport" | "aiRegenerateExercise" | "aiAdjustSession";
 
 const LIMITS: Record<UsageFeature, number> = {
   aiGenerate: 5,
   aiImport: 3,
   aiRegenerateExercise: 15,
+  aiAdjustSession: 10,
 };
 
 const PRO_KEY = "mv_pro_enabled";
@@ -72,6 +73,7 @@ export function freemiumBlockedMessage(feature: UsageFeature): string {
     aiGenerate: "generar rutinas con IA",
     aiImport: "importar rutinas con IA",
     aiRegenerateExercise: "regenerar ejercicios con IA",
+    aiAdjustSession: "ajustar sesiones con IA",
   };
   return `Límite mensual gratis alcanzado para ${labels[feature]} (${LIMITS[feature]}/mes). My Voice Pro próximamente sin límites.`;
 }
