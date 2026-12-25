@@ -11,6 +11,12 @@ vi.mock("../utils/apiClient", () => ({
   setUnauthorizedHandler: () => {},
 }));
 vi.mock("../components/ads/WebAdBanner", () => ({ default: () => null }));
+const speak = vi.fn();
+vi.mock("../utils/voiceCoach", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../utils/voiceCoach")>()),
+  speak: (...args: unknown[]) => speak(...args),
+  isVoiceAvailable: () => true,
+}));
 
 const { setupStore } = await import("../store");
 const { default: RoutinePage } = await import("./Routine");
@@ -194,6 +200,30 @@ describe("modo entrenamiento", () => {
     expect(dialog.queryByRole("button", { name: "Marcar como hecho" })).toBeNull();
     await userEvent.click(dialog.getByRole("button", { name: "Salir" }));
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("Happy presenta el día, anuncia el siguiente ejercicio y se puede silenciar", async () => {
+    speak.mockClear();
+    fakeBackend();
+    renderRoutine();
+    await userEvent.click(await screen.findByRole("button", { name: /Empezar entrenamiento/ }));
+    const dialog = within(screen.getByRole("dialog", { name: "Lunes" }));
+    expect(speak).toHaveBeenCalledWith(
+      "Empezamos Lunes. Primer ejercicio: Press banca, 4 series de 8 repeticiones con 60 kilos.",
+      { interrupt: true }
+    );
+
+    await userEvent.click(dialog.getByRole("button", { name: "Marcar como hecho" }));
+    await dialog.findByText(/Ejercicio 2\/2 · 1 hechos/);
+    expect(speak.mock.calls.map(([text]) => text)).toContain(
+      "Siguiente: Fondos, 4 series de 8 repeticiones con 60 kilos."
+    );
+
+    const toggle = dialog.getByRole("button", { name: /Voz de Happy activada/ });
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    await userEvent.click(toggle);
+    expect(dialog.getByRole("button", { name: /Voz de Happy silenciada/ }).getAttribute("aria-pressed")).toBe("false");
+    expect(localStorage.getItem("mv_voice_coach")).toBe("off");
   });
 
   it("si marcar falla, lo avisa dentro del modo entrenamiento", async () => {

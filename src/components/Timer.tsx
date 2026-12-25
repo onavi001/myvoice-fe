@@ -5,10 +5,14 @@ import { playTimerCue, primeTimerAudio } from "../utils/shortBeep";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useWakeLock } from "../hooks/useWakeLock";
 import HappyCoach from "./mascot/HappyCoach";
+import VoiceToggle from "./training/VoiceToggle";
+import { restLine, setStartLine, speak, stopSpeaking } from "../utils/voiceCoach";
 
 const PREP_SECONDS = 10;
 /** Pitido cada segundo en los últimos N s (prep, serie, descanso). */
 const FINAL_SECONDS_BEEP = 5;
+/** Happy avisa cuando quedan estos segundos de descanso (solo en descansos largos). */
+const REST_HEADS_UP_SECONDS = 10;
 /** Igual que el servidor. Un número mal escrito (100000) no debe construir millones de fases y colgar la app. */
 const MAX_SETS = 100;
 
@@ -55,6 +59,8 @@ interface TimerProps {
   onComplete: () => void;
   onStop: () => void;
   isActive: boolean;
+  /** Lo que dice Happy al empezar, por ejemplo «Press banca, 4 series de 10 repeticiones.». */
+  announcement?: string;
 }
 
 export default function Timer({
@@ -64,6 +70,7 @@ export default function Timer({
   onComplete,
   onStop,
   isActive,
+  announcement,
 }: TimerProps) {
   const [timer, setTimer] = useState<number | null>(null);
   const [totalTime, setTotalTime] = useState<number | null>(null);
@@ -127,6 +134,7 @@ export default function Timer({
       setTotalTime(null);
       playTimerCue("set-complete");
       playTimerCue("workout-complete");
+      speak("¡Ejercicio terminado! Buen trabajo.", { interrupt: true });
       setAlertMessage("¡Ejercicio terminado!");
       setShowCongrats(true);
       completeTimeoutRef.current = setTimeout(() => {
@@ -154,8 +162,21 @@ export default function Timer({
         setCurrentSet(segment.set);
         setTotalTime(segment.seconds);
         setAlertMessage(segment.phase === "prep" ? `Empieza en ${segment.seconds}s` : null);
+        // Tras un salto de segundo plano solo se anuncia la fase actual.
+        if (segment.phase === "prep") speak(`Prepárate. ${announcement ?? ""}`, { interrupt: true });
+        else if (segment.phase === "work") speak(setStartLine(segment.set, sets), { interrupt: true });
+        else speak(restLine(segment.seconds, segment.set, sets), { interrupt: true });
       }
       setTimer(remaining);
+      if (
+        segment.phase === "rest" &&
+        remaining === REST_HEADS_UP_SECONDS &&
+        segment.seconds >= REST_HEADS_UP_SECONDS * 2 &&
+        last?.index === index &&
+        last.remaining === remaining + 1
+      ) {
+        speak(`${REST_HEADS_UP_SECONDS} segundos.`);
+      }
 
       if (remaining > FINAL_SECONDS_BEEP) return;
       setAlertMessage(
@@ -186,6 +207,7 @@ export default function Timer({
   }, [isActive, sets, restTime, perSetSeconds]);
 
   const handleStop = () => {
+    stopSpeaking();
     resetUi();
     onStop();
   };
@@ -260,14 +282,17 @@ export default function Timer({
             />
           </div>
         )}
-        <button
-          type="button"
-          onClick={handleStop}
-          className="mt-6 flex items-center mx-auto bg-[#EF5350] text-white rounded-full px-4 py-2 text-lg hover:bg-[#D32F2F] min-h-12 touch-manipulation"
-        >
-          <span>Detener</span>
-          <StopCircleIcon className="w-6 h-6 ml-2" />
-        </button>
+        <div className="mt-6 flex items-center justify-center gap-3">
+          <VoiceToggle />
+          <button
+            type="button"
+            onClick={handleStop}
+            className="flex items-center bg-[#EF5350] text-white rounded-full px-4 py-2 text-lg hover:bg-[#D32F2F] min-h-12 touch-manipulation"
+          >
+            <span>Detener</span>
+            <StopCircleIcon className="w-6 h-6 ml-2" />
+          </button>
+        </div>
       </div>
     </div>
   );
