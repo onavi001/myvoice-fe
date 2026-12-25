@@ -19,6 +19,7 @@ import { useProgressionSuggestion } from "../../hooks/useProgressionSuggestion";
 import ProgressionHint from "./ProgressionHint";
 import { primeTimerAudio } from "../../utils/shortBeep";
 import { TEXT_LIMITS } from "../../utils/textLimits";
+import { describeExerciseForSpeech } from "../../utils/voiceCoach";
 
 export default function ExerciseCard({
   exercise,
@@ -410,6 +411,7 @@ export default function ExerciseCard({
           sets={Number(currentExercise.sets)}
           restTime={parseRestSeconds(currentExercise.rest) ?? 0}
           setDurationSeconds={setDurationSeconds}
+          announcement={describeExerciseForSpeech(currentExercise)}
           onComplete={handleTimerComplete}
           onStop={handleTimerStop}
           isActive={isTimerActive}

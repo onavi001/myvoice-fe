@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../store";
 import { clearRoutineError } from "../../store/routineSlice";
@@ -9,6 +9,8 @@ import Button from "../Button";
 import useExerciseActions from "../../hooks/useExerciseActions";
 import { useEscapeKey } from "../../hooks/useEscapeKey";
 import { useWakeLock } from "../../hooks/useWakeLock";
+import VoiceToggle from "../training/VoiceToggle";
+import { describeExerciseForSpeech, speak, stopSpeaking } from "../../utils/voiceCoach";
 
 type DayExercise = RoutineData["days"][number]["exercises"][number];
 
@@ -46,6 +48,16 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
   useWakeLock(true);
 
   const current = exercises[index];
+
+  // Al abrir, Happy presenta el día y el primer ejercicio pendiente; al salir se calla.
+  const introExercise = useRef(current);
+  useEffect(() => {
+    const first = introExercise.current;
+    if (first) {
+      speak(`Empezamos ${day.dayName}. Primer ejercicio: ${describeExerciseForSpeech(first)}`, { interrupt: true });
+    }
+    return () => stopSpeaking();
+  }, [day.dayName]);
   const completedCount = exercises.filter((e) => e.completed).length;
   const pct = exercises.length ? Math.round((completedCount / exercises.length) * 100) : 0;
 
@@ -68,6 +80,9 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
       if (next !== null) {
         setIndex(next);
         setAdvanceMessage(`«${current.name}» hecho. Sigue con «${exercises[next].name}».`);
+        speak(`Siguiente: ${describeExerciseForSpeech(exercises[next])}`);
+      } else {
+        speak("¡Terminaste el día! Excelente trabajo.");
       }
     } catch {
       // El motivo queda en el estado de rutinas y se muestra abajo; antes la promesa rechazada no se atendía.
@@ -112,14 +127,17 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
             Ejercicio {index + 1}/{exercises.length} · {completedCount} hechos · {pct}%
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="p-2 rounded-xl bg-[#252525] border border-[#3C3C3C] touch-manipulation"
-          aria-label="Salir"
-        >
-          <XMarkIcon className="w-6 h-6" />
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <VoiceToggle />
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-2 rounded-xl bg-[#252525] border border-[#3C3C3C] touch-manipulation"
+            aria-label="Salir"
+          >
+            <XMarkIcon className="w-6 h-6" />
+          </button>
+        </div>
       </header>
 
       <main className="flex-1 overflow-y-auto p-4 pb-28">

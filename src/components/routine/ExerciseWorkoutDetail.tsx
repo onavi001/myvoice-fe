@@ -18,6 +18,7 @@ import { useProgressionSuggestion } from "../../hooks/useProgressionSuggestion";
 import ProgressionHint from "./ProgressionHint";
 import { primeTimerAudio } from "../../utils/shortBeep";
 import { TEXT_LIMITS } from "../../utils/textLimits";
+import { describeExerciseForSpeech } from "../../utils/voiceCoach";
 
 type Props = {
   exercise: IExercise;
@@ -383,6 +384,7 @@ export default function ExerciseWorkoutDetail({
           sets={Number(currentExercise.sets)}
           restTime={parseRestSeconds(currentExercise.rest) ?? 0}
           setDurationSeconds={setDurationSeconds}
+          announcement={describeExerciseForSpeech(currentExercise)}
           isActive={isTimerActive}
           onComplete={() => setIsTimerActive(false)}
           onStop={() => setIsTimerActive(false)}

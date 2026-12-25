@@ -7,6 +7,14 @@ vi.mock("../utils/shortBeep", () => ({
   primeTimerAudio: () => Promise.resolve(),
 }));
 vi.mock("./mascot/HappyCoach", () => ({ default: () => <p>¡Bien hecho!</p> }));
+const speak = vi.fn();
+const stopSpeaking = vi.fn();
+vi.mock("../utils/voiceCoach", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../utils/voiceCoach")>()),
+  speak: (...args: unknown[]) => speak(...args),
+  stopSpeaking: () => stopSpeaking(),
+  isVoiceAvailable: () => true,
+}));
 
 const { default: Timer } = await import("./Timer");
 
@@ -31,6 +39,8 @@ describe("Timer", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     playTimerCue.mockClear();
+    speak.mockClear();
+    stopSpeaking.mockClear();
   });
   afterEach(() => {
     cleanup();
@@ -141,5 +151,39 @@ describe("Timer", () => {
     expect(onStop).toHaveBeenCalledTimes(1);
     act(() => vi.advanceTimersByTime(5 * 60_000));
     expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it("Happy anuncia el ejercicio, cada serie, los descansos y el final", () => {
+    render(
+      <Timer
+        {...props}
+        announcement="Press banca, 2 series de 10 repeticiones."
+        isActive
+        onComplete={vi.fn()}
+        onStop={vi.fn()}
+      />
+    );
+    const lines = () => speak.mock.calls.map(([text]) => text as string);
+    const lastLine = () => lines()[lines().length - 1];
+    expect(lines()).toEqual(["Prepárate. Press banca, 2 series de 10 repeticiones."]);
+
+    act(() => vi.advanceTimersByTime(10_000));
+    expect(lastLine()).toBe("¡Vamos! Serie 1 de 2.");
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(lastLine()).toBe("Descanso. 30 segundos. Luego, la última serie.");
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(lastLine()).toBe("10 segundos.");
+    act(() => vi.advanceTimersByTime(10_000));
+    expect(lastLine()).toBe("¡Última serie! ¡Vamos!");
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(lastLine()).toBe("¡Ejercicio terminado! Buen trabajo.");
+    // Los cambios de fase cortan la frase anterior; el aviso de 10 s no.
+    expect(speak.mock.calls.filter(([, options]) => options?.interrupt)).toHaveLength(5);
+  });
+
+  it("Detener también calla la voz", () => {
+    renderTimer();
+    act(() => screen.getByRole("button", { name: /Detener/ }).click());
+    expect(stopSpeaking).toHaveBeenCalled();
   });
 });
