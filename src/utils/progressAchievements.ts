@@ -17,6 +17,7 @@ import {
   computePlanStreakFromProgress,
 } from "./progressSessions";
 import { loadPlanStreakState } from "./planStreak";
+import { countPersonalRecords } from "./exerciseHistory";
 
 export type AchievementTier = "starter" | "bronze" | "silver" | "gold" | "platinum";
 
@@ -29,6 +30,8 @@ export type AchievementStats = {
   maxWeekStreak: number;
   maxDayStreak: number;
   maxPlanStreak: number;
+  /** Veces que un ejercicio superó su mejor marca anterior (peso, reps o tiempo). */
+  personalRecords: number;
   hasAnyRoutine: boolean;
   hasAiRoutine: boolean;
 };
@@ -74,6 +77,13 @@ const ACHIEVEMENT_DEFS: AchievementDef[] = [
     description: "Registraste tu primer ejercicio",
     tier: "bronze",
     isUnlocked: (s) => s.totalTrainingDays >= 1,
+  },
+  {
+    id: "first_pr",
+    title: "Primer récord",
+    description: "Superaste tu mejor marca en un ejercicio",
+    tier: "bronze",
+    isUnlocked: (s) => s.personalRecords >= 1,
   },
   {
     id: "first_perfect_week",
@@ -137,6 +147,13 @@ const ACHIEVEMENT_DEFS: AchievementDef[] = [
     description: "4 semanas completando todo tu plan",
     tier: "gold",
     isUnlocked: (s) => s.perfectWeeksCount >= 4,
+  },
+  {
+    id: "prs_10",
+    title: "10 récords",
+    description: "Superaste tu mejor marca 10 veces",
+    tier: "gold",
+    isUnlocked: (s) => s.personalRecords >= 10,
   },
   {
     id: "plan_streak_10",
@@ -296,6 +313,7 @@ export function buildAchievementStats(
     maxWeekStreak: maxWeekStreakFromDayKeys(dayKeys),
     maxDayStreak: computeMaxCalendarDayStreak([...dayKeys]),
     maxPlanStreak,
+    personalRecords: countPersonalRecords(allProgress),
     hasAnyRoutine: totalRoutines >= 1,
     hasAiRoutine: hasAiRoutineCreated(),
   };
@@ -327,6 +345,7 @@ export function buildCoachAchievementStats(
     maxWeekStreak: maxWeekStreakFromDayKeys(dayKeys),
     maxDayStreak: computeMaxCalendarDayStreak([...dayKeys]),
     maxPlanStreak,
+    personalRecords: countPersonalRecords(allProgress),
     hasAnyRoutine: routines.length >= 1,
     hasAiRoutine: false,
   };

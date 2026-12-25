@@ -7,6 +7,7 @@ import type { ProgressAchievement } from "../../utils/progressAchievements";
 import type { ConsistencyInsight } from "../../utils/consistencyInsights";
 import type { PeriodPreset, PersonalRecord, TrainingOverview } from "../../utils/progressOverview";
 import { RoutineData } from "../../models/Routine";
+import { formatWeight } from "../../utils/exerciseHistory";
 
 type Props = {
   routines: RoutineData[];
@@ -164,13 +165,13 @@ export default function ProgressOverview({
 
           {personalRecords.length > 0 && (
             <div className="rounded-xl border border-[#3C3C3C] bg-[#252525] p-3">
-              <h3 className="text-sm font-semibold text-[#E0E0E0] mb-2">Mejores marcas (peso)</h3>
+              <h3 className="text-sm font-semibold text-[#E0E0E0] mb-2">Récords personales</h3>
               <ul className="space-y-2">
                 {personalRecords.map((pr) => (
                   <li key={pr.exerciseName} className="flex items-center justify-between gap-2 text-sm min-w-0">
                     <span className="text-[#E0E0E0] truncate">{pr.exerciseName}</span>
                     <span className="text-[#34C759] font-semibold tabular-nums shrink-0">
-                      {pr.weight} {pr.weightUnit}
+                      {formatWeight(pr.weight, pr.weightUnit)} × {pr.reps}
                     </span>
                   </li>
                 ))}

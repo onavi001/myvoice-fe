@@ -28,6 +28,7 @@ describe("MedalSvg", () => {
     expect(labelOf(render("week_streak_26", "platinum").svg)).toBe("26");
     expect(labelOf(render("perfect_weeks_4", "gold").svg)).toBe("×4");
     expect(labelOf(render("plan_streak_10", "platinum").svg)).toBe("×10");
+    expect(labelOf(render("prs_10", "gold").svg)).toBe("×10");
   });
 
   it("uses a recognizable glyph for each kind of achievement", () => {
@@ -39,6 +40,8 @@ describe("MedalSvg", () => {
     expect(glyphOf(render("day_streak_7", "silver").svg)).toBe("calendar-7");
     expect(glyphOf(render("days_30", "gold").svg)).toBe("calendar-30");
     expect(glyphOf(render("plan_streak_10", "platinum").svg)).toBe("target");
+    expect(glyphOf(render("first_pr", "bronze").svg)).toBe("trophy");
+    expect(glyphOf(render("prs_10", "gold").svg)).toBe("trophy");
   });
 
   it("shows a padlock on locked medals and none on unlocked ones", () => {

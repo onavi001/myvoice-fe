@@ -16,7 +16,8 @@ import { fetchVideos } from "../utils/fetchVideos";
 import { apiClient, ApiError } from "../utils/apiClient";
 import { normalizeApiErrorMessage } from "../utils/apiErrors";
 import { calculateDayProgress, isDayFullyComplete } from "../utils/calculateProgress";
-import { useRoutineDayCompleteNotify } from "../contexts/RoutineDayCompleteContext";
+import { usePersonalRecordNotify, useRoutineDayCompleteNotify } from "../contexts/RoutineDayCompleteContext";
+import { detectPersonalRecord, type ProgressionTarget } from "../utils/exerciseHistory";
 import { SESSION_COMPLETE_THRESHOLD, updatePlanStreakOnSessionComplete } from "../utils/planStreak";
 import { AI_QUOTA_EXCEEDED, canUseFeature, markFeatureExhausted, recordFeatureUsage } from "../utils/freemium";
 import { useState } from "react";
@@ -34,6 +35,7 @@ const isBlank = (value: unknown) => typeof value === "string" && value.trim() ==
 
 export default function useExerciseActions() {
   const notifyDayComplete = useRoutineDayCompleteNotify();
+  const notifyPersonalRecord = usePersonalRecordNotify();
   const dispatch = useDispatch<AppDispatch>();
   const store = useStore<RootState>();
   const navigate = useNavigate();
@@ -150,24 +152,25 @@ export default function useExerciseActions() {
       ).unwrap();
 
       if (markingComplete) {
-        const progressResult = await dispatch(
-          addProgress({
-            sets: currentExercise.sets,
-            reps: currentExercise.reps,
-            repsUnit: currentExercise.repsUnit,
-            weightUnit: currentExercise.weightUnit,
-            weight: currentExercise.weight,
-            completed: true,
-            notes: currentExercise.notes || "",
-            routineId: routineId,
-            routineName: routine.name,
-            dayId: day._id,
-            dayName: day.dayName,
-            exerciseId: currentExercise._id,
-            exerciseName: currentExercise.name,
-            date: new Date(),
-          })
-        );
+        const entry = {
+          sets: currentExercise.sets,
+          reps: currentExercise.reps,
+          repsUnit: currentExercise.repsUnit,
+          weightUnit: currentExercise.weightUnit,
+          weight: currentExercise.weight,
+          completed: true,
+          notes: currentExercise.notes || "",
+          routineId: routineId,
+          routineName: routine.name,
+          dayId: day._id,
+          dayName: day.dayName,
+          exerciseId: currentExercise._id,
+          exerciseName: currentExercise.name,
+          date: new Date(),
+        };
+        // Se compara con el historial anterior a esta entrada.
+        const record = detectPersonalRecord(store.getState().progress.progress, entry);
+        const progressResult = await dispatch(addProgress(entry));
         if (addProgress.rejected.match(progressResult)) {
           // Sin la entrada de progreso, el ejercicio marcado no contaría en el historial y volver a tocarlo lo
           // desmarcaría. Se deshace la marca para que el usuario pueda reintentar.
@@ -179,6 +182,8 @@ export default function useExerciseActions() {
           dispatch(setRoutineError(message));
           throw { message, status } satisfies ThunkError;
         }
+
+        if (record) notifyPersonalRecord?.(record);
 
         const freshRoutine = store.getState().routine.routines.find((r) => r._id.toString() === routineId);
         const freshDay = freshRoutine?.days.find((d) => d._id.toString() === dayId);
@@ -195,6 +200,29 @@ export default function useExerciseActions() {
     } catch (err) {
       const error = err as ThunkError;
       if (error.message === "Unauthorized" && error.status === 401) navigate("/login");
+      throw err;
+    }
+  };
+
+  /** Aplica la meta sugerida al ejercicio. No crea una entrada de progreso: aún no se ha entrenado. */
+  const handleApplyProgression = async (
+    routineId: string,
+    dayId: string,
+    exerciseId: string,
+    target: ProgressionTarget
+  ) => {
+    try {
+      await dispatch(
+        updateExercise({
+          routineId,
+          dayId,
+          exerciseId,
+          exerciseData: { sets: target.sets, reps: target.reps, weight: target.weight },
+        })
+      ).unwrap();
+    } catch (err) {
+      const error = err as ThunkError;
+      if (error.status === 401) navigate("/login");
       throw err;
     }
   };
@@ -357,6 +385,7 @@ export default function useExerciseActions() {
     loadingVideos,
     handleSave,
     handleToggleCompleted,
+    handleApplyProgression,
     handleNewExercise,
     handleSelectExercise,
     handleFetchVideos,

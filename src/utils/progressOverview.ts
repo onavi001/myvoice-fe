@@ -3,6 +3,7 @@ import { RoutineData } from "../models/Routine";
 import { calculateWeekProgress } from "./calculateProgress";
 import { weightInKg } from "./weightUnits";
 import { computeActivityStreaks, countWeeklyPlanSessions, getNextPlannedDayLabel } from "./planStreak";
+import { normalizeExerciseName } from "./exerciseSuggestions";
 import {
   filterProgressForRoutine,
   normalizeId,
@@ -18,6 +19,8 @@ export type PersonalRecord = {
   exerciseName: string;
   weight: number;
   weightUnit: string;
+  /** Reps de la entrada con la mejor marca. */
+  reps: number;
   date: Date;
 };
 
@@ -127,11 +130,15 @@ export function computePersonalRecords(progress: ProgressData[], routineId?: str
   const bestByExercise = new Map<string, ProgressData>();
   for (const entry of scoped) {
     if (entry.weight <= 0 || entry.repsUnit === "seconds") continue;
-    const key = entry.exerciseName.trim();
+    // "Press banca" y "press bánca" son el mismo ejercicio.
+    const key = normalizeExerciseName(entry.exerciseName);
     if (!key) continue;
     const prev = bestByExercise.get(key);
-    // Se compara el peso real: un registro en lb y otro en kg no se comparan por el número.
-    if (!prev || weightInKg(entry.weight, entry.weightUnit) > weightInKg(prev.weight, prev.weightUnit)) {
+    // Se compara el peso real: un registro en lb y otro en kg no se comparan por el número. Con el mismo peso
+    // gana la entrada con más reps.
+    const kg = weightInKg(entry.weight, entry.weightUnit);
+    const prevKg = prev ? weightInKg(prev.weight, prev.weightUnit) : -1;
+    if (!prev || kg > prevKg + 0.01 || (Math.abs(kg - prevKg) <= 0.01 && entry.reps > prev.reps)) {
       bestByExercise.set(key, entry);
     }
   }
@@ -142,6 +149,7 @@ export function computePersonalRecords(progress: ProgressData[], routineId?: str
       exerciseName: entry.exerciseName,
       weight: entry.weight,
       weightUnit: entry.weightUnit,
+      reps: entry.reps,
       date: new Date(entry.date),
     }));
 }
