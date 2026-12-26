@@ -155,3 +155,10 @@ describe("ExerciseList", () => {
     expect(screen.getByRole("dialog", { name: "Activación muscular" })).toBeTruthy();
   });
 });
+
+describe("felicitación de rutina", () => {
+  it("invita a alguien a entrenar contigo", () => {
+    render(<RoutineCompleteCelebrate dayName="Lunes" exerciseCount={3} onDismiss={() => {}} />);
+    expect(screen.getByRole("button", { name: "Invitar a alguien a entrenar conmigo" })).toBeTruthy();
+  });
+});

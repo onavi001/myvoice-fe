@@ -152,6 +152,20 @@ export function describeExerciseForSpeech(exercise: SpeakableExercise): string {
   return `${name}, ${setsText} de ${repsText}${weightText}.`;
 }
 
+const MAX_CUE_LENGTH = 160;
+
+/**
+ * La primera frase del primer consejo como «Clave: …», para quien empieza y no sabe cómo se hace. Vacío si no hay
+ * consejo o si es demasiado largo para decirlo en mitad del entreno.
+ */
+export function techniqueCueForSpeech(exercise: { tips?: string[] }): string {
+  const tip = (exercise.tips?.[0] ?? "").trim();
+  if (!tip) return "";
+  const sentence = (tip.match(/^[^.!?]*[.!?]?/)?.[0] ?? tip).trim().replace(/[.!?]?$/, ".");
+  if (sentence.length > MAX_CUE_LENGTH) return "";
+  return `Clave: ${sentence.charAt(0).toLocaleLowerCase("es")}${sentence.slice(1)}`;
+}
+
 /** Convierte «42,5 kg × 10» o «50 s» en algo que se entienda al oído. */
 function speakableValue(value: string): string {
   return value

@@ -10,7 +10,7 @@ import useExerciseActions from "../../hooks/useExerciseActions";
 import { useEscapeKey } from "../../hooks/useEscapeKey";
 import { useWakeLock } from "../../hooks/useWakeLock";
 import VoiceToggle from "../training/VoiceToggle";
-import { describeExerciseForSpeech, speak, stopSpeaking } from "../../utils/voiceCoach";
+import { describeExerciseForSpeech, speak, stopSpeaking, techniqueCueForSpeech } from "../../utils/voiceCoach";
 
 type DayExercise = RoutineData["days"][number]["exercises"][number];
 
@@ -30,6 +30,12 @@ type Props = {
   /** Vista simple: solo peso, notas, video y temporizador. */
   simple?: boolean;
 };
+
+/** Qué es el ejercicio y, si trae consejo, la clave de técnica. */
+function announceExercise(exercise: Parameters<typeof describeExerciseForSpeech>[0] & { tips?: string[] }): string {
+  const cue = techniqueCueForSpeech(exercise);
+  return cue ? `${describeExerciseForSpeech(exercise)} ${cue}` : describeExerciseForSpeech(exercise);
+}
 
 export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateExercise, simple = false }: Props) {
   const routineId = routine._id.toString();
@@ -54,7 +60,7 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
   useEffect(() => {
     const first = introExercise.current;
     if (first) {
-      speak(`Empezamos ${day.dayName}. Primer ejercicio: ${describeExerciseForSpeech(first)}`, { interrupt: true });
+      speak(`Empezamos ${day.dayName}. Primer ejercicio: ${announceExercise(first)}`, { interrupt: true });
     }
     return () => stopSpeaking();
   }, [day.dayName]);
@@ -80,7 +86,7 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
       if (next !== null) {
         setIndex(next);
         setAdvanceMessage(`«${current.name}» hecho. Sigue con «${exercises[next].name}».`);
-        speak(`Siguiente: ${describeExerciseForSpeech(exercises[next])}`);
+        speak(`Siguiente: ${announceExercise(exercises[next])}`);
       } else {
         speak("¡Terminaste el día! Excelente trabajo.");
       }
