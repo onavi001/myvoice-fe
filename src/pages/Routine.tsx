@@ -193,6 +193,7 @@ export default function RoutinePage() {
           ) : (
             <TodayWorkoutBanner
               routine={selectedRoutine}
+              selectedDayId={selectedDayId}
               onSelectSuggestedDay={(day) => {
                 setSelectedDay(day);
                 setSelectedDayId(day._id.toString());
@@ -200,12 +201,7 @@ export default function RoutinePage() {
               onStartWorkout={() => setWorkoutModeOpen(true)}
             />
           )}
-          {!simple && (
-            <>
-              <RoutineExportActions routine={selectedRoutine} />
-              <RoutineProgressSummary routine={selectedRoutine} day={selectedDay} dayId={selectedDayId} />
-            </>
-          )}
+          {!simple && <RoutineProgressSummary routine={selectedRoutine} day={selectedDay} dayId={selectedDayId} />}
           {selectedDay && selectedDayId && (
             <AdjustSessionCard routine={selectedRoutine} day={selectedDay} dayId={selectedDayId} />
           )}
@@ -222,6 +218,8 @@ export default function RoutinePage() {
               await onGenerateExercise(rid, did, eid);
             }}
           />
+          {/* Exportar se usa poco: va después de los ejercicios para que lo primero sea qué entrenar. */}
+          {!simple && <RoutineExportActions routine={selectedRoutine} />}
           {currentUserId && String(selectedRoutine.userId) === currentUserId && (
             <ShareRoutineCard
               routineId={selectedRoutine._id.toString()}

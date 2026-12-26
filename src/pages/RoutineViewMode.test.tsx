@@ -176,7 +176,10 @@ describe("vista de Mi rutina", () => {
     await screen.findByText("Press banca");
     await userEvent.click(viewButton("Completa"));
     expect(viewButton("Completa").getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("button", { name: "Descargar rutina en PDF" })).toBeTruthy();
+    const pdf = screen.getByRole("button", { name: "Descargar rutina en PDF" });
+    // Exportar va después de los ejercicios: lo primero que se ve es qué entrenar.
+    const firstExercise = screen.getByRole("button", { name: /^Press banca/ });
+    expect(firstExercise.compareDocumentPosition(pdf) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole("region", { name: "Resumen de progreso" })).toBeTruthy();
     expect(screen.getByText("Bici 5 min")).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Press banca/ }).textContent).not.toContain("Toca ahora");
