@@ -3,6 +3,10 @@ import { createDay, createRoutine, deleteRoutine } from "../store/routineSlice";
 import type { IRoutine, RoutineData } from "../models/Routine";
 import { validateAndAdjustDay } from "./routineAiDraft";
 
+/** El plan de inicio se guarda marcado como tal para poder subir de etapa después. */
+export const starterFlag = (routine: Pick<RoutineData, "starterPlan">) =>
+  routine.starterPlan ? { starterPlan: true } : {};
+
 export type PersistResult = { routineId: string; daysSaved: number; totalDays: number };
 
 /**
@@ -16,7 +20,7 @@ export async function persistRoutineDraft(
   notes = ""
 ): Promise<PersistResult> {
   const created = await dispatch(
-    createRoutine({ name: routine.name.trim(), days: [], notes } as unknown as IRoutine)
+    createRoutine({ name: routine.name.trim(), days: [], notes, ...starterFlag(routine) } as unknown as IRoutine)
   ).unwrap();
   const routineId = created._id.toString();
   const totalDays = routine.days.length;
