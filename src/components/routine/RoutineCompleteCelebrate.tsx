@@ -5,6 +5,7 @@ import Button from "../Button";
 import { shareRoutineCompletion } from "../../utils/routineShare/shareRoutineCompletion";
 import { shareFeedback, type ShareFeedback } from "../../utils/shareImage/shareFeedback";
 import ShareFeedbackMessage from "../ShareFeedbackMessage";
+import InviteFriendButton from "./InviteFriendButton";
 import { useEscapeKey } from "../../hooks/useEscapeKey";
 
 type Props = {
@@ -82,6 +83,8 @@ export default function RoutineCompleteCelebrate({ dayName, exerciseCount, onDis
             Historia, publicación, estado o mensaje · incluye a Happy en la imagen
           </p>
           <ShareFeedbackMessage feedback={feedback} />
+
+          <InviteFriendButton />
 
           <Button type="button" variant="outline" onClick={onDismiss} className="w-full min-h-11 rounded-xl text-sm">
             Continuar

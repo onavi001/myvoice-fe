@@ -50,7 +50,13 @@ const ROUTINE = {
       musclesWorked: ["Pecho"],
       warmupOptions: [],
       explanation: "",
-      exercises: [exercise("e1", "Press banca"), exercise("e2", "Fondos")],
+      exercises: [
+        exercise("e1", "Press banca"),
+        {
+          ...exercise("e2", "Fondos"),
+          tips: ["Baja doblando los codos hacia atrás. Con las rodillas dobladas es más fácil."],
+        },
+      ],
     },
   ],
   createdAt: "",
@@ -216,7 +222,7 @@ describe("modo entrenamiento", () => {
     await userEvent.click(dialog.getByRole("button", { name: "Marcar como hecho" }));
     await dialog.findByText(/Ejercicio 2\/2 · 1 hechos/);
     expect(speak.mock.calls.map(([text]) => text)).toContain(
-      "Siguiente: Fondos, 4 series de 8 repeticiones con 60 kilos."
+      "Siguiente: Fondos, 4 series de 8 repeticiones con 60 kilos. Clave: baja doblando los codos hacia atrás."
     );
 
     const toggle = dialog.getByRole("button", { name: /Voz de Happy activada/ });

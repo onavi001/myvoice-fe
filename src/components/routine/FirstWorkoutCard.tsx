@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { PlayIcon } from "@heroicons/react/24/outline";
 import Button from "../Button";
 import HappyCoach from "../mascot/HappyCoach";
+import FirstDayGuide from "./FirstDayGuide";
 import type { RoutineData } from "../../models/Routine";
 import { FIRST_WORKOUT_REMINDER_HOUR, scheduleFirstWorkoutReminder } from "../../utils/firstWorkoutReminder";
 import { requestNudgePermission } from "../../utils/firstWeekNudges";
@@ -49,6 +50,8 @@ export default function FirstWorkoutCard({ day, onStart, onDismiss }: Props) {
           </p>
         </div>
       </div>
+
+      <FirstDayGuide />
 
       {result ? (
         <div className="mt-3 space-y-2">

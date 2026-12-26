@@ -113,6 +113,21 @@ describe("primer entrenamiento", () => {
     expect(await screen.findByRole("dialog")).toBeTruthy();
   });
 
+  it("ofrece una guía corta para el primer día, que se abre y se cierra", async () => {
+    renderRoutine({ firstWorkout: true });
+    const toggle = screen.getByRole("button", { name: "¿Primera vez entrenando? Lee esto (1 min)" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("list", { name: "Tu primer día" })).toBeNull();
+    await userEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    const guide = screen.getByRole("list", { name: "Tu primer día" });
+    expect(guide.textContent).toMatch(/Calienta/);
+    expect(guide.textContent).toMatch(/te sobren 2 o 3 repeticiones/);
+    expect(guide.textContent).toMatch(/dolor/);
+    await userEvent.click(toggle);
+    expect(screen.queryByRole("list", { name: "Tu primer día" })).toBeNull();
+  });
+
   it("sin venir de guardar la rutina no aparece", () => {
     renderRoutine(null);
     expect(screen.queryByRole("region", { name: "¡Tu rutina está lista!" })).toBeNull();

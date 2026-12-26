@@ -62,6 +62,24 @@ describe("voice lines", () => {
     ).toBe("Curl, 1 serie de 12 repeticiones con 20 libras.");
   });
 
+  it("says the first technique tip as a short cue", () => {
+    expect(
+      voice.techniqueCueForSpeech({
+        tips: ["Baja como si te sentaras en una silla, con los talones apoyados y el pecho alto."],
+      })
+    ).toBe("Clave: baja como si te sentaras en una silla, con los talones apoyados y el pecho alto.");
+    // Solo la primera frase: al oído, una idea por ejercicio.
+    expect(
+      voice.techniqueCueForSpeech({ tips: ["Espalda alta en el banco; sube apretando. Empieza con la barra sola."] })
+    ).toBe("Clave: espalda alta en el banco; sube apretando.");
+    expect(voice.techniqueCueForSpeech({ tips: ["Codos pegados"] })).toBe("Clave: codos pegados.");
+    expect(voice.techniqueCueForSpeech({ tips: [] })).toBe("");
+    expect(voice.techniqueCueForSpeech({})).toBe("");
+    expect(voice.techniqueCueForSpeech({ tips: ["   "] })).toBe("");
+    // Un consejo muy largo no se lee entero en mitad del entreno.
+    expect(voice.techniqueCueForSpeech({ tips: [`${"palabra ".repeat(40)}final.`] })).toBe("");
+  });
+
   it("makes record values speakable", () => {
     expect(
       voice.recordLine({ kind: "weight", exerciseName: "Sentadilla", value: "60 kg × 8", previous: "57,5 kg" })
