@@ -25,8 +25,9 @@ type GenerateError = { message: string; limitReached: boolean };
 const TRIAL_LIMIT_CODES = new Set(["TRIAL_LIMIT_EXCEEDED", "TRIAL_UNAVAILABLE"]);
 
 /**
- * Probar antes de registrarse: 4 preguntas, la IA arma la rutina sin cuenta y, si le gusta,
- * crea la cuenta para guardarla. Con sesión abierta se guarda directamente.
+ * Probar antes de registrarse: unas preguntas y el servidor arma la rutina sin cuenta (a quien empieza, el plan de
+ * inicio al instante; si no, la IA). Si le gusta, crea la cuenta para guardarla. Con sesión abierta se guarda
+ * directamente.
  */
 export default function TrialStart() {
   const dispatch = useDispatch<AppDispatch>();

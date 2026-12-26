@@ -16,6 +16,8 @@ export type RoutineAIFormData = {
   goal: "fuerza" | "hipertrofia" | "resistencia";
   days: number;
   equipment: "gym" | "casa" | "pesas";
+  /** Plan de inicio (principiantes): qué zona priorizar. */
+  focus: "equilibrado" | "pierna_gluteo" | "tren_superior";
   name: string;
   notes: string;
 };

@@ -34,6 +34,13 @@ export default function RoutineAIDraftSummary({ routine }: Props) {
         <p className="text-sm text-[#AAA] mt-1">
           {plural(routine.days.length, "día", "días")} · {plural(totalExercises, "ejercicio", "ejercicios")}
         </p>
+        {routine.starterPlan && (
+          <p className="mt-3 rounded-xl border border-[#34C759]/30 bg-[#34C759]/10 p-3 text-sm text-[#D1D1D1]">
+            <span className="font-semibold text-[#34C759]">Plan de inicio:</span> pensado para quien empieza, con los
+            movimientos básicos y una clave de técnica en cada ejercicio. Cuando completes las series con facilidad, la
+            app te sugerirá subir.
+          </p>
+        )}
       </div>
 
       <ol className="space-y-3">

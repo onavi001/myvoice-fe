@@ -18,6 +18,7 @@ const DEFAULT_ROUTINE_SETTINGS: Omit<RoutineAIFormData, keyof TrainingProfileFie
   goal: "hipertrofia",
   days: 3,
   equipment: "gym",
+  focus: "equilibrado",
   name: "",
   notes: "",
 };

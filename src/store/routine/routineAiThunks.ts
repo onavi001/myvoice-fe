@@ -14,6 +14,7 @@ export interface RoutineInput {
   goal: "fuerza" | "hipertrofia" | "resistencia";
   days: number;
   equipment: "gym" | "casa" | "pesas";
+  focus?: "equilibrado" | "pierna_gluteo" | "tren_superior";
   name?: string;
   notes?: string;
 }

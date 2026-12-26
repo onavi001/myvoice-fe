@@ -8,6 +8,7 @@ import { useApplyRoutineTemplate } from "../../hooks/useApplyRoutineTemplate";
 import {
   DAY_OPTIONS,
   EQUIPMENT_OPTIONS,
+  FOCUS_OPTIONS,
   GOAL_OPTIONS,
   LEVEL_OPTIONS,
   RECOMMENDED_DAYS,
@@ -15,7 +16,7 @@ import {
   type WizardOption,
 } from "../../utils/routineWizard";
 
-type ChoiceField = "goal" | "level" | "equipment";
+type ChoiceField = "goal" | "level" | "equipment" | "focus";
 
 type ChoiceStep = {
   field: ChoiceField;
@@ -29,7 +30,11 @@ const CHOICE_STEPS: ChoiceStep[] = [
   { field: "equipment", question: "¿Dónde vas a entrenar?", options: EQUIPMENT_OPTIONS },
 ];
 
-const TOTAL_STEPS = CHOICE_STEPS.length + 1;
+/** Solo a quien empieza: el plan de inicio reparte el trabajo según lo que quiera priorizar. */
+const FOCUS_STEP: ChoiceStep = { field: "focus", question: "¿Qué quieres priorizar?", options: FOCUS_OPTIONS };
+
+const choiceStepsFor = (level: RoutineAIFormData["level"]): ChoiceStep[] =>
+  level === "principiante" ? [...CHOICE_STEPS, FOCUS_STEP] : CHOICE_STEPS;
 
 function OptionButton({
   option,
@@ -91,7 +96,9 @@ export default function RoutineAIWizard({ formData, onChange, onGenerate, genera
     return <GenerationProgress messages={GENERATE_MESSAGES} />;
   }
 
-  const choiceStep = CHOICE_STEPS[step];
+  const choiceSteps = choiceStepsFor(formData.level);
+  const totalSteps = choiceSteps.length + 1;
+  const choiceStep = choiceSteps[step];
   const template = choiceStep || !allowTemplates ? null : suggestTemplate(formData);
   const busy = loadingId !== null;
 
@@ -99,10 +106,10 @@ export default function RoutineAIWizard({ formData, onChange, onGenerate, genera
     <div className="space-y-5">
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-[#34C759]">
-          Paso {step + 1} de {TOTAL_STEPS}
+          Paso {step + 1} de {totalSteps}
         </p>
         <div className="flex gap-1.5" aria-hidden>
-          {Array.from({ length: TOTAL_STEPS }, (_, i) => (
+          {Array.from({ length: totalSteps }, (_, i) => (
             <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-[#34C759]" : "bg-[#3C3C3C]"}`} />
           ))}
         </div>
@@ -199,7 +206,7 @@ export default function RoutineAIWizard({ formData, onChange, onGenerate, genera
             {showAdvanced && (
               <div id={advancedId} className="pt-3">
                 <p className="text-xs text-[#888] mb-4">
-                  Opcional: con tu altura, peso y tiempo por sesión la IA ajusta mejor las cargas.
+                  Opcional: con tu altura, peso y tiempo por sesión ajustamos mejor tu rutina.
                 </p>
                 <RoutineAIFormFields formData={formData} onChange={onChange} />
               </div>
