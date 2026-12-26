@@ -15,6 +15,7 @@ const funnel = (weeks: number) => ({
   weeks,
   totals: { registered: 40, createdRoutine: 20, trained: 10, week2Eligible: 20, returnedWeek2: 5 },
   activeLast7Days: 7,
+  starter: { plans: 20, firstWorkout: 15, threeWorkouts: 10, week2Eligible: 8, returnedWeek2: 4, leveledUp: 5 },
   cohorts: [
     { weekStart: "2026-12-07", registered: 25, createdRoutine: 12, trained: 6, week2Eligible: 20, returnedWeek2: 5 },
     { weekStart: "2026-12-14", registered: 15, createdRoutine: 8, trained: 4, week2Eligible: 0, returnedWeek2: 0 },
@@ -43,6 +44,41 @@ describe("AdminGrowthSection", () => {
     expect(screen.getByText(/7 personas entrenaron en los últimos 7 días/)).toBeTruthy();
     expect(screen.getAllByRole("row")).toHaveLength(3);
     expect(apiClient).toHaveBeenCalledWith("/api/admin/growth?weeks=8");
+  });
+
+  it("muestra el embudo del plan de inicio", async () => {
+    apiClient.mockResolvedValueOnce(funnel(8));
+    render(<AdminGrowthSection onUnauthorized={vi.fn()} />);
+
+    const steps = await screen.findByRole("list", { name: "Embudo del plan de inicio" });
+    const text = within(steps)
+      .getAllByRole("listitem")
+      .map((li) => li.textContent);
+    expect(text).toEqual([
+      expect.stringMatching(/Crearon un plan de inicio.*20.*100 %/),
+      expect.stringMatching(/Hicieron su primer entreno.*15.*75 %/),
+      expect.stringMatching(/Llegaron a 3 entrenos.*10.*50 %/),
+      expect.stringMatching(/Volvieron la 2.ª semana.*4 de 8.*50 %/),
+      expect.stringMatching(/Subieron de nivel.*5.*25 %/),
+    ]);
+  });
+
+  it("el plan de inicio se ve aunque nadie se registrara, y avisa si no hay planes", async () => {
+    apiClient.mockResolvedValueOnce({
+      ...funnel(8),
+      totals: { registered: 0, createdRoutine: 0, trained: 0, week2Eligible: 0, returnedWeek2: 0 },
+      cohorts: [],
+    });
+    render(<AdminGrowthSection onUnauthorized={vi.fn()} />);
+    expect(await screen.findByRole("list", { name: "Embudo del plan de inicio" })).toBeTruthy();
+    cleanup();
+
+    apiClient.mockResolvedValueOnce({
+      ...funnel(8),
+      starter: { plans: 0, firstWorkout: 0, threeWorkouts: 0, week2Eligible: 0, returnedWeek2: 0, leveledUp: 0 },
+    });
+    render(<AdminGrowthSection onUnauthorized={vi.fn()} />);
+    expect(await screen.findByText("Nadie creó un plan de inicio en este periodo.")).toBeTruthy();
   });
 
   it("cambia el periodo", async () => {

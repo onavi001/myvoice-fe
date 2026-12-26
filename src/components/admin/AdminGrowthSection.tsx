@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import Loader from "../Loader";
 import RetryButton from "../RetryButton";
 import Select from "../Select";
-import { fetchGrowthFunnel, type GrowthFunnel } from "../../services/growthApi";
+import { fetchGrowthFunnel, type GrowthFunnel, type StarterFunnel } from "../../services/growthApi";
 import type { ApiError } from "../../utils/apiClient";
 
 const PERIODS = [4, 8, 12, 26] as const;
@@ -34,6 +34,51 @@ function funnelSteps({ totals }: GrowthFunnel): Step[] {
       hint: "Entre el día 7 y el 14; solo quien lleva 2 semanas o más",
     },
   ];
+}
+
+function starterSteps(starter: StarterFunnel): Step[] {
+  const { plans, firstWorkout, threeWorkouts, week2Eligible, returnedWeek2, leveledUp } = starter;
+  return [
+    { label: "Crearon un plan de inicio", value: String(plans), pct: plans > 0 ? 100 : 0 },
+    { label: "Hicieron su primer entreno", value: String(firstWorkout), pct: percent(firstWorkout, plans) },
+    {
+      label: "Llegaron a 3 entrenos",
+      value: String(threeWorkouts),
+      pct: percent(threeWorkouts, plans),
+      hint: "Un entreno es un día del plan con algún ejercicio hecho",
+    },
+    {
+      label: "Volvieron la 2.ª semana",
+      value: `${returnedWeek2} de ${week2Eligible}`,
+      pct: percent(returnedWeek2, week2Eligible),
+      hint: "Entre el día 7 y el 14; solo planes con 2 semanas o más",
+    },
+    { label: "Subieron de nivel", value: String(leveledUp), pct: percent(leveledUp, plans) },
+  ];
+}
+
+function FunnelSteps({ label, steps }: { label: string; steps: Step[] }) {
+  return (
+    <ul aria-label={label} className="space-y-3">
+      {steps.map((step) => (
+        <li key={step.label}>
+          <div className="flex items-baseline justify-between gap-2 text-sm">
+            <span className="text-[#E0E0E0]">
+              {step.label}
+              {step.hint && <span className="block text-xs text-[#8A8A8A]">{step.hint}</span>}
+            </span>
+            <span className="whitespace-nowrap text-[#E0E0E0]">
+              <strong className="font-semibold">{step.value}</strong>{" "}
+              <span className="text-[#34C759]">· {step.pct} %</span>
+            </span>
+          </div>
+          <div className="mt-1 h-2 rounded-full bg-[#1A1A1A]" aria-hidden>
+            <div className="h-2 rounded-full bg-[#34C759]" style={{ width: `${step.pct}%` }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 type Props = { onUnauthorized: () => void };
@@ -107,25 +152,7 @@ export default function AdminGrowthSection({ onUnauthorized }: Props) {
 
       {data && data.totals.registered > 0 && (
         <>
-          <ul aria-label="Embudo de usuarios nuevos" className="space-y-3">
-            {funnelSteps(data).map((step) => (
-              <li key={step.label}>
-                <div className="flex items-baseline justify-between gap-2 text-sm">
-                  <span className="text-[#E0E0E0]">
-                    {step.label}
-                    {step.hint && <span className="block text-xs text-[#8A8A8A]">{step.hint}</span>}
-                  </span>
-                  <span className="whitespace-nowrap text-[#E0E0E0]">
-                    <strong className="font-semibold">{step.value}</strong>{" "}
-                    <span className="text-[#34C759]">· {step.pct} %</span>
-                  </span>
-                </div>
-                <div className="mt-1 h-2 rounded-full bg-[#1A1A1A]" aria-hidden>
-                  <div className="h-2 rounded-full bg-[#34C759]" style={{ width: `${step.pct}%` }} />
-                </div>
-              </li>
-            ))}
-          </ul>
+          <FunnelSteps label="Embudo de usuarios nuevos" steps={funnelSteps(data)} />
 
           <p className="mt-4 text-sm text-[#B0B0B0]">
             {data.activeLast7Days} {data.activeLast7Days === 1 ? "persona entrenó" : "personas entrenaron"} en los
@@ -172,6 +199,20 @@ export default function AdminGrowthSection({ onUnauthorized }: Props) {
             </table>
           </div>
         </>
+      )}
+
+      {data?.starter && (
+        <div className="mt-6 border-t border-[#3A3A3A] pt-4">
+          <h3 className="text-base font-semibold text-white">Plan de inicio</h3>
+          <p className="mb-3 text-xs text-[#B0B0B0]">
+            Principiantes con plan sin IA creado en el periodo: cuántos siguen entrenando.
+          </p>
+          {data.starter.plans === 0 ? (
+            <p className="text-sm text-[#B0B0B0]">Nadie creó un plan de inicio en este periodo.</p>
+          ) : (
+            <FunnelSteps label="Embudo del plan de inicio" steps={starterSteps(data.starter)} />
+          )}
+        </div>
       )}
     </section>
   );
