@@ -93,6 +93,30 @@ describe("RoutineEdit", () => {
     expect(routineData.days[0]).not.toHaveProperty("isOpen");
   });
 
+  it("reordena los ejercicios de un día y guarda el nuevo orden", async () => {
+    apiClient.mockResolvedValue(routine());
+    const user = userEvent.setup();
+    const base = routine();
+    const press = base.days[0].exercises[0];
+    renderPage(
+      routine({
+        days: [{ ...base.days[0], exercises: [press, { ...press, _id: "e2", name: "Remo" }] }],
+      })
+    );
+
+    await user.click(screen.getByRole("button", { name: /Lunes/ }));
+    expect((screen.getByRole("button", { name: "Subir Press banca" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Bajar Remo" }) as HTMLButtonElement).disabled).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Bajar Press banca" }));
+    expect((screen.getByRole("button", { name: "Subir Press banca" }) as HTMLButtonElement).disabled).toBe(false);
+    await user.click(screen.getByRole("button", { name: "Guardar rutina" }));
+
+    await screen.findByText("Pantalla de rutinas");
+    const [, options] = apiClient.mock.calls[0] as [string, { body: string }];
+    const { routineData } = JSON.parse(options.body);
+    expect(routineData.days[0].exercises.map((ex: { _id: string }) => ex._id)).toEqual(["e2", "e1"]);
+  });
+
   describe("eliminar la rutina", () => {
     afterEach(() => vi.restoreAllMocks());
 

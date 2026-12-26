@@ -36,6 +36,7 @@ const RoutineEdit: React.FC = () => {
     handleAddDay,
     handleAddExercise,
     handleDeleteExercise,
+    handleMoveExercise,
     handleDeleteDay,
     handleDayChange,
     handleExerciseChange,
@@ -138,6 +139,7 @@ const RoutineEdit: React.FC = () => {
                   handleDayChange={handleDayChange}
                   handleExerciseChange={handleExerciseChange}
                   handleDeleteExercise={handleDeleteExercise}
+                  handleMoveExercise={handleMoveExercise}
                   toggleExercise={toggleExercise}
                   handleDeleteDay={handleDeleteDay}
                   handleAddExercise={handleAddExercise}

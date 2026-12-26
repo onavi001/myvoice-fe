@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { createEmptyDay, type DayFormData } from "../utils/routineFormData";
+import { createEmptyDay, createEmptyExercise, type DayFormData } from "../utils/routineFormData";
 import { useRoutineDaysEditor } from "./useRoutineDaysEditor";
 import { ROUTINE_LIMITS } from "../utils/textLimits";
 
@@ -51,6 +51,47 @@ describe("useRoutineDaysEditor", () => {
 
     act(() => result.current.handleDeleteExercise(0, id));
     expect(result.current.days[0].exercises).toHaveLength(0);
+  });
+
+  it("mueve un ejercicio arriba o abajo dentro de su grupo, sin saltar a un circuito", () => {
+    const exercise = (id: string, circuitId?: string) => ({ ...createEmptyExercise(), _id: id, name: id, circuitId });
+    const days: DayFormData[] = [
+      {
+        ...createEmptyDay(1),
+        _id: "d1",
+        exercises: [exercise("a"), exercise("c1", "A"), exercise("b"), exercise("c2", "A"), exercise("c")],
+      },
+    ];
+    const { result } = renderHook(() => useRoutineDaysEditor({ initialDays: days }));
+    const order = () => result.current.days[0].exercises.map((ex) => ex._id);
+
+    act(() => result.current.handleMoveExercise(0, "a", 1));
+    expect(order()).toEqual(["b", "c1", "a", "c2", "c"]);
+
+    act(() => result.current.handleMoveExercise(0, "c2", -1));
+    expect(order()).toEqual(["b", "c2", "a", "c1", "c"]);
+
+    // En el borde de su grupo no hace nada.
+    act(() => result.current.handleMoveExercise(0, "c", 1));
+    act(() => result.current.handleMoveExercise(0, "b", -1));
+    expect(order()).toEqual(["b", "c2", "a", "c1", "c"]);
+    expect(days[0].exercises.map((ex) => ex._id)).toEqual(["a", "c1", "b", "c2", "c"]);
+  });
+
+  it("no reordena una rutina bloqueada", () => {
+    const days: DayFormData[] = [
+      {
+        ...createEmptyDay(1),
+        _id: "d1",
+        exercises: [
+          { ...createEmptyExercise(), _id: "a" },
+          { ...createEmptyExercise(), _id: "b" },
+        ],
+      },
+    ];
+    const { result } = renderHook(() => useRoutineDaysEditor({ initialDays: days, locked: true }));
+    act(() => result.current.handleMoveExercise(0, "a", 1));
+    expect(result.current.days[0].exercises.map((ex) => ex._id)).toEqual(["a", "b"]);
   });
 
   it("agrega y elimina días numerados", () => {

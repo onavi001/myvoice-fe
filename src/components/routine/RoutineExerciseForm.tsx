@@ -1,7 +1,7 @@
 import { memo, useId, useRef, useState } from "react";
 import { m } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/20/solid";
+import { ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/20/solid";
 import Button from "../Button";
 import Card from "../Card";
 import Input from "../Input";
@@ -29,6 +29,10 @@ interface RoutineExerciseFormProps {
   onChange: (dayIndex: number, exerciseId: string, field: string, value: string | number) => void;
   onDelete: (dayIndex: number, exerciseId: string) => void;
   onToggle: () => void;
+  /** Sube (-1) o baja (1) el ejercicio dentro de su grupo. */
+  onMove: (direction: -1 | 1) => void;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
   /** Solo en rutinas guardadas: habilita el botón de videos. */
   routineId?: string;
   isCoachRestricted?: boolean;
@@ -44,6 +48,9 @@ const RoutineExerciseForm = memo(
     onChange,
     onDelete,
     onToggle,
+    onMove,
+    canMoveUp,
+    canMoveDown,
     routineId,
     isCoachRestricted = false,
   }: RoutineExerciseFormProps) => {
@@ -77,25 +84,43 @@ const RoutineExerciseForm = memo(
         <Card
           className={`p-3 ${exerciseIndex % 2 === 0 ? "bg-[#252525]" : "bg-[#282828]"} border border-[#4A4A4A] rounded-lg transition-all duration-300 ${exercise.isOpen ? "shadow-md" : "shadow-sm"}`}
         >
-          <h4 className="mb-2">
-            <m.button
-              type="button"
-              className="w-full flex justify-between items-center gap-2 text-left touch-manipulation"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggle();
-              }}
-              aria-expanded={exercise.isOpen}
-              whileHover={{ scale: 1.02 }}
-            >
-              <span className="text-sm font-semibold text-[#42A5F5]">
-                {exercise.name || `Ejercicio ${exerciseIndex + 1}`}
-              </span>
-              <span className="text-[#34C759] text-sm font-bold" aria-hidden>
-                {exercise.isOpen ? <ChevronUpIcon className="w-5 h-5" /> : <ChevronDownIcon className="w-5 h-5" />}
-              </span>
-            </m.button>
-          </h4>
+          <div className="mb-2 flex items-center gap-1">
+            <h4 className="flex-1 min-w-0">
+              <m.button
+                type="button"
+                className="w-full flex justify-between items-center gap-2 text-left touch-manipulation"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggle();
+                }}
+                aria-expanded={exercise.isOpen}
+                whileHover={{ scale: 1.02 }}
+              >
+                <span className="text-sm font-semibold text-[#42A5F5]">
+                  {exercise.name || `Ejercicio ${exerciseIndex + 1}`}
+                </span>
+                <span className="text-[#34C759] text-sm font-bold" aria-hidden>
+                  {exercise.isOpen ? <ChevronUpIcon className="w-5 h-5" /> : <ChevronDownIcon className="w-5 h-5" />}
+                </span>
+              </m.button>
+            </h4>
+            {[
+              { direction: -1 as const, enabled: canMoveUp, verb: "Subir", Icon: ArrowUpIcon },
+              { direction: 1 as const, enabled: canMoveDown, verb: "Bajar", Icon: ArrowDownIcon },
+            ].map(({ direction, enabled, verb, Icon }) => (
+              <button
+                key={verb}
+                type="button"
+                onClick={() => onMove(direction)}
+                disabled={!enabled || isCoachRestricted}
+                aria-label={`${verb} ${exercise.name || `ejercicio ${exerciseIndex + 1}`}`}
+                title={`${verb} ejercicio`}
+                className="shrink-0 w-10 h-10 flex items-center justify-center rounded-lg text-[#B0B0B0] hover:text-[#E0E0E0] hover:bg-[#333333] disabled:opacity-30 disabled:cursor-not-allowed touch-manipulation focus:outline-none focus:ring-2 focus:ring-[#34C759]"
+              >
+                <Icon className="w-4 h-4" aria-hidden />
+              </button>
+            ))}
+          </div>
           {exercise.isOpen && (
             <m.div
               initial={{ opacity: 0 }}
