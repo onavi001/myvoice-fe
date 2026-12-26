@@ -42,6 +42,8 @@ describe("MedalSvg", () => {
     expect(glyphOf(render("plan_streak_10", "platinum").svg)).toBe("target");
     expect(glyphOf(render("first_pr", "bronze").svg)).toBe("trophy");
     expect(glyphOf(render("prs_10", "gold").svg)).toBe("trophy");
+    expect(glyphOf(render("days_3", "bronze").svg)).toBe("dumbbell");
+    expect(glyphOf(render("days_10", "silver").svg)).toBe("dumbbell");
   });
 
   it("shows a padlock on locked medals and none on unlocked ones", () => {

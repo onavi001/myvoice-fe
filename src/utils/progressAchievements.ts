@@ -86,6 +86,13 @@ const ACHIEVEMENT_DEFS: AchievementDef[] = [
     isUnlocked: (s) => s.personalRecords >= 1,
   },
   {
+    id: "days_3",
+    title: "3 entrenos",
+    description: "Entrenaste 3 días distintos: el hábito ya empezó",
+    tier: "bronze",
+    isUnlocked: (s) => s.totalTrainingDays >= 3,
+  },
+  {
     id: "first_perfect_week",
     title: "Primera semana",
     description: "Completaste todas las sesiones de tu plan en una misma semana calendario",
@@ -133,6 +140,13 @@ const ACHIEVEMENT_DEFS: AchievementDef[] = [
     description: "7 días seguidos con actividad",
     tier: "silver",
     isUnlocked: (s) => s.maxDayStreak >= 7,
+  },
+  {
+    id: "days_10",
+    title: "10 entrenos",
+    description: "10 días distintos con entreno registrado",
+    tier: "silver",
+    isUnlocked: (s) => s.totalTrainingDays >= 10,
   },
   {
     id: "days_30",

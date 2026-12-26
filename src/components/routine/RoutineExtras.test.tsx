@@ -126,6 +126,12 @@ describe("RoutineProgressSummary", () => {
     await vi.waitFor(() => expect(loadPlanStreakState("r1").streak).toBe(0));
   });
 
+  it("muestra la meta de la semana sin tener que abrir el resumen", () => {
+    renderSummary();
+    expect(screen.getByText(/^Meta de la semana: 0 de \d+ entrenos?$/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Tu progreso/ }).getAttribute("aria-expanded")).toBe("false");
+  });
+
   it("la hora del recordatorio tiene etiqueta", async () => {
     localStorage.setItem("mv_reminders_enabled", "true");
     const user = userEvent.setup();
