@@ -141,6 +141,10 @@ export function medalArtForAchievementId(id: string): MedalArtSpec {
       return { glyph: "sparkles" };
     case "first_session":
       return { glyph: "dumbbell" };
+    case "days_3":
+      return { glyph: "dumbbell", label: "3" };
+    case "days_10":
+      return { glyph: "dumbbell", label: "10" };
     case "first_perfect_week":
       return { glyph: "calendar-check" };
     case "perfect_weeks_4":

@@ -21,6 +21,7 @@ import { selectProgressEntries } from "../../store/selectors";
 import { usageSummary } from "../../utils/freemium";
 import { useWorkoutReminders } from "../../hooks/useWorkoutReminders";
 import Button from "../Button";
+import WeeklyGoal from "./WeeklyGoal";
 
 type Props = {
   routine: RoutineData;
@@ -90,26 +91,22 @@ export default function RoutineProgressSummary({ routine, day, dayId }: Props) {
       className="mb-4 rounded-xl border border-[#3C3C3C] bg-[#252525] overflow-hidden"
       aria-label="Resumen de progreso"
     >
-      <button
-        type="button"
-        onClick={() => setExpanded((open) => !open)}
-        className="w-full flex items-center justify-between gap-3 p-4 text-left touch-manipulation"
-        aria-expanded={expanded}
-      >
-        <div className="min-w-0">
-          <span className="text-sm font-semibold text-[#34C759]">Tu progreso</span>
-          {!expanded && (
-            <p className="text-xs text-[#888] mt-0.5 tabular-nums">
-              {activityStreaks.dayStreak}d · {activityStreaks.weekStreak}sem · plan {streakState.streak} · Hoy{" "}
-              {Math.round(dayPct)}%
-            </p>
-          )}
-        </div>
-        <ChevronDownIcon
-          className={`w-5 h-5 shrink-0 text-[#888] transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
-          aria-hidden
-        />
-      </button>
+      <div className="flex items-start justify-between gap-3 p-4">
+        <WeeklyGoal done={weekSessions.done} goal={weekSessions.total} weekStreak={activityStreaks.weekStreak} />
+        <button
+          type="button"
+          onClick={() => setExpanded((open) => !open)}
+          className="shrink-0 flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[#34C759] touch-manipulation"
+          aria-expanded={expanded}
+          aria-label="Tu progreso: rachas, recordatorios y reinicio"
+        >
+          Tu progreso
+          <ChevronDownIcon
+            className={`w-4 h-4 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+            aria-hidden
+          />
+        </button>
+      </div>
 
       {expanded && (
         <div className="px-4 pb-4 border-t border-[#3C3C3C]">
@@ -149,8 +146,7 @@ export default function RoutineProgressSummary({ routine, day, dayId }: Props) {
               próxima: {getNextPlannedDayLabel(routine)}
             </p>
             <p className="text-xs text-[#666] mt-1">
-              Esta semana: {weekSessions.done}/{weekSessions.total} (máx. {weekSessions.total}/semana) · 1 gracia/semana
-              en el plan
+              Hoy llevas {Math.round(dayPct)}% · la racha del plan perdona un día saltado por semana
             </p>
           </div>
 

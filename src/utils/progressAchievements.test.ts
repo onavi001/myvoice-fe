@@ -91,3 +91,28 @@ describe("medallas de récords personales", () => {
     expect(buildCoachAchievementStats([lift(1, 60), lift(3, 62.5)], [routine]).personalRecords).toBe(1);
   });
 });
+
+describe("medallas de los primeros entrenos", () => {
+  const stats = (totalTrainingDays: number) =>
+    buildProgressAchievements({
+      totalTrainingDays,
+      perfectWeeksCount: 0,
+      maxWeekStreak: 0,
+      maxDayStreak: 0,
+      maxPlanStreak: 0,
+      personalRecords: 0,
+      hasAnyRoutine: true,
+      hasAiRoutine: false,
+    });
+  const unlocked = (days: number, id: string) => stats(days).find((a) => a.id === id)?.unlocked;
+
+  it("3 entrenos y 10 entrenos premian los primeros días, antes de las rachas largas", () => {
+    expect(unlocked(2, "days_3")).toBe(false);
+    expect(unlocked(3, "days_3")).toBe(true);
+    expect(unlocked(9, "days_10")).toBe(false);
+    expect(unlocked(10, "days_10")).toBe(true);
+    const ids = stats(0).map((a) => a.id);
+    expect(ids.indexOf("days_3")).toBeLessThan(ids.indexOf("first_perfect_week"));
+    expect(ids.indexOf("days_10")).toBeLessThan(ids.indexOf("days_30"));
+  });
+});
