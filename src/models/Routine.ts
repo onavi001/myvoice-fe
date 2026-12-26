@@ -23,6 +23,8 @@ export interface RoutineData {
   assignmentSeenAt?: string;
   /** Código del enlace público (/r/:código) si la rutina está compartida. */
   shareCode?: string;
+  /** Borrador del plan de inicio (principiantes, sin IA); no se guarda con la rutina. */
+  starterPlan?: boolean;
   name: string;
   days: {
     _id: string;

@@ -98,8 +98,11 @@ function renderPage() {
 const callsTo = (url: string, method = "POST") =>
   apiClient.mock.calls.filter(([u, init]) => u === url && (init?.method ?? "GET") === method);
 
-/** Responde las preguntas del asistente (objetivo, experiencia, lugar) hasta llegar a la de los días. */
-async function answerWizard(answers = ["Ganar músculo", "Estoy empezando", "Gimnasio"]) {
+/**
+ * Responde las preguntas del asistente (objetivo, experiencia, lugar y, si empieza, qué priorizar) hasta llegar a
+ * la de los días.
+ */
+async function answerWizard(answers = ["Ganar músculo", "Estoy empezando", "Gimnasio", "Equilibrado"]) {
   for (const answer of answers) {
     await userEvent.click(await screen.findByRole("button", { name: answer }));
   }
@@ -165,6 +168,7 @@ describe("RoutineAI", () => {
       sessionDurationMin: 45,
       level: "principiante",
       goal: "hipertrofia",
+      focus: "equilibrado",
       days: 3,
       equipment: "gym",
       name: "Ganar músculo · 3 días",
@@ -435,7 +439,7 @@ describe("RoutineAI", () => {
     await answerWizard();
     await userEvent.click(screen.getByRole("tab", { name: "Desde PDF / TXT" }));
     await userEvent.click(screen.getByRole("tab", { name: "Desde cero" }));
-    expect(screen.getByText("Paso 4 de 4")).toBeTruthy();
+    expect(screen.getByText("Paso 5 de 5")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Generar mi rutina" })).toBeTruthy();
   });
 
@@ -462,7 +466,8 @@ describe("RoutineAI", () => {
   describe("asistente de creación", () => {
     it("traduce las respuestas a lo que espera el servidor y nombra la rutina sola", async () => {
       renderPage();
-      expect(await screen.findByText("Paso 1 de 4")).toBeTruthy();
+      // Hasta saber si empieza, cuenta con la pregunta de qué priorizar.
+      expect(await screen.findByText("Paso 1 de 5")).toBeTruthy();
       await answerWizard(["Ponerme más fuerte", "Ya entreno", "Casa con pesas"]);
       expect(screen.getByText("Paso 4 de 4")).toBeTruthy();
       await userEvent.click(screen.getByRole("button", { name: "4" }));
@@ -480,9 +485,9 @@ describe("RoutineAI", () => {
     it("«Atrás» vuelve a la pregunta anterior con la respuesta marcada", async () => {
       renderPage();
       await userEvent.click(await screen.findByRole("button", { name: "Mejorar condición física" }));
-      expect(screen.getByText("Paso 2 de 4")).toBeTruthy();
+      expect(screen.getByText("Paso 2 de 5")).toBeTruthy();
       await userEvent.click(screen.getByRole("button", { name: "Atrás" }));
-      expect(screen.getByText("Paso 1 de 4")).toBeTruthy();
+      expect(screen.getByText("Paso 1 de 5")).toBeTruthy();
       expect(screen.getByRole("button", { name: "Mejorar condición física" }).getAttribute("aria-pressed")).toBe(
         "true"
       );
@@ -549,7 +554,8 @@ describe("RoutineAI", () => {
         return base(url, init);
       };
       renderPage();
-      await answerWizard();
+      await answerWizard(["Ganar músculo", "Ya entreno", "Gimnasio"]);
+      await userEvent.click(screen.getByRole("button", { name: "2" }));
       await userEvent.click(screen.getByRole("button", { name: "Usar plantilla Full body 3 días" }));
       expect(await screen.findByText("Mis rutinas")).toBeTruthy();
       expect(callsTo("/api/routines/generate")).toHaveLength(0);
@@ -559,7 +565,7 @@ describe("RoutineAI", () => {
 
     it("sin equipo no sugiere plantillas de gimnasio; con 4 días sugiere Upper / Lower", async () => {
       renderPage();
-      await answerWizard(["Ganar músculo", "Estoy empezando", "Casa sin equipo"]);
+      await answerWizard(["Ganar músculo", "Ya entreno", "Casa sin equipo"]);
       expect(screen.queryByRole("button", { name: /^Usar plantilla/ })).toBeNull();
       await userEvent.click(screen.getByRole("button", { name: "Atrás" }));
       await userEvent.click(screen.getByRole("button", { name: "Gimnasio" }));
@@ -656,6 +662,33 @@ describe("RoutineAI", () => {
       expect(await screen.findByText("Rutina guardada correctamente")).toBeTruthy();
       const [firstDay] = callsTo("/api/routines/r9/days").map(([, init]) => JSON.parse(init.body));
       expect(firstDay.exercises[0].rest).toBe("60");
+    });
+  });
+
+  describe("plan de inicio para quien empieza", () => {
+    it("pregunta qué priorizar, lo manda y no ofrece plantillas", async () => {
+      renderPage();
+      for (const answer of ["Ganar músculo", "Estoy empezando", "Gimnasio"]) {
+        await userEvent.click(await screen.findByRole("button", { name: answer }));
+      }
+      expect(screen.getByText("Paso 4 de 5")).toBeTruthy();
+      expect(screen.getByRole("heading", { name: "¿Qué quieres priorizar?" })).toBeTruthy();
+      await userEvent.click(screen.getByRole("button", { name: "Pierna y glúteo" }));
+      expect(screen.getByText("Paso 5 de 5")).toBeTruthy();
+      expect(screen.queryByRole("button", { name: /^Usar plantilla/ })).toBeNull();
+      await userEvent.click(screen.getByRole("button", { name: "Generar mi rutina" }));
+      await screen.findByRole("button", { name: "Guardar y empezar" });
+      expect(JSON.parse(callsTo("/api/routines/generate")[0][1].body)).toMatchObject({
+        level: "principiante",
+        focus: "pierna_gluteo",
+      });
+    });
+
+    it("con experiencia no pregunta qué priorizar", async () => {
+      renderPage();
+      await answerWizard(["Ganar músculo", "Ya entreno", "Gimnasio"]);
+      expect(screen.getByText("Paso 4 de 4")).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Pierna y glúteo" })).toBeNull();
     });
   });
 });

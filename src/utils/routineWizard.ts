@@ -26,6 +26,12 @@ export const EQUIPMENT_OPTIONS: WizardOption<RoutineAIFormData["equipment"]>[] =
   { value: "pesas", label: "Casa con pesas", description: "Mancuernas, bandas o algo de equipo." },
 ];
 
+export const FOCUS_OPTIONS: WizardOption<RoutineAIFormData["focus"]>[] = [
+  { value: "equilibrado", label: "Equilibrado", description: "Todo el cuerpo por igual." },
+  { value: "pierna_gluteo", label: "Pierna y glúteo", description: "Más trabajo de piernas y glúteos." },
+  { value: "tren_superior", label: "Tren superior", description: "Más pecho, espalda, hombros y brazos." },
+];
+
 export const DAY_OPTIONS = [1, 2, 3, 4, 5, 6, 7];
 
 export const RECOMMENDED_DAYS = 3;
@@ -46,13 +52,13 @@ const templateById = (id: string): RoutineTemplate | null =>
 
 /**
  * Plantilla lista al instante para estas respuestas. Las plantillas usan equipo de gimnasio:
- * en casa no se sugiere ninguna.
+ * en casa no se sugiere ninguna. A quien empieza tampoco: el servidor le arma el plan de inicio al instante.
  */
 export function suggestTemplate(
   answers: Pick<RoutineAIFormData, "equipment" | "level" | "days">
 ): RoutineTemplate | null {
-  if (answers.equipment !== "gym") return null;
+  if (answers.equipment !== "gym" || answers.level === "principiante") return null;
   if (answers.days >= 4) return templateById("upper-lower");
-  if (answers.days === 3 && answers.level !== "principiante") return templateById("ppl-3");
+  if (answers.days === 3) return templateById("ppl-3");
   return templateById("full-body-3");
 }

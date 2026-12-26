@@ -88,6 +88,7 @@ async function answerAndGenerate() {
   await user.click(screen.getByRole("button", { name: "Ponerme más fuerte" }));
   await user.click(screen.getByRole("button", { name: "Estoy empezando" }));
   await user.click(screen.getByRole("button", { name: "Gimnasio" }));
+  await user.click(screen.getByRole("button", { name: "Equilibrado" }));
   await user.click(screen.getByRole("button", { name: "Generar mi rutina" }));
   await screen.findByText("Sentadilla");
   return user;
@@ -110,7 +111,12 @@ describe("probar antes de registrarse", () => {
     expect(screen.queryByRole("button", { name: /Usar plantilla/ })).toBeNull();
     await answerAndGenerate();
     const [, init] = calls("POST", "/api/trial/routine")[0];
-    expect(JSON.parse((init as Init).body!)).toMatchObject({ goal: "fuerza", level: "principiante", equipment: "gym" });
+    expect(JSON.parse((init as Init).body!)).toMatchObject({
+      goal: "fuerza",
+      level: "principiante",
+      equipment: "gym",
+      focus: "equilibrado",
+    });
     expect(screen.getByText("Pierna")).toBeTruthy();
     // Si sale de la pantalla, la rutina sigue esperando a guardarse.
     expect(readPendingTrialRoutine()?.days).toHaveLength(1);
@@ -199,6 +205,7 @@ describe("probar antes de registrarse", () => {
     await user.click(screen.getByRole("button", { name: "Ponerme más fuerte" }));
     await user.click(screen.getByRole("button", { name: "Estoy empezando" }));
     await user.click(screen.getByRole("button", { name: "Gimnasio" }));
+    await user.click(screen.getByRole("button", { name: "Equilibrado" }));
     await user.click(screen.getByRole("button", { name: "Generar mi rutina" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/Crea tu cuenta gratis/);
     await user.click(screen.getByRole("link", { name: "Crear cuenta" }));
@@ -212,5 +219,23 @@ describe("probar antes de registrarse", () => {
     renderTrial();
     expect(screen.getByText("Sentadilla")).toBeTruthy();
     expect(calls("POST", "/api/trial/routine")).toHaveLength(0);
+  });
+
+  it("si es un plan de inicio lo explica", async () => {
+    apiClient.mockImplementation(async (url: string, init?: Init) => {
+      if (url === "/api/trial/routine" && init?.method === "POST")
+        return { ...structuredClone(DRAFT), starterPlan: true };
+      throw new Error(`inesperado: ${url}`);
+    });
+    renderTrial();
+    await answerAndGenerate();
+    expect(screen.getByText(/Plan de inicio/)).toBeTruthy();
+  });
+
+  it("si no es un plan de inicio no lo menciona", async () => {
+    fakeBackend();
+    renderTrial();
+    await answerAndGenerate();
+    expect(screen.queryByText(/Plan de inicio/)).toBeNull();
   });
 });
