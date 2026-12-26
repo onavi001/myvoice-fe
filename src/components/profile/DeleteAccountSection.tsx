@@ -2,8 +2,10 @@ import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { AppDispatch } from "../../store";
-import { deleteAccount, logout } from "../../store/userSlice";
+import { DeleteAccountConfirmation, deleteAccount, logout } from "../../store/userSlice";
+import { googleSignInAvailable } from "../../utils/googleIdentity";
 import Button from "../Button";
+import GoogleSignInButton from "../GoogleSignInButton";
 import Card from "../Card";
 import Input from "../Input";
 import Modal from "../Modal";
@@ -14,7 +16,10 @@ type Props = {
   isCoach: boolean;
 };
 
-/** Borrar la cuenta desde la app, confirmando con la contraseña (Google Play lo exige). */
+/**
+ * Borrar la cuenta desde la app (Google Play lo exige), confirmando con la contraseña o, si la cuenta se creó con
+ * Google y no tiene contraseña conocida, volviendo a elegir la cuenta de Google.
+ */
 export default function DeleteAccountSection({ isCoach }: Props) {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
@@ -35,10 +40,15 @@ export default function DeleteAccountSection({ isCoach }: Props) {
       setError("Escribe tu contraseña para confirmar");
       return;
     }
+    await remove({ password });
+  };
+
+  const remove = async (confirmation: DeleteAccountConfirmation) => {
+    if (deleting) return;
     setError(null);
     setDeleting(true);
     try {
-      await dispatch(deleteAccount(password)).unwrap();
+      await dispatch(deleteAccount(confirmation)).unwrap();
       dispatch(logout());
       navigate("/login", { replace: true });
     } catch (err) {
@@ -96,6 +106,12 @@ export default function DeleteAccountSection({ isCoach }: Props) {
             disabled={deleting}
             className="w-full bg-[#2D2D2D] border border-[#4A4A4A] text-[#E0E0E0] rounded-lg p-3 text-base"
           />
+          {googleSignInAvailable() && (
+            <div className="mt-4 space-y-2">
+              <p className="text-center text-xs text-[#B0B0B0]">¿Entraste con Google? Confirma con Google:</p>
+              <GoogleSignInButton onCredential={(googleIdToken) => void remove({ googleIdToken })} />
+            </div>
+          )}
           {error && (
             <p role="alert" className="text-red-500 text-sm mt-2">
               {error}

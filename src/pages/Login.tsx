@@ -11,7 +11,7 @@ import gymAI from "/gymAI.png";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import InstallPrompt from "../components/InstallPrompt";
 import GoogleSignInButton from "../components/GoogleSignInButton";
-import { googleWebClientId } from "../utils/googleIdentity";
+import { googleSignInAvailable } from "../utils/googleIdentity";
 import { PASSWORD_HINT, passwordRuleError } from "../utils/passwordRule";
 import { TEXT_LIMITS } from "../utils/textLimits";
 
@@ -206,7 +206,7 @@ export default function Login() {
               </Button>
             </m.form>
 
-            {googleWebClientId() && (
+            {googleSignInAvailable() && (
               <div className="mt-4 max-w-md mx-auto md:mx-0 space-y-3">
                 <p className="text-center text-xs text-[#888]">o</p>
                 <GoogleSignInButton onCredential={(idToken) => void handleGoogle(idToken)} />

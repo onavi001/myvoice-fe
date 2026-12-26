@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Button from "../Button";
 import Input from "../Input";
 import GoogleSignInButton from "../GoogleSignInButton";
-import { googleWebClientId } from "../../utils/googleIdentity";
+import { googleSignInAvailable } from "../../utils/googleIdentity";
 import { PASSWORD_HINT, passwordRuleError } from "../../utils/passwordRule";
 import { TEXT_LIMITS } from "../../utils/textLimits";
 
@@ -40,7 +40,7 @@ export default function TrialSignupForm({ busy, error, onSubmit, onGoogle }: Pro
   return (
     <form onSubmit={submit} className="space-y-3" noValidate>
       <p className="text-sm text-[#D1D1D1]">Crea tu cuenta gratis para guardarla y llevar tu progreso.</p>
-      {googleWebClientId() && (
+      {googleSignInAvailable() && (
         <div className="space-y-2">
           <GoogleSignInButton onCredential={onGoogle} />
           <p className="text-center text-xs text-[#888]">o con tu correo</p>
