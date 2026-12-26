@@ -61,6 +61,25 @@ export function useRoutineDaysEditor({ initialDays = [], locked = false }: Optio
     [editDays]
   );
 
+  /**
+   * Cambia de lugar un ejercicio con el vecino más cercano de su mismo grupo (individuales o el mismo circuito),
+   * para que subir o bajar nunca lo saque de su grupo. En el borde no hace nada.
+   */
+  const handleMoveExercise = useCallback(
+    (dayIndex: number, exerciseId: string, direction: -1 | 1) =>
+      editDays((draft) => {
+        const exercises = draft[dayIndex].exercises;
+        const from = exercises.findIndex((ex) => ex._id === exerciseId);
+        if (from === -1) return;
+        const group = exercises[from].circuitId || "";
+        let to = from + direction;
+        while (to >= 0 && to < exercises.length && (exercises[to].circuitId || "") !== group) to += direction;
+        if (to < 0 || to >= exercises.length) return;
+        [exercises[from], exercises[to]] = [exercises[to], exercises[from]];
+      }),
+    [editDays]
+  );
+
   const handleDayChange = useCallback(
     (dayIndex: number, field: string, value: string) =>
       editDays((draft) => {
@@ -125,6 +144,7 @@ export function useRoutineDaysEditor({ initialDays = [], locked = false }: Optio
     handleDeleteDay,
     handleAddExercise,
     handleDeleteExercise,
+    handleMoveExercise,
     handleDayChange,
     handleExerciseChange,
     toggleDay,

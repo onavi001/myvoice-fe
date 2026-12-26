@@ -29,6 +29,7 @@ interface Props {
   handleDayChange: (dayIndex: number, field: string, value: string) => void;
   handleExerciseChange: (dayIndex: number, exerciseId: string, field: string, value: string | number) => void;
   handleDeleteExercise: (dayIndex: number, exerciseId: string) => void;
+  handleMoveExercise: (dayIndex: number, exerciseId: string, direction: -1 | 1) => void;
   toggleExercise: (dayIndex: number, exerciseId: string) => void;
   handleDeleteDay: (dayIndex: number) => void;
   handleAddExercise: (dayIndex: number) => void;
@@ -51,6 +52,7 @@ export default function RoutineDayCard(props: Props) {
     handleDayChange,
     handleExerciseChange,
     handleDeleteExercise,
+    handleMoveExercise,
     toggleExercise,
     handleDeleteDay,
     handleAddExercise,
@@ -183,6 +185,9 @@ export default function RoutineDayCard(props: Props) {
                       circuitIds={circuitIds}
                       onChange={handleExerciseChange}
                       onDelete={handleDeleteExercise}
+                      onMove={(direction) => handleMoveExercise(dayIndex, exercise._id, direction)}
+                      canMoveUp={exerciseIndex > 0}
+                      canMoveDown={exerciseIndex < standalone.length - 1}
                       onToggle={() => toggleExercise(dayIndex, exercise._id)}
                       routineId={routineId}
                       isCoachRestricted={isCoachRestricted}
@@ -210,6 +215,9 @@ export default function RoutineDayCard(props: Props) {
                       circuitIds={circuitIds}
                       onChange={handleExerciseChange}
                       onDelete={handleDeleteExercise}
+                      onMove={(direction) => handleMoveExercise(dayIndex, exercise._id, direction)}
+                      canMoveUp={exerciseIndex > 0}
+                      canMoveDown={exerciseIndex < exercises.length - 1}
                       onToggle={() => toggleExercise(dayIndex, exercise._id)}
                       routineId={routineId}
                       isCoachRestricted={isCoachRestricted}
