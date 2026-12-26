@@ -1,55 +1,63 @@
 import { PlayIcon } from "@heroicons/react/24/outline";
 import HappyCoach from "../mascot/HappyCoach";
 import { RoutineData } from "../../models/Routine";
-import { getTodayWorkoutMessage, resolveSuggestedDay } from "../../utils/todayWorkout";
-import { getNextPlannedDayLabel } from "../../utils/planStreak";
+import { calculateDayProgress } from "../../utils/calculateProgress";
+import { SESSION_COMPLETE_THRESHOLD } from "../../utils/planStreak";
+import { resolveSuggestedDay } from "../../utils/todayWorkout";
 import Button from "../Button";
 
 type Props = {
   routine: RoutineData;
+  /** Día que se está viendo: si ya es el que toca, no hace falta ofrecer ir a él. */
+  selectedDayId?: string;
   onSelectSuggestedDay: (day: RoutineData["days"][number]) => void;
   onStartWorkout: () => void;
 };
 
-export default function TodayWorkoutBanner({ routine, onSelectSuggestedDay, onStartWorkout }: Props) {
+/** «Hoy te toca»: compacto, para que los ejercicios del día se vean sin bajar. */
+export default function TodayWorkoutBanner({ routine, selectedDayId, onSelectSuggestedDay, onStartWorkout }: Props) {
   const suggested = resolveSuggestedDay(routine);
-  const message = getTodayWorkoutMessage(routine);
-  const nextPlan = getNextPlannedDayLabel(routine);
-
   if (!suggested) return null;
 
+  const done = calculateDayProgress(suggested) >= SESSION_COMPLETE_THRESHOLD;
+  const count = suggested.exercises.length;
+  const viewingSuggested = selectedDayId === suggested._id.toString();
+
   return (
-    <section className="mb-4 rounded-xl border border-[#34C759]/40 bg-[#1a2e1f] p-4">
-      <div className="flex items-center gap-3 sm:gap-4">
-        <HappyCoach variant="encourage" size="lg" animated illustrationOnly />
+    <section aria-label="Entreno de hoy" className="mb-3 rounded-xl border border-[#34C759]/40 bg-[#1a2e1f] p-3">
+      <div className="flex items-center gap-3">
+        <div className="-my-2 shrink-0 scale-75 origin-left w-[54px]">
+          <HappyCoach variant="encourage" size="sm" animated={false} illustrationOnly />
+        </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#34C759]">Happy</p>
-          <p className="text-sm font-semibold text-[#34C759] mt-0.5">¿Qué entreno hoy?</p>
-          <p className="text-base text-white mt-1">{message}</p>
-          <p className="text-xs text-[#888] mt-1">
-            Siguiente en tu plan (racha): <span className="text-[#B0B0B0]">{nextPlan}</span>
+          <p className="text-xs font-semibold text-[#34C759]">{done ? "Ya entrenaste este día" : "Hoy te toca"}</p>
+          <p className="truncate text-base font-semibold text-white">{suggested.dayName}</p>
+          <p className="text-xs text-[#AAA]">
+            {done ? "Elige otro día o descansa." : `${count} ${count === 1 ? "ejercicio" : "ejercicios"}`}
           </p>
         </div>
+        {!viewingSuggested && (
+          <button
+            type="button"
+            onClick={() => onSelectSuggestedDay(suggested)}
+            className="shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-[#9ED7A7] underline-offset-2 hover:underline touch-manipulation"
+          >
+            Ver {suggested.dayName}
+          </button>
+        )}
       </div>
-      <div className="flex flex-col sm:flex-row gap-2 mt-3">
+      {!done && (
         <Button
           onClick={() => {
             onSelectSuggestedDay(suggested);
             onStartWorkout();
           }}
-          className="flex-1 min-h-12 rounded-xl flex items-center justify-center gap-2 font-semibold"
+          className="mt-3 w-full min-h-12 rounded-xl flex items-center justify-center gap-2 font-semibold"
         >
-          <PlayIcon className="w-5 h-5" />
+          <PlayIcon className="w-5 h-5" aria-hidden />
           Empezar entrenamiento
         </Button>
-        <Button
-          variant="outline"
-          onClick={() => onSelectSuggestedDay(suggested)}
-          className="flex-1 min-h-12 rounded-xl text-sm"
-        >
-          Ir a {suggested.dayName}
-        </Button>
-      </div>
+      )}
     </section>
   );
 }
