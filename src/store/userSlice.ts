@@ -176,11 +176,14 @@ export const updateProfile = createAsyncThunk<ProfileUpdateResult, ProfileUpdate
  * Borra la cuenta en el servidor (pide la contraseña actual). Al terminar, quien llama cierra la sesión con
  * `logout`, que limpia el token y los datos de la cuenta guardados en el dispositivo.
  */
-export const deleteAccount = createAsyncThunk<void, string, { rejectValue: ThunkError }>(
+/** Confirmar el borrado: la contraseña, o un ID token de Google (cuentas creadas con Google). */
+export type DeleteAccountConfirmation = { password: string } | { googleIdToken: string };
+
+export const deleteAccount = createAsyncThunk<void, DeleteAccountConfirmation, { rejectValue: ThunkError }>(
   "user/deleteAccount",
-  async (password, { rejectWithValue }) => {
+  async (confirmation, { rejectWithValue }) => {
     try {
-      await apiClient("/api/profile", { method: "DELETE", body: JSON.stringify({ password }) });
+      await apiClient("/api/profile", { method: "DELETE", body: JSON.stringify(confirmation) });
     } catch (error) {
       return rejectWithValue(toThunkError(error, "No se pudo eliminar la cuenta"));
     }
