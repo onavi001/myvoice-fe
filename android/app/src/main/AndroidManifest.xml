@@ -50,5 +50,8 @@
     <!-- @capacitor/local-notifications 8.3 lo añade; los recordatorios se programan inexactos (isExactNotification:
          false), así que no hace falta y evita pedir "Alarmas y recordatorios" o declararlo en Play Console. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <!-- Credential Manager (Continuar con Google) trae permisos de huella para passkeys; no los usamos. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove" />
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
 
 </manifest>
