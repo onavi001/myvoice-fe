@@ -2,6 +2,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import type { IRoutine, RoutineData } from "../../models/Routine";
 import { apiClient, type ApiError } from "../../utils/apiClient";
+import { starterLevelUpDays, type StarterNextStage } from "../../utils/starterProgression";
 import type { RootState } from "../index";
 import type { ThunkError } from "../thunkError";
 import { toId, toRoutineThunkError } from "./routineShared";
@@ -79,6 +80,22 @@ export const updateRoutine = createAsyncThunk<RoutineData, RoutineData, { reject
     }
   }
 );
+
+/** Sube el plan de inicio a la etapa siguiente: guarda la etapa y las series y repeticiones nuevas. */
+export const levelUpStarterPlan = createAsyncThunk<
+  RoutineData,
+  { routine: RoutineData; stage: StarterNextStage },
+  { rejectValue: ThunkError }
+>("routine/levelUpStarterPlan", async ({ routine, stage }, { rejectWithValue }) => {
+  try {
+    return await apiClient<RoutineData>(`/api/routines/${routine._id}`, {
+      method: "PUT",
+      body: JSON.stringify({ routineData: { starterStage: stage, days: starterLevelUpDays(routine, stage) } }),
+    });
+  } catch (error) {
+    return rejectWithValue(toRoutineThunkError(error, "No pudimos subir de nivel tu plan"));
+  }
+});
 
 // Eliminar una rutina
 export const deleteRoutine = createAsyncThunk<string, string, { rejectValue: ThunkError }>(

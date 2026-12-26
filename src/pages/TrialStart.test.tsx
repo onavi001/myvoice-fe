@@ -33,12 +33,15 @@ const DRAFT = {
   ],
 };
 
-function fakeBackend({ trialError }: { trialError?: { status: number; message: string; code?: string } } = {}) {
+function fakeBackend({
+  trialError,
+  starterPlan,
+}: { trialError?: { status: number; message: string; code?: string }; starterPlan?: boolean } = {}) {
   apiClient.mockImplementation(async (url: string, init?: Init) => {
     const method = init?.method ?? "GET";
     if (url === "/api/trial/routine" && method === "POST") {
       if (trialError) throw Object.assign(new Error(trialError.message), trialError);
-      return structuredClone(DRAFT);
+      return starterPlan ? { ...structuredClone(DRAFT), starterPlan: true } : structuredClone(DRAFT);
     }
     if (url === "/api/users" && method === "POST") {
       const body = JSON.parse(init!.body!) as { password: string };
@@ -138,6 +141,21 @@ describe("probar antes de registrarse", () => {
     expect(calls("POST", "/api/routines/r1/days")).toHaveLength(1);
     expect(readPendingTrialRoutine()).toBeNull();
     expect(hasDeviceAccount()).toBe(true);
+  });
+
+  it("un plan de inicio se guarda marcado como tal, para poder subir de nivel", async () => {
+    fakeBackend({ starterPlan: true });
+    renderTrial();
+    const user = await answerAndGenerate();
+    await user.click(screen.getByRole("button", { name: "Guardar mi rutina gratis" }));
+    await user.type(screen.getByLabelText("Nombre"), "Ana");
+    await user.type(screen.getByLabelText("Correo electrónico"), "ana@x.com");
+    await user.type(screen.getByLabelText("Contraseña"), "segura123");
+    await user.click(screen.getByRole("button", { name: "Crear cuenta y guardar" }));
+
+    expect(await screen.findByText("Página /routine (primer entrenamiento)")).toBeTruthy();
+    const [[, init]] = calls("POST", "/api/routines") as [string, Init & { body: string }][];
+    expect(JSON.parse(init.body)).toMatchObject({ starterPlan: true });
   });
 
   it("puede guardarla entrando con Google (web)", async () => {

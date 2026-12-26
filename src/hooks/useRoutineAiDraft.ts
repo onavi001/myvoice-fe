@@ -22,6 +22,7 @@ import {
 } from "../utils/freemium";
 import { markAiRoutineCreated } from "../utils/achievementMilestones";
 import { validateAndAdjustDay } from "../utils/routineAiDraft";
+import { starterFlag } from "../utils/persistRoutineDraft";
 import { routineNameFor } from "../utils/routineWizard";
 import { useRoutineAiOnboarding } from "../contexts/RoutineAiOnboardingContext";
 
@@ -140,6 +141,7 @@ export function useRoutineAiDraft(formData: RoutineAIFormData) {
           name: routineName,
           days: [],
           notes: formData.notes,
+          ...starterFlag(currentRoutine),
         } as unknown as IRoutine)
       ).unwrap();
       routineId = routineResult._id.toString();

@@ -89,6 +89,29 @@ describe("página de rutina", () => {
     vi.restoreAllMocks();
   });
 
+  it("un plan de inicio con entrenos suficientes ofrece subir de nivel, también en la vista simple", async () => {
+    localStorage.setItem("routineViewMode", "simple");
+    const log = [1, 2, 3].map((n) => ({ dayId: "d1", dayIndex: 0, at: `2026-12-0${n}T10:00:00.000Z` }));
+    localStorage.setItem(
+      "mv_plan_streak_r1",
+      JSON.stringify({ streak: 3, nextDayIndex: 0, graceWeekKey: null, completionLog: log })
+    );
+    renderRoutine([{ ...ROUTINE, starterPlan: true, starterStage: 1 }]);
+    const card = await screen.findByRole("region", { name: "¡Subes de nivel!" });
+    expect(card.textContent).toContain("Llevas 3 entrenos");
+  });
+
+  it("una rutina normal no ofrece subir de nivel", async () => {
+    const log = [1, 2, 3].map((n) => ({ dayId: "d1", dayIndex: 0, at: `2026-12-0${n}T10:00:00.000Z` }));
+    localStorage.setItem(
+      "mv_plan_streak_r1",
+      JSON.stringify({ streak: 3, nextDayIndex: 0, graceWeekKey: null, completionLog: log })
+    );
+    renderRoutine();
+    await screen.findByText("Press banca");
+    expect(screen.queryByRole("region", { name: "¡Subes de nivel!" })).toBeNull();
+  });
+
   it("marcar un ejercicio lo guarda y registra el progreso con su rutina y día", async () => {
     apiClient.mockImplementation(async (url: string, init?: Init) => {
       if (init?.method === "PUT" && url === "/api/exercises/e1") return { completed: true };

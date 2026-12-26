@@ -246,6 +246,22 @@ describe("RoutineAI", () => {
     expect(await screen.findByText("Pantalla de login")).toBeTruthy();
   });
 
+  it("un plan de inicio se guarda marcado como tal", async () => {
+    const base = respond;
+    respond = (url, init) => {
+      if (url === "/api/routines/generate") return { ...structuredClone(generated), starterPlan: true };
+      if (url === "/api/routines" && init?.method === "POST") return { ...generated, _id: "r9", days: [] };
+      if (url === "/api/routines/r9/days") return { _id: "nd", ...JSON.parse(init?.body ?? "{}") };
+      return base(url, init);
+    };
+    renderPage();
+    await generateDraft();
+    await userEvent.click(screen.getByRole("button", { name: "Guardar y empezar" }));
+
+    expect(await screen.findByText("Rutina guardada correctamente")).toBeTruthy();
+    expect(JSON.parse(callsTo("/api/routines")[0][1].body)).toMatchObject({ starterPlan: true });
+  });
+
   it("guarda la rutina y sus días saneados, y vuelve a Mis rutinas", async () => {
     const base = respond;
     respond = (url, init) => {
@@ -263,6 +279,7 @@ describe("RoutineAI", () => {
       days: [],
       notes: "",
     });
+    expect(JSON.parse(callsTo("/api/routines")[0][1].body)).not.toHaveProperty("starterPlan");
     const days = callsTo("/api/routines/r9/days").map(([, init]) => JSON.parse(init.body));
     expect(days).toEqual([
       {

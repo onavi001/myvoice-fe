@@ -13,6 +13,7 @@ import {
   deleteRoutine,
   fetchRoutineById,
   fetchRoutines,
+  levelUpStarterPlan,
   resetDayProgress,
   resetRoutineProgress,
   selectRoutine,
@@ -160,6 +161,11 @@ const routineSlice = createSlice({
         upsertRoutine(state.routines, action.payload);
         state.selectedRoutineId = toId(action.payload._id);
         state.createdDuringFetch?.push(toId(action.payload._id));
+      })
+      // Sus errores los muestra la tarjeta de subir de nivel, no el aviso general de la rutina.
+      .addCase(levelUpStarterPlan.fulfilled, (state, action) => {
+        const index = state.routines.findIndex((r) => toId(r._id) === toId(action.payload._id));
+        if (index !== -1) state.routines[index] = action.payload;
       })
       .addCase(updateRoutine.fulfilled, (state, action) => {
         state.status = "succeeded";
