@@ -6,21 +6,19 @@ import Button from "../Button";
 import type { RoutineData } from "../../models/Routine";
 import type { AppDispatch } from "../../store";
 import { graduateStarterPlan, selectRoutine, type ThunkError } from "../../store/routineSlice";
-import { isGraduationHidden, isReadyToGraduate, markGraduated, snoozeGraduation } from "../../utils/starterGraduation";
+import {
+  graduationAiPrefill,
+  isGraduationHidden,
+  isReadyToGraduate,
+  markGraduated,
+  snoozeGraduation,
+} from "../../utils/starterGraduation";
 
 type Props = {
   routine: RoutineData;
   /** Entrenos completados con esta rutina (los mismos que cuentan para la meta semanal). */
   sessionsDone: number;
 };
-
-/** Lo que recibe Crear con IA al elegir «Personalizar con IA» (ver useRoutineAiForm). */
-export function graduationAiPrefill(sessionsDone: number) {
-  return {
-    level: "intermedio" as const,
-    notes: `Terminé el plan de inicio de My Voice (${sessionsDone} entrenos) y quiero seguir progresando.`,
-  };
-}
 
 /**
  * «¡Te gradúas!»: tras unas 4 semanas con el plan de inicio, propone el siguiente plan. El plan de inicio no se

@@ -6,6 +6,7 @@ import coachReducer from "./coachSlice";
 import userManagementReducer from "./userManagementSlice";
 import trainingProfileReducer from "./trainingProfileSlice";
 import challengeReducer from "./challengeSlice";
+import offlineReducer from "./offlineSlice";
 import { sessionPersistence } from "./sessionPersistence";
 import { setUnauthorizedHandler } from "../utils/apiClient";
 import { logout } from "./userSlice";
@@ -18,6 +19,7 @@ const appReducer = combineReducers({
   userManagement: userManagementReducer,
   trainingProfile: trainingProfileReducer,
   challenge: challengeReducer,
+  offline: offlineReducer,
 });
 
 export type RootState = ReturnType<typeof appReducer>;

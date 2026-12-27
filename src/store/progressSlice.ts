@@ -3,6 +3,16 @@ import { ProgressData } from "../models/Progress";
 import { setAsyncFailed, setAsyncLoading, setAsyncSucceeded } from "./asyncState";
 import { apiClient } from "../utils/apiClient";
 import { toThunkError } from "../utils/apiErrors";
+import {
+  enqueueProgress,
+  isNetworkError,
+  isOfflineId,
+  pendingProgressEntries,
+  removeAllQueuedProgress,
+  removeQueuedProgress,
+  updateQueuedProgress,
+} from "../utils/offlineQueue";
+import { offlineProgressSynced, refreshOfflinePending } from "./offlineSlice";
 
 interface ThunkError {
   message: string;
@@ -44,7 +54,7 @@ export const addProgress = createAsyncThunk<
   ProgressData,
   Omit<ProgressData, "_id" | "userId">,
   { rejectValue: ThunkError }
->("progress/addProgress", async (progressData, { rejectWithValue }) => {
+>("progress/addProgress", async (progressData, { dispatch, rejectWithValue }) => {
   try {
     const data = await apiClient<ProgressData>("/api/progress", {
       method: "POST",
@@ -52,6 +62,12 @@ export const addProgress = createAsyncThunk<
     });
     return normalizeProgressEntry(data);
   } catch (error) {
+    // Sin conexión (p. ej. en el gimnasio) se guarda en el teléfono y se sube al volver la red.
+    if (isNetworkError(error)) {
+      const local = enqueueProgress(progressData);
+      dispatch(refreshOfflinePending());
+      return local;
+    }
     return rejectWithValue(toThunkError(error, "Error al agregar progreso"));
   }
 });
@@ -72,7 +88,8 @@ export const fetchProgress = createAsyncThunk<
     try {
       const data = await fetchProgressInFlight;
       const entries = Array.isArray(data) ? data : [];
-      return entries.map(normalizeProgressEntry);
+      // Lo guardado sin conexión aún no está en el servidor.
+      return [...entries.map(normalizeProgressEntry), ...pendingProgressEntries()];
     } catch (error) {
       return rejectWithValue(toThunkError(error, "Error al obtener progreso"));
     }
@@ -93,6 +110,11 @@ export const editProgress = createAsyncThunk<
   { progressId: string; updatedEntry: Partial<ProgressData> },
   { rejectValue: ThunkError }
 >("progress/editProgress", async ({ progressId, updatedEntry }, { rejectWithValue }) => {
+  if (isOfflineId(progressId)) {
+    const date = updatedEntry.date ? normalizeProgressDate(updatedEntry.date) : undefined;
+    const updated = updateQueuedProgress(progressId, date ? { ...updatedEntry, date } : updatedEntry);
+    return updated ?? rejectWithValue({ message: "Esta entrada ya se subió. Recarga tu progreso." });
+  }
   try {
     const serializedEntry = {
       ...updatedEntry,
@@ -111,7 +133,12 @@ export const editProgress = createAsyncThunk<
 // Eliminar una entrada de progreso
 export const deleteProgress = createAsyncThunk<string, string, { rejectValue: ThunkError }>(
   "progress/deleteProgress",
-  async (progressId, { rejectWithValue }) => {
+  async (progressId, { dispatch, rejectWithValue }) => {
+    if (isOfflineId(progressId)) {
+      removeQueuedProgress(progressId);
+      dispatch(refreshOfflinePending());
+      return progressId;
+    }
     try {
       await apiClient<unknown>(`/api/progress/${progressId}`, {
         method: "DELETE",
@@ -126,11 +153,13 @@ export const deleteProgress = createAsyncThunk<string, string, { rejectValue: Th
 // Limpiar todo el progreso del usuario
 export const clearProgress = createAsyncThunk<boolean, void, { rejectValue: ThunkError }>(
   "progress/clearProgress",
-  async (_, { rejectWithValue }) => {
+  async (_, { dispatch, rejectWithValue }) => {
     try {
       await apiClient<unknown>("/api/progress", {
         method: "DELETE",
       });
+      removeAllQueuedProgress();
+      dispatch(refreshOfflinePending());
       return true;
     } catch (error) {
       return rejectWithValue(toThunkError(error, "Error al limpiar progreso"));
@@ -188,6 +217,13 @@ const progressSlice = createSlice({
       })
       .addCase(deleteProgress.rejected, (state, action) => {
         setAsyncFailed(state, (action.payload as ThunkError | undefined)?.message ?? "Error desconocido");
+      })
+      .addCase(offlineProgressSynced, (state, action) => {
+        const { localId, entry } = action.payload;
+        const index = state.progress.findIndex((p) => p._id === localId);
+        if (index === -1) return;
+        if (entry) state.progress[index] = normalizeProgressEntry(entry);
+        else state.progress.splice(index, 1);
       })
       .addCase(clearProgress.pending, (state) => {
         setAsyncLoading(state);

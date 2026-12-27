@@ -46,8 +46,9 @@ describe("mensajes de error sin conexión", () => {
     const progress = await store.dispatch(fetchProgress({ force: true }));
     expect(progress.payload).toMatchObject({ message: OFFLINE });
     expect(store.getState().progress.loadError).toBe(OFFLINE);
-    const add = await store.dispatch(addProgress({} as never));
-    expect(add.payload).toMatchObject({ message: OFFLINE });
+    // Añadir progreso sin red ya no falla: se guarda en el teléfono (ver offlineSync.test.ts).
+    const add = await store.dispatch(addProgress({ date: "2026-12-27T10:00:00.000Z" } as never));
+    expect(addProgress.fulfilled.match(add)).toBe(true);
   });
 
   it("la administración lo dice en español", async () => {

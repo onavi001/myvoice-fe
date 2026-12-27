@@ -35,3 +35,11 @@ export function snoozeGraduation(routineId: string, sessionsDone: number): void 
 export function markGraduated(routineId: string): void {
   localStorage.setItem(storageKey(routineId), GRADUATED);
 }
+
+/** Lo que recibe Crear con IA al elegir «Personalizar con IA» (ver useRoutineAiForm). */
+export function graduationAiPrefill(sessionsDone: number) {
+  return {
+    level: "intermedio" as const,
+    notes: `Terminé el plan de inicio de My Voice (${sessionsDone} entrenos) y quiero seguir progresando.`,
+  };
+}
