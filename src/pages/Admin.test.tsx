@@ -88,6 +88,9 @@ function fakeBackend({ users = [], requests = [], items = [], feedbackError, upd
     if (url === "/api/admin/client-errors") {
       return { errors: [] };
     }
+    if (url.startsWith("/api/admin/ai-usage")) {
+      return { days: [], alert: { minUnanswered: 5, unansweredRatio: 0.2 } };
+    }
     if (url === "/api/feedback/admin") {
       if (feedbackError) throw Object.assign(new Error(feedbackError.message), { status: feedbackError.status });
       return items;
@@ -160,6 +163,12 @@ describe("Admin", () => {
     expect(screen.getByText("Quiero ser coach (r1)")).toBeTruthy();
     expect(screen.queryByText(/Quiero ser coach \(r2\)/)).toBeNull();
     expect(screen.queryByText(/Quiero ser coach \(r3\)/)).toBeNull();
+  });
+
+  it("muestra el uso de la IA", async () => {
+    renderPage({ users: [ANA] });
+    expect(await screen.findByRole("heading", { name: "Uso de la IA" })).toBeTruthy();
+    expect(await screen.findByText("Sin uso de la IA en los últimos 14 días.")).toBeTruthy();
   });
 
   it("mientras carga no dice que no hay usuarios ni solicitudes", async () => {
