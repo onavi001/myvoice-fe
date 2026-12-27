@@ -12,6 +12,7 @@ import { useWakeLock } from "../../hooks/useWakeLock";
 import VoiceToggle from "../training/VoiceToggle";
 import { describeExerciseForSpeech, speak, stopSpeaking, techniqueCueForSpeech } from "../../utils/voiceCoach";
 import { useHandsFree } from "../../hooks/useHandsFree";
+import { extendActiveRest } from "../../utils/restTimerControl";
 import type { HandsFreeCommand } from "../../utils/handsFreeCommands";
 
 type DayExercise = RoutineData["days"][number]["exercises"][number];
@@ -110,7 +111,10 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
     if (command === "done") void markDone();
     else if (command === "next") goTo(index + 1);
     else if (command === "previous") goTo(index - 1);
-    else if (current) speak(announceExercise(current), { interrupt: true });
+    else if (command === "moreTime") {
+      // El temporizador dice «30 segundos más»; sin descanso en marcha se avisa para que no quede en silencio.
+      if (!extendActiveRest(30)) speak("No hay un descanso en marcha.", { interrupt: true });
+    } else if (current) speak(announceExercise(current), { interrupt: true });
   };
   const handsFree = useHandsFree(handleCommand);
 
@@ -207,8 +211,8 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
             className="mb-3 rounded-xl bg-[#252525] border border-[#34C759]/40 p-3 text-sm text-[#E0E0E0]"
           >
             <p>
-              <span className="font-semibold text-[#34C759]">Manos libres.</span> Di «listo», «siguiente», «anterior» o
-              «repite».
+              <span className="font-semibold text-[#34C759]">Manos libres.</span> Di «listo», «siguiente», «anterior»,
+              «repite» o «más tiempo».
             </p>
             {handsFree.heard && <p className="mt-1 text-xs text-[#888]">Entendí: «{handsFree.heard}»</p>}
           </div>

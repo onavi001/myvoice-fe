@@ -156,7 +156,7 @@ describe("modo manos libres", () => {
     expect(toggle.getAttribute("aria-pressed")).toBe("false");
     await userEvent.click(toggle);
     expect(dialog.getByRole("button", { name: "Desactivar manos libres" }).getAttribute("aria-pressed")).toBe("true");
-    expect(dialog.getByText(/Di «listo», «siguiente», «anterior» o «repite»/)).toBeTruthy();
+    expect(dialog.getByText(/Di «listo», «siguiente», «anterior», «repite» o «más tiempo»/)).toBeTruthy();
 
     await say("Listo");
     expect(await dialog.findByText(/Ejercicio 2\/2 · 1 hechos/)).toBeTruthy();
@@ -180,6 +180,14 @@ describe("modo manos libres", () => {
         "Sentadillas, 3 series de 10 repeticiones. Clave: baja como si te sentaras."
       )
     );
+  });
+
+  it("«más tiempo» sin un descanso en marcha lo dice en voz alta", async () => {
+    const dialog = await openWorkout();
+    await userEvent.click(dialog.getByRole("button", { name: "Activar manos libres" }));
+    speak.mockClear();
+    await say("más tiempo");
+    await vi.waitFor(() => expect(speak).toHaveBeenCalledWith("No hay un descanso en marcha.", { interrupt: true }));
   });
 
   it("lo que no es un comando no hace nada y sigue escuchando", async () => {

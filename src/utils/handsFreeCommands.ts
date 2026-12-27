@@ -1,5 +1,5 @@
 /** Comandos del modo manos libres del entreno. */
-export type HandsFreeCommand = "done" | "next" | "previous" | "repeat";
+export type HandsFreeCommand = "done" | "next" | "previous" | "repeat" | "moreTime";
 
 /** Más palabras que esto ya no es un comando: es conversación, la tele o la propia voz de Happy. */
 const MAX_WORDS = 4;
@@ -9,6 +9,7 @@ const PHRASES: Array<[HandsFreeCommand, string[]]> = [
   ["next", ["siguiente", "proximo", "proximo ejercicio", "siguiente ejercicio", "adelante"]],
   ["previous", ["anterior", "atras", "regresa", "ejercicio anterior"]],
   ["repeat", ["repite", "repitelo", "repetir", "otra vez", "de nuevo"]],
+  ["moreTime", ["mas tiempo", "mas descanso", "espera", "esperame"]],
 ];
 
 function normalize(text: string): string {
