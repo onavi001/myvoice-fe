@@ -15,7 +15,15 @@ const funnel = (weeks: number) => ({
   weeks,
   totals: { registered: 40, createdRoutine: 20, trained: 10, week2Eligible: 20, returnedWeek2: 5 },
   activeLast7Days: 7,
-  starter: { plans: 20, firstWorkout: 15, threeWorkouts: 10, week2Eligible: 8, returnedWeek2: 4, leveledUp: 5 },
+  starter: {
+    plans: 20,
+    firstWorkout: 15,
+    threeWorkouts: 10,
+    week2Eligible: 8,
+    returnedWeek2: 4,
+    leveledUp: 5,
+    graduated: 2,
+  },
   challenge: { joined: 10, trained: 8, halfway: 5, completed: 2, ended: 4 },
   cohorts: [
     { weekStart: "2026-12-07", registered: 25, createdRoutine: 12, trained: 6, week2Eligible: 20, returnedWeek2: 5 },
@@ -61,6 +69,7 @@ describe("AdminGrowthSection", () => {
       expect.stringMatching(/Llegaron a 3 entrenos.*10.*50 %/),
       expect.stringMatching(/Volvieron la 2.ª semana.*4 de 8.*50 %/),
       expect.stringMatching(/Subieron de nivel.*5.*25 %/),
+      expect.stringMatching(/Se graduaron.*2.*10 %/),
     ]);
   });
 

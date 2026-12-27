@@ -18,6 +18,8 @@ export type StarterFunnel = {
   week2Eligible: number;
   returnedWeek2: number;
   leveledUp: number;
+  /** Falta si el servidor es anterior a la graduación. */
+  graduated?: number;
 };
 
 /** Embudo del reto de 30 días, por persona apuntada en el periodo. */

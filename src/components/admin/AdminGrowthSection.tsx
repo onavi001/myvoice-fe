@@ -42,8 +42,8 @@ function funnelSteps({ totals }: GrowthFunnel): Step[] {
 }
 
 function starterSteps(starter: StarterFunnel): Step[] {
-  const { plans, firstWorkout, threeWorkouts, week2Eligible, returnedWeek2, leveledUp } = starter;
-  return [
+  const { plans, firstWorkout, threeWorkouts, week2Eligible, returnedWeek2, leveledUp, graduated } = starter;
+  const steps: Step[] = [
     { label: "Crearon un plan de inicio", value: String(plans), pct: plans > 0 ? 100 : 0 },
     { label: "Hicieron su primer entreno", value: String(firstWorkout), pct: percent(firstWorkout, plans) },
     {
@@ -60,6 +60,15 @@ function starterSteps(starter: StarterFunnel): Step[] {
     },
     { label: "Subieron de nivel", value: String(leveledUp), pct: percent(leveledUp, plans) },
   ];
+  if (graduated !== undefined) {
+    steps.push({
+      label: "Se graduaron",
+      value: String(graduated),
+      pct: percent(graduated, plans),
+      hint: "Eligieron un plan intermedio o personalizarlo con IA",
+    });
+  }
+  return steps;
 }
 
 function challengeSteps(challenge: ChallengeFunnel): Step[] {
