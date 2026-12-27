@@ -14,6 +14,7 @@ import { describeExerciseForSpeech, speak, stopSpeaking, techniqueCueForSpeech }
 import { useHandsFree } from "../../hooks/useHandsFree";
 import { extendActiveRest } from "../../utils/restTimerControl";
 import type { HandsFreeCommand } from "../../utils/handsFreeCommands";
+import HandsFreeTip, { handsFreeTipSeen, markHandsFreeTipSeen } from "./HandsFreeTip";
 
 type DayExercise = RoutineData["days"][number]["exercises"][number];
 
@@ -117,6 +118,15 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
     } else if (current) speak(announceExercise(current), { interrupt: true });
   };
   const handsFree = useHandsFree(handleCommand);
+  const [showTip, setShowTip] = useState(() => handsFree.supported && !handsFreeTipSeen());
+  const hideTip = () => {
+    markHandsFreeTipSeen();
+    setShowTip(false);
+  };
+  const toggleHandsFree = () => {
+    if (showTip) hideTip();
+    handsFree.toggle();
+  };
 
   if (!current) {
     return (
@@ -158,7 +168,7 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
           {handsFree.supported && (
             <button
               type="button"
-              onClick={handsFree.toggle}
+              onClick={toggleHandsFree}
               aria-pressed={handsFree.active}
               aria-label={handsFree.active ? "Desactivar manos libres" : "Activar manos libres"}
               title="Manos libres"
@@ -199,6 +209,15 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
               Cerrar
             </button>
           </div>
+        )}
+        {showTip && (
+          <HandsFreeTip
+            onTry={() => {
+              hideTip();
+              handsFree.startFromTip();
+            }}
+            onDismiss={hideTip}
+          />
         )}
         {handsFree.error && (
           <p role="alert" className="mb-3 p-3 rounded-xl bg-[#3d2a2a] border border-[#EF5350] text-sm text-[#FF8A80]">

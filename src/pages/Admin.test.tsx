@@ -91,6 +91,9 @@ function fakeBackend({ users = [], requests = [], items = [], feedbackError, upd
     if (url.startsWith("/api/admin/ai-usage")) {
       return { days: [], alert: { minUnanswered: 5, unansweredRatio: 0.2 } };
     }
+    if (url.startsWith("/api/admin/hands-free")) {
+      return { days: [], users: { total: 0, returning: 0, activeLast7Days: 0 } };
+    }
     if (url === "/api/feedback/admin") {
       if (feedbackError) throw Object.assign(new Error(feedbackError.message), { status: feedbackError.status });
       return items;

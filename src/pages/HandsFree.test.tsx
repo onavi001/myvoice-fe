@@ -78,9 +78,34 @@ const ROUTINE = {
   updatedAt: "",
 };
 
+/** Eventos de medición que recibió el backend falso. */
+let events: Array<Record<string, unknown>> = [];
+const COMMANDS = ["done", "next", "previous", "repeat", "moreTime"];
+const isCount = (value: unknown) => Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 500;
+
+/** Igual que el validador del backend: solo conteos, sin campos de más. */
+function validHandsFreeEvent(body: Record<string, unknown>): boolean {
+  const keys = Object.keys(body).sort().join(",");
+  if (body.type === "tipShown") return keys === "type";
+  if (body.type === "start") return keys === "source,type" && ["button", "tip"].includes(String(body.source));
+  if (body.type !== "end") return false;
+  if (!["commands,type,unrecognized", "commands,error,type,unrecognized"].includes(keys)) return false;
+  if (body.error !== undefined && !["permission", "unavailable"].includes(String(body.error))) return false;
+  const commands = body.commands as Record<string, unknown>;
+  return (
+    isCount(body.unrecognized) &&
+    Object.entries(commands).every(([name, value]) => COMMANDS.includes(name) && isCount(value))
+  );
+}
+
 function fakeBackend() {
   apiClient.mockImplementation(async (url: string, init?: Init) => {
     const body = init?.body ? JSON.parse(init.body) : {};
+    if (init?.method === "POST" && url === "/api/hands-free/events") {
+      if (!validHandsFreeEvent(body)) throw { message: "Evento inválido", status: 400 };
+      events.push(body);
+      return "";
+    }
     if (init?.method === "PUT" && url.startsWith("/api/exercises/")) {
       const id = url.split("/").pop()!;
       return { ...ROUTINE.days[0].exercises.find((e) => e._id === id)!, ...body };
@@ -135,7 +160,10 @@ describe("modo manos libres", () => {
     pending = null;
     supported = true;
     permission = "granted";
+    events = [];
     localStorage.clear();
+    // El aviso de la primera vez tiene sus propias pruebas; aquí ya se vio.
+    localStorage.setItem("mv_hands_free_tip_seen", "1");
     vi.spyOn(console, "error").mockImplementation(() => {});
     fakeBackend();
   });
@@ -237,5 +265,103 @@ describe("modo manos libres", () => {
     stopListening.mockClear();
     await userEvent.click(dialog.getByRole("button", { name: "Salir" }));
     expect(stopListening).toHaveBeenCalled();
+  });
+
+  it("cuenta la sesión, los comandos y lo que no entendió, sin mandar lo que se dijo", async () => {
+    const dialog = await openWorkout();
+    await userEvent.click(dialog.getByRole("button", { name: "Activar manos libres" }));
+    await say("listo");
+    await dialog.findByText(/Ejercicio 2\/2 · 1 hechos/);
+    await say("anterior");
+    await dialog.findByRole("heading", { name: "Flexiones" });
+    await say("pásame el agua");
+    await say("siguiente");
+    await dialog.findByRole("heading", { name: "Sentadillas" });
+    await vi.waitFor(() => expect(listenOnce).toHaveBeenCalledTimes(5));
+    await userEvent.click(dialog.getByRole("button", { name: "Desactivar manos libres" }));
+
+    await vi.waitFor(() =>
+      expect(events).toEqual([
+        { type: "start", source: "button" },
+        { type: "end", commands: { done: 1, previous: 1, next: 1 }, unrecognized: 1 },
+      ])
+    );
+  });
+
+  it("si no hay permiso de micrófono, la sesión termina con ese motivo", async () => {
+    permission = "denied";
+    const dialog = await openWorkout();
+    await userEvent.click(dialog.getByRole("button", { name: "Activar manos libres" }));
+    await dialog.findByRole("alert");
+    await vi.waitFor(() =>
+      expect(events).toEqual([
+        { type: "start", source: "button" },
+        { type: "end", commands: {}, unrecognized: 0, error: "permission" },
+      ])
+    );
+  });
+});
+
+describe("aviso de la primera vez del modo manos libres", () => {
+  beforeEach(() => {
+    apiClient.mockReset();
+    listenOnce.mockClear();
+    pending = null;
+    supported = true;
+    permission = "granted";
+    events = [];
+    localStorage.clear();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fakeBackend();
+  });
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  const tipOf = (dialog: ReturnType<typeof within>) =>
+    dialog.queryByRole("region", { name: "Nuevo: entrena sin tocar el teléfono" });
+
+  it("«Probar ahora» activa el modo manos libres y no vuelve a salir", async () => {
+    let dialog = await openWorkout();
+    const tip = tipOf(dialog);
+    expect(tip).not.toBeNull();
+    expect(tip!.textContent).toContain("di «listo»");
+    await userEvent.click(within(tip!).getByRole("button", { name: "Probar ahora" }));
+    expect(tipOf(dialog)).toBeNull();
+    expect(dialog.getByRole("button", { name: "Desactivar manos libres" }).getAttribute("aria-pressed")).toBe("true");
+    await vi.waitFor(() => expect(listenOnce).toHaveBeenCalled());
+    expect(events).toEqual([{ type: "tipShown" }, { type: "start", source: "tip" }]);
+
+    await userEvent.click(dialog.getByRole("button", { name: "Salir" }));
+    cleanup();
+    dialog = await openWorkout();
+    expect(tipOf(dialog)).toBeNull();
+  });
+
+  it("«Ahora no» lo cierra para siempre sin activar nada", async () => {
+    let dialog = await openWorkout();
+    await userEvent.click(within(tipOf(dialog)!).getByRole("button", { name: "Ahora no" }));
+    expect(tipOf(dialog)).toBeNull();
+    expect(dialog.getByRole("button", { name: "Activar manos libres" })).toBeTruthy();
+    expect(listenOnce).not.toHaveBeenCalled();
+    cleanup();
+    dialog = await openWorkout();
+    expect(tipOf(dialog)).toBeNull();
+    expect(events).toEqual([{ type: "tipShown" }]);
+  });
+
+  it("activar el micrófono por su cuenta también lo da por visto", async () => {
+    const dialog = await openWorkout();
+    await userEvent.click(dialog.getByRole("button", { name: "Activar manos libres" }));
+    expect(tipOf(dialog)).toBeNull();
+    await vi.waitFor(() => expect(events).toContainEqual({ type: "start", source: "button" }));
+  });
+
+  it("no sale donde no hay reconocimiento de voz (la web)", async () => {
+    supported = false;
+    const dialog = await openWorkout();
+    expect(tipOf(dialog)).toBeNull();
+    expect(events).toEqual([]);
   });
 });
