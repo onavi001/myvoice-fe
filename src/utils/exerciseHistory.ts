@@ -309,3 +309,26 @@ export function countPersonalRecords(progress: ProgressData[]): number {
   }
   return count;
 }
+
+/**
+ * Récords conseguidos desde `sinceKey` (fecha local AAAA-MM-DD), uno por ejercicio: el último de ese periodo. Cada
+ * sesión se compara solo con las de días anteriores, como al marcar un ejercicio.
+ */
+export function personalRecordsSince(progress: ProgressData[], sinceKey: string): PersonalRecordHit[] {
+  const names = new Map<string, string>();
+  for (const entry of progress) {
+    const key = normalizeExerciseName(entry.exerciseName ?? "");
+    if (key && !names.has(key)) names.set(key, entry.exerciseName);
+  }
+  const hits: PersonalRecordHit[] = [];
+  for (const name of names.values()) {
+    const sessions = exerciseSessions(progress, name).reverse();
+    let latest: PersonalRecordHit | null = null;
+    for (let i = 1; i < sessions.length; i++) {
+      if (sessions[i].dateKey < sinceKey) continue;
+      latest = recordAgainst(sessions[i], sessions.slice(0, i), name) ?? latest;
+    }
+    if (latest) hits.push(latest);
+  }
+  return hits;
+}

@@ -17,6 +17,7 @@ import {
 import { filterProgressForRoutine } from "../utils/progressSessions";
 import { buildAchievementStats, buildProgressAchievements } from "../utils/progressAchievements";
 import { buildConsistencyInsights } from "../utils/consistencyInsights";
+import { buildWeeklySummary } from "../utils/weeklySummary";
 import { saveOrShareFile } from "../utils/routineExport/files";
 import {
   buildActivityStrip,
@@ -120,6 +121,9 @@ export function useProgressViewModel() {
   );
 
   const activityStrip = useMemo(() => buildActivityStrip(routineScopedProgress), [routineScopedProgress]);
+
+  // Toda la semana del usuario, de cualquier rutina: no depende del filtro de rutina.
+  const weeklySummary = useMemo(() => buildWeeklySummary(progress), [progress]);
 
   const activityStripTrainedCount = useMemo(() => countTrainedDaysInStrip(activityStrip), [activityStrip]);
 
@@ -232,6 +236,7 @@ export function useProgressViewModel() {
     uniqueExercisesInPeriod,
     personalRecords,
     activityStrip,
+    weeklySummary,
     activityStripTrainedCount,
     lastWorkoutLabel,
     topExerciseName,

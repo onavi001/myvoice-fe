@@ -150,6 +150,16 @@ describe("página de progreso", () => {
     vi.restoreAllMocks();
   });
 
+  it("resume la semana de todas las rutinas, aunque se filtre por una", () => {
+    renderProgress([
+      entry("p1"),
+      entry("p2", { routineId: "r2", routineName: "Cardio", dayId: "d3", exerciseId: "e3", exerciseName: "Remo" }),
+    ]);
+    const week = screen.getByRole("region", { name: "Tu semana" });
+    expect(week.textContent).toContain("1día entrenado");
+    expect(week.textContent).toContain("2ejercicios hechos");
+  });
+
   it("registra a mano un ejercicio con su rutina, día e id, como lo exige el servidor", async () => {
     apiClient.mockImplementation(async (url: string, init?: Init) => {
       if (url === "/api/progress" && init?.method === "POST") {

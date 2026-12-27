@@ -11,6 +11,7 @@ import Toast from "../components/Toast";
 import { ArrowDownTrayIcon, FunnelIcon, PlusIcon } from "@heroicons/react/24/outline";
 import ProgressOverview from "../components/progress/ProgressOverview";
 import ProgressWeekStrip from "../components/progress/ProgressWeekStrip";
+import WeeklySummaryCard from "../components/progress/WeeklySummaryCard";
 import ProgressRecentSessions from "../components/progress/ProgressRecentSessions";
 import ProgressFiltersPanel from "../components/progress/ProgressFiltersPanel";
 import ProgressAddForm from "../components/progress/ProgressAddForm";
@@ -115,6 +116,12 @@ export default function Progress() {
               consistencyInsights={vm.consistencyInsights}
               progressAchievements={vm.progressAchievements}
             />
+
+            {vm.weeklySummary.hasHistory && (
+              <div className="mb-4">
+                <WeeklySummaryCard summary={vm.weeklySummary} />
+              </div>
+            )}
 
             {vm.activityStrip.some((d) => d.trained) && (
               <div className="mb-4">
