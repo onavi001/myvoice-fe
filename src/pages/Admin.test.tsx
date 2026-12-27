@@ -85,6 +85,9 @@ function fakeBackend({ users = [], requests = [], items = [], feedbackError, upd
         activeLast7Days: 0,
       };
     }
+    if (url === "/api/admin/client-errors") {
+      return { errors: [] };
+    }
     if (url === "/api/feedback/admin") {
       if (feedbackError) throw Object.assign(new Error(feedbackError.message), { status: feedbackError.status });
       return items;

@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { reportClientError } from "../utils/errorReporter";
 
 type Props = { children: ReactNode };
 type State = { hasError: boolean };
@@ -12,6 +13,7 @@ export default class AppErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error("App render error:", error, info.componentStack);
+    void reportClientError(error, "render");
   }
 
   render() {

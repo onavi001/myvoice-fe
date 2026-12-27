@@ -5,7 +5,9 @@ import "./index.css";
 import App from "./App.tsx";
 import AppErrorBoundary from "./components/AppErrorBoundary.tsx";
 import { loadAdSenseOnWeb } from "./utils/adsense";
+import { installGlobalErrorReporting } from "./utils/errorReporter";
 
+installGlobalErrorReporting();
 loadAdSenseOnWeb();
 
 const loadMotionFeatures = () => import("./utils/motionFeatures").then((mod) => mod.default);
