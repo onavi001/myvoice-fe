@@ -70,7 +70,7 @@ function GoToProgress() {
   );
 }
 
-function renderPage() {
+function renderPage(state?: unknown) {
   const store = configureStore({
     reducer: { routine: routineReducer, user: userReducer, trainingProfile: trainingProfileReducer },
   });
@@ -80,7 +80,7 @@ function renderPage() {
       <RoutineAiOnboardingContext.Provider
         value={{ isActive: false, step: null, advance: vi.fn(), skip: vi.fn(), ...onboarding }}
       >
-        <MemoryRouter initialEntries={["/routine-ai"]}>
+        <MemoryRouter initialEntries={[{ pathname: "/routine-ai", state }]}>
           <GoToProgress />
           <Routes>
             <Route path="/routine-ai" element={<RoutineAI />} />
@@ -502,6 +502,22 @@ describe("RoutineAI", () => {
     expect(screen.getByRole("status", { name: "Generando tu rutina" })).toBeTruthy();
     release();
     await screen.findByRole("button", { name: "Guardar y empezar" });
+  });
+
+  it("al llegar desde la graduación del plan de inicio, empieza en intermedio con la nota ya escrita", async () => {
+    const notes = "Terminé el plan de inicio de My Voice (12 entrenos) y quiero seguir progresando.";
+    renderPage({ prefill: { level: "intermedio", notes } });
+    expect(await screen.findByText("Paso 1 de 4")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Ganar músculo" }));
+    expect(screen.getByRole("button", { name: /Ya entreno/ }).getAttribute("aria-pressed")).toBe("true");
+    await answerWizard(["Ya entreno", "Gimnasio"]);
+    await userEvent.click(screen.getByRole("button", { name: "Opciones avanzadas" }));
+    // El perfil guardado llega después y no borra la nota.
+    await waitFor(() => expect(screen.getByLabelText("Altura (cm)")).toHaveProperty("value", "162"));
+    expect(screen.getByLabelText("Notas para la IA")).toHaveProperty("value", notes);
+    await userEvent.click(screen.getByRole("button", { name: "Generar mi rutina" }));
+    await screen.findByRole("button", { name: "Guardar y empezar" });
+    expect(JSON.parse(callsTo("/api/routines/generate")[0][1].body)).toMatchObject({ level: "intermedio", notes });
   });
 
   describe("asistente de creación", () => {

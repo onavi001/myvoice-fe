@@ -97,6 +97,28 @@ export const levelUpStarterPlan = createAsyncThunk<
   }
 });
 
+export type GraduationMode = "standard" | "ai";
+
+/**
+ * Cierra el plan de inicio. «standard» devuelve el plan intermedio ya guardado; «ai» solo deja constancia (el
+ * usuario sigue en Crear con IA) y devuelve null. El plan de inicio no se borra.
+ */
+export const graduateStarterPlan = createAsyncThunk<
+  RoutineData | null,
+  { routineId: string; mode: GraduationMode },
+  { rejectValue: ThunkError }
+>("routine/graduateStarterPlan", async ({ routineId, mode }, { rejectWithValue }) => {
+  try {
+    const { routine } = await apiClient<{ routine: RoutineData | null }>(`/api/routines/${routineId}/graduate`, {
+      method: "POST",
+      body: JSON.stringify({ mode }),
+    });
+    return routine;
+  } catch (error) {
+    return rejectWithValue(toRoutineThunkError(error, "No pudimos crear tu siguiente plan"));
+  }
+});
+
 // Eliminar una rutina
 export const deleteRoutine = createAsyncThunk<string, string, { rejectValue: ThunkError }>(
   "routine/deleteRoutine",

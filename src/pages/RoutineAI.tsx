@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import RoutineAIImportSection from "../components/routine/RoutineAIImportSection";
 import Button from "../components/Button";
 import Card from "../components/Card";
@@ -13,14 +14,29 @@ import { FuturisticLoader } from "../components/Loader";
 import FreemiumGateModal from "../components/FreemiumGateModal";
 import WebAdBanner from "../components/ads/WebAdBanner";
 import { isWebPlatform } from "../utils/platform";
-import { useRoutineAiForm } from "../hooks/useRoutineAiForm";
+import { useRoutineAiForm, type RoutineAiPrefill } from "../hooks/useRoutineAiForm";
 import { useRoutineAiDraft } from "../hooks/useRoutineAiDraft";
 
+const LEVELS = ["principiante", "intermedio", "avanzado"];
+
+/** Solo acepta del estado de navegación los campos y valores que conoce el formulario. */
+function prefillFrom(state: unknown): RoutineAiPrefill | undefined {
+  const raw = (state as { prefill?: Record<string, unknown> } | null)?.prefill;
+  if (!raw || typeof raw !== "object") return undefined;
+  const prefill: RoutineAiPrefill = {};
+  if (typeof raw.level === "string" && LEVELS.includes(raw.level)) {
+    prefill.level = raw.level as RoutineAiPrefill["level"];
+  }
+  if (typeof raw.notes === "string") prefill.notes = raw.notes.slice(0, 1000);
+  return prefill;
+}
+
 export default function RoutineAI() {
+  const location = useLocation();
   const [createMode, setCreateMode] = useState<RoutineAICreateMode>("generate");
   // Tras generar se ve un resumen; el editor completo solo si el usuario lo pide.
   const [editingDraft, setEditingDraft] = useState(false);
-  const { formData, handleChange, resetForm } = useRoutineAiForm();
+  const { formData, handleChange, resetForm } = useRoutineAiForm(prefillFrom(location.state));
   const {
     currentRoutine,
     setCurrentRoutine,

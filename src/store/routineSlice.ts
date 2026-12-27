@@ -13,6 +13,7 @@ import {
   deleteRoutine,
   fetchRoutineById,
   fetchRoutines,
+  graduateStarterPlan,
   levelUpStarterPlan,
   resetDayProgress,
   resetRoutineProgress,
@@ -166,6 +167,10 @@ const routineSlice = createSlice({
       .addCase(levelUpStarterPlan.fulfilled, (state, action) => {
         const index = state.routines.findIndex((r) => toId(r._id) === toId(action.payload._id));
         if (index !== -1) state.routines[index] = action.payload;
+      })
+      // El plan intermedio se añade sin cambiar la rutina activa: la tarjeta deja empezarlo. Ella muestra los errores.
+      .addCase(graduateStarterPlan.fulfilled, (state, action) => {
+        if (action.payload) upsertRoutine(state.routines, action.payload);
       })
       .addCase(updateRoutine.fulfilled, (state, action) => {
         state.status = "succeeded";

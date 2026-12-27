@@ -11,16 +11,19 @@ import {
   type TrainingProfileFields,
 } from "../utils/routineAiDraft";
 
+/** Valores con los que otra pantalla abre el formulario (p. ej. la graduación del plan de inicio). */
+export type RoutineAiPrefill = Partial<Pick<RoutineAIFormData, "level" | "notes">>;
+
 /**
  * Formulario de "Crear rutina con IA": se rellena con el perfil de entrenamiento guardado
  * y guarda (con debounce) solo los cambios del usuario en esos campos.
  */
-export function useRoutineAiForm() {
+export function useRoutineAiForm(prefill?: RoutineAiPrefill) {
   const dispatch = useDispatch<AppDispatch>();
   const { loaded: trainingProfileLoaded, profile: savedTrainingProfile } = useSelector(
     (state: RootState) => state.trainingProfile
   );
-  const [formData, setFormData] = useState<RoutineAIFormData>(INITIAL_ROUTINE_AI_FORM);
+  const [formData, setFormData] = useState<RoutineAIFormData>(() => ({ ...INITIAL_ROUTINE_AI_FORM, ...prefill }));
   const profileHydratedRef = useRef(false);
   /** Últimos valores de perfil leídos o enviados: solo se guarda lo que el usuario cambia. */
   const lastSyncedProfileRef = useRef<TrainingProfileFields | null>(null);
