@@ -184,6 +184,11 @@ export default function Landing() {
             Privacidad
           </a>
           <span className="mx-2 text-[#444]">·</span>
+          {/* HTML estático fuera de la app: enlace normal, no <Link>. */}
+          <a href="/rutina-principiantes-casa" className="text-[#34C759] hover:underline">
+            Rutina para principiantes en casa
+          </a>
+          <span className="mx-2 text-[#444]">·</span>
           <span>Entrenamiento informativo; consulta a un profesional si lo necesitas.</span>
         </p>
       </footer>
