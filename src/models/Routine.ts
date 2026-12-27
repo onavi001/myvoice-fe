@@ -25,6 +25,8 @@ export interface RoutineData {
   shareCode?: string;
   /** Plan de inicio para principiantes (sin IA). Se guarda con la rutina para poder subir de etapa. */
   starterPlan?: boolean;
+  /** Borrador de /generate sin IA (cupo de Groq agotado): rutina base por reglas, no gastó cuota. No se guarda. */
+  aiFallback?: boolean;
   /** Etapa del plan de inicio (1-3); sin valor cuenta como la 1. */
   starterStage?: number;
   name: string;

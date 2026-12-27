@@ -246,6 +246,30 @@ describe("RoutineAI", () => {
     expect(await screen.findByText("Pantalla de login")).toBeTruthy();
   });
 
+  it("ni el plan de inicio ni la rutina base (IA ocupada) descuentan generaciones del mes", async () => {
+    const { getUsageCount } = await import("../utils/freemium");
+    const base = respond;
+    let reply: RoutineData = { ...structuredClone(generated), starterPlan: true };
+    respond = (url, init) => (url === "/api/routines/generate" ? reply : base(url, init));
+    renderPage();
+    await generateDraft();
+    expect(getUsageCount("aiGenerate")).toBe(0);
+    cleanup();
+
+    reply = { ...structuredClone(generated), aiFallback: true };
+    renderPage();
+    await generateDraft();
+    expect(getUsageCount("aiGenerate")).toBe(0);
+    expect(screen.getByText(/La IA está muy solicitada/)).toBeTruthy();
+    cleanup();
+
+    reply = structuredClone(generated);
+    renderPage();
+    await generateDraft();
+    expect(getUsageCount("aiGenerate")).toBe(1);
+    expect(screen.queryByText(/La IA está muy solicitada/)).toBeNull();
+  });
+
   it("un plan de inicio se guarda marcado como tal", async () => {
     const base = respond;
     respond = (url, init) => {

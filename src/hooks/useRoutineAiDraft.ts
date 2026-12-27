@@ -78,7 +78,8 @@ export function useRoutineAiDraft(formData: RoutineAIFormData) {
     setToast(null);
     try {
       const routine = await request();
-      recordFeatureUsage(feature);
+      // El servidor no cobra el plan de inicio ni la rutina base sin IA: el contador local tampoco.
+      if (!routine.starterPlan && !routine.aiFallback) recordFeatureUsage(feature);
       finishGeneration(routine);
     } catch (err) {
       const error = err as ThunkError;

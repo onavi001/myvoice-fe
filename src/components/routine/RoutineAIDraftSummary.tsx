@@ -34,6 +34,13 @@ export default function RoutineAIDraftSummary({ routine }: Props) {
         <p className="text-sm text-[#AAA] mt-1">
           {plural(routine.days.length, "día", "días")} · {plural(totalExercises, "ejercicio", "ejercicios")}
         </p>
+        {routine.aiFallback && (
+          <p className="mt-3 rounded-xl border border-[#FFD700]/30 bg-[#FFD700]/10 p-3 text-sm text-[#D1D1D1]">
+            <span className="font-semibold text-[#FFD700]">La IA está muy solicitada:</span> te armamos una rutina base
+            con tus datos. No se descontó de tus generaciones del mes; si quieres una más personalizada, vuelve a
+            generarla en unos minutos.
+          </p>
+        )}
         {routine.starterPlan && (
           <p className="mt-3 rounded-xl border border-[#34C759]/30 bg-[#34C759]/10 p-3 text-sm text-[#D1D1D1]">
             <span className="font-semibold text-[#34C759]">Plan de inicio:</span> pensado para quien empieza, con los
