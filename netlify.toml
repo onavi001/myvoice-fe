@@ -24,6 +24,12 @@
   to = "/privacy-policy.html"
   status = 301
 
+# Página pública para buscadores (HTML estático, sin la app).
+[[redirects]]
+  from = "/rutina-principiantes-casa"
+  to = "/rutina-principiantes-casa.html"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
