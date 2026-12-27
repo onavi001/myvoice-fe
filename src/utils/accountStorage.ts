@@ -4,6 +4,7 @@ import { clearAccountAiUsage } from "./freemium";
 import { cancelFirstWeekNudges } from "./firstWeekNudges";
 import { CHALLENGE_INVITE_HIDDEN_KEY } from "./challenge";
 import { cancelChallengeNudges } from "./challengeNudges";
+import { cancelWeeklyGoalNudge } from "./weeklyGoalNudge";
 import { OFFLINE_QUEUE_KEY } from "./offlineQueue";
 import { OFFLINE_CACHE_KEYS } from "./offlineCache";
 
@@ -33,6 +34,9 @@ export function clearAccountLocalData(): void {
     /* Sin permiso o fuera de la app no hay avisos que cancelar. */
   });
   cancelChallengeNudges().catch(() => {
+    /* Igual que arriba. */
+  });
+  cancelWeeklyGoalNudge().catch(() => {
     /* Igual que arriba. */
   });
 }
