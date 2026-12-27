@@ -1,8 +1,8 @@
-// Cierre de sesión (datos en el dispositivo), chat con el AI Coach y menú de navegación.
+// Cierre de sesión (datos en el dispositivo) y chat con el AI Coach. Las pestañas están en navigation/AppNavigation.test.tsx.
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const apiClient = vi.fn();
@@ -14,7 +14,6 @@ vi.mock("../utils/apiClient", () => ({
 const { setupStore } = await import("../store");
 const { logout } = await import("../store/userSlice");
 const { default: Chatbot } = await import("./Chatbot");
-const { default: Navbar } = await import("./Navbar");
 
 type Init = { method?: string; body?: string };
 
@@ -25,10 +24,6 @@ function storeWith(role = "user", extra: Record<string, unknown> = {}) {
     payload: { user: { _id: "u1", username: "Ana", role, ...extra }, token: "t" },
   });
   return store;
-}
-
-function Where() {
-  return <p>{`Página ${useLocation().pathname}`}</p>;
 }
 
 describe("cerrar sesión", () => {
@@ -121,65 +116,5 @@ describe("chat con el AI Coach", () => {
     await userEvent.click(screen.getByRole("button", { name: "Enviar" }));
     expect((await screen.findByRole("alert")).textContent).toBe("Límite de IA alcanzado");
     expect(box.value).toBe("Rutina de espalda");
-  });
-});
-
-describe("menú de navegación", () => {
-  afterEach(cleanup);
-
-  function renderNavbar(role: string) {
-    const store = storeWith(role);
-    const Shell = () => {
-      return (
-        <>
-          <Routes>
-            <Route path="*" element={<Where />} />
-          </Routes>
-        </>
-      );
-    };
-    render(
-      <Provider store={store}>
-        <MemoryRouter initialEntries={["/routine"]}>
-          <NavbarWithRouter />
-          <Shell />
-        </MemoryRouter>
-      </Provider>
-    );
-  }
-
-  function NavbarWithRouter() {
-    const noop = () => {};
-    return (
-      <Navbar
-        onMyRoutine={noop}
-        onNewRoutine={noop}
-        onProgress={noop}
-        onAdmin={noop}
-        onLogout={noop}
-        onGenerateRoutine={noop}
-      />
-    );
-  }
-
-  it("a un admin no le ofrece buscar coach, que lo devolvería a inicio", async () => {
-    renderNavbar("admin");
-    await userEvent.click(screen.getByRole("button", { name: "Abrir menú" }));
-    const menu = within(screen.getByRole("group", { name: "Menú" }));
-    expect(menu.getByRole("button", { name: /Admin/ })).toBeTruthy();
-    expect(menu.queryByRole("button", { name: /Buscar coach|Mi coach/ })).toBeNull();
-  });
-
-  it("un usuario ve buscar coach y el menú se cierra con Escape o al navegar", async () => {
-    renderNavbar("user");
-    await userEvent.click(screen.getByRole("button", { name: "Abrir menú" }));
-    expect(screen.getByRole("button", { name: /Buscar coach/ })).toBeTruthy();
-    await userEvent.keyboard("{Escape}");
-    expect(screen.queryByRole("group", { name: "Menú" })).toBeNull();
-
-    await userEvent.click(screen.getByRole("button", { name: "Abrir menú" }));
-    await userEvent.click(screen.getByRole("button", { name: /Tu opinión/ }));
-    expect(screen.getByText("Página /tu-opinion")).toBeTruthy();
-    expect(screen.queryByRole("group", { name: "Menú" })).toBeNull();
   });
 });

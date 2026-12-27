@@ -1,10 +1,11 @@
-import { useState, useEffect, useCallback, memo, lazy, Suspense } from "react";
+import { useState, useEffect, memo, lazy, Suspense } from "react";
 import { Provider, useDispatch, useSelector } from "react-redux";
 import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation, Navigate, Outlet } from "react-router-dom";
 import { store, RootState, AppDispatch } from "./store";
-import { verifyUser, logout } from "./store/userSlice";
+import { verifyUser } from "./store/userSlice";
 import { m, AnimatePresence } from "framer-motion";
 import Navbar from "./components/Navbar";
+import { AppChatProvider } from "./contexts/AppChatProvider";
 import Loader from "./components/Loader";
 import Layout from "./components/layout";
 import StartPage from "./pages/StartPage";
@@ -32,6 +33,7 @@ const Routine = lazy(() => import("./pages/Routine"));
 const RoutineAI = lazy(() => import("./pages/RoutineAI"));
 const RoutineForm = lazy(() => import("./pages/RoutineForm"));
 const Progress = lazy(() => import("./pages/Progress"));
+const More = lazy(() => import("./pages/More"));
 const RoutineEdit = lazy(() => import("./pages/RoutineEdit"));
 const ExerciseVideos = lazy(() => import("./pages/ExerciseVideos"));
 const CoachesDashboard = lazy(() => import("./pages/CoachesDashboard"));
@@ -115,7 +117,6 @@ const AppInitializer = memo(function AppInitializer({ children }: AppInitializer
   const navigate = useNavigate();
   const location = useLocation();
   const { loading, token, user } = useSelector((state: RootState) => state.user);
-  const selectedRoutine = useSelector((state: RootState) => state.routine.selectedRoutineId);
   const [isInitialLoad, setIsInitialLoad] = useState<boolean>(true);
   const [isRouteChanging, setIsRouteChanging] = useState<boolean>(false);
 
@@ -159,23 +160,6 @@ const AppInitializer = memo(function AppInitializer({ children }: AppInitializer
   const showNavbar = token && location.pathname !== "/login";
   const isLoading = isInitialLoad || loading || isRouteChanging;
 
-  const onMyRoutine = useCallback(() => navigate("/routine"), [navigate]);
-  const onNewRoutine = useCallback(() => navigate("/routine-form"), [navigate]);
-  const onProgress = useCallback(() => navigate("/progress"), [navigate]);
-  const onAdmin = useCallback(() => navigate("/admin"), [navigate]);
-  const onLogout = useCallback(() => {
-    dispatch(logout());
-    navigate("/login");
-  }, [dispatch, navigate]);
-  const onGenerateRoutine = useCallback(() => navigate("/routine-AI"), [navigate]);
-  const onEditRoutine = useCallback(
-    () =>
-      location.pathname === "/routine" && selectedRoutine !== null
-        ? navigate(`/routine-edit/${selectedRoutine}`)
-        : undefined,
-    [navigate, location.pathname, selectedRoutine]
-  );
-
   if (isLoading) {
     return (
       <AnimatePresence>
@@ -197,19 +181,11 @@ const AppInitializer = memo(function AppInitializer({ children }: AppInitializer
   return (
     <RoutineAiOnboardingProvider>
       <FeaturedMedalProvider>
-        <AppUpdateGate />
-        {showNavbar && (
-          <Navbar
-            onMyRoutine={onMyRoutine}
-            onNewRoutine={onNewRoutine}
-            onProgress={onProgress}
-            onAdmin={onAdmin}
-            onLogout={onLogout}
-            onGenerateRoutine={onGenerateRoutine}
-            onEditRoutine={onEditRoutine}
-          />
-        )}
-        {user ? <Layout>{children}</Layout> : children}
+        <AppChatProvider>
+          <AppUpdateGate />
+          {showNavbar && <Navbar />}
+          {user ? <Layout>{children}</Layout> : children}
+        </AppChatProvider>
       </FeaturedMedalProvider>
     </RoutineAiOnboardingProvider>
   );
@@ -230,6 +206,7 @@ const routes: RouteConfig[] = [
   { path: "/routine-AI", element: <RoutineAI />, protected: true },
   { path: "/routine-form", element: <RoutineForm />, protected: true },
   { path: "/progress", element: <Progress />, protected: true },
+  { path: "/mas", element: <More />, protected: true },
   { path: "/routine-edit/:routineId", element: <RoutineEdit />, protected: true },
   {
     path: "/routine-edit/:routineId/videos/:dayIndex/:exerciseIndex",

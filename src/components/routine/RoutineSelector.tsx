@@ -1,4 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { AppDispatch } from "../../store";
 import { selectRoutine } from "../../store/routineSlice";
 import { RootState } from "../../store";
@@ -17,6 +18,7 @@ export default function RoutineSelector({
   setSelectedDay: (day: RoutineData["days"][number]) => void;
 }) {
   const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
   const routines = useSelector(selectPersonalRoutines);
   const { selectedRoutineId } = useSelector((state: RootState) => state.routine);
   const { user } = useSelector((state: RootState) => state.user);
@@ -54,6 +56,15 @@ export default function RoutineSelector({
             </button>
           );
         })}
+        {/* Crear otra rutina estaba solo en el menú; ahora está junto a las rutinas. */}
+        <button
+          type="button"
+          onClick={() => navigate("/routine-form")}
+          aria-label="Nueva rutina"
+          className="px-2 py-1 rounded-full text-xs font-medium shrink-0 border border-dashed border-[#4A4A4A] text-[#B0B0B0] hover:bg-[#2D2D2D]"
+        >
+          + Nueva
+        </button>
       </div>
       {selectedRoutineId && (
         <div role="group" aria-label="Días" className="flex overflow-x-auto space-x-2 mb-4 scrollbar-hidden">

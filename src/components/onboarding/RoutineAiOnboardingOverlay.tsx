@@ -6,7 +6,7 @@ import Button from "../Button";
 import HappyCoach from "../mascot/HappyCoach";
 import { useEscapeKey } from "../../hooks/useEscapeKey";
 
-type TargetId = "onboarding-navbar-ai" | "onboarding-empty-ai-cta" | "onboarding-ai-form" | "onboarding-ai-save";
+type TargetId = "onboarding-more-tab" | "onboarding-empty-ai-cta" | "onboarding-ai-form" | "onboarding-ai-save";
 
 type StepConfig = {
   target: TargetId | null;
@@ -27,7 +27,7 @@ const STEP_CONFIG: Record<RoutineAiOnboardingStep, StepConfig> = {
   "go-ai": {
     target: "onboarding-empty-ai-cta",
     title: "Rutina con IA",
-    body: "Pulsa «Crear mi rutina» o, desde cualquier pantalla, el botón azul «Rutina con IA» en la barra superior.",
+    body: "Pulsa «Crear mi rutina». Desde cualquier pantalla también lo tienes en «Más» → «Crear rutina con IA».",
     primaryLabel: "Siguiente",
     showSpotlight: true,
   },
@@ -60,13 +60,14 @@ type Rect = { top: number; left: number; width: number; height: number };
 function resolveTarget(step: RoutineAiOnboardingStep, pathname: string): TargetId | null {
   const config = STEP_CONFIG[step];
   if (!config.target) return null;
+  // Sin el botón de la página vacía se señala la pestaña «Más», donde está «Crear rutina con IA».
   if (step === "go-ai" && pathname !== "/routine") {
-    return "onboarding-navbar-ai";
+    return "onboarding-more-tab";
   }
   if (step === "go-ai" && pathname === "/routine") {
     const emptyCta = document.getElementById("onboarding-empty-ai-cta");
     if (emptyCta) return "onboarding-empty-ai-cta";
-    return "onboarding-navbar-ai";
+    return "onboarding-more-tab";
   }
   return config.target;
 }
