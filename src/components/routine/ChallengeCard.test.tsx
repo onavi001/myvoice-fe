@@ -16,6 +16,12 @@ vi.mock("../../utils/medalShare/shareMedalAchievement", () => ({
   shareMedalAchievement: (achievement: unknown) => shareMedalAchievement(achievement),
 }));
 
+const requestNudgePermission = vi.fn(async () => {});
+vi.mock("../../utils/firstWeekNudges", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../utils/firstWeekNudges")>()),
+  requestNudgePermission: () => requestNudgePermission(),
+}));
+
 const { setupStore } = await import("../../store");
 const { default: ChallengeCard } = await import("./ChallengeCard");
 
@@ -69,6 +75,7 @@ beforeEach(() => {
   apiClient.mockReset();
   apiClient.mockImplementation(fakeBackend);
   shareMedalAchievement.mockClear();
+  requestNudgePermission.mockClear();
   current = { challenge: null };
   failStart = false;
   localStorage.clear();
@@ -87,6 +94,8 @@ describe("ChallengeCard", () => {
 
     expect(apiClient).toHaveBeenCalledWith("/api/challenge/start", { method: "POST" });
     expect(await screen.findByText("Día 1 de 30 · 0 de 12 días")).toBeTruthy();
+    // Buen momento para pedir permiso: acaba de decidir que quiere los recordatorios del reto.
+    expect(requestNudgePermission).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Tu primer entreno del reto puede ser hoy.")).toBeTruthy();
     expect(screen.getByRole("progressbar", { name: "Días entrenados del reto" }).getAttribute("aria-valuenow")).toBe(
       "0"
@@ -110,6 +119,7 @@ describe("ChallengeCard", () => {
 
     expect((await screen.findByRole("alert")).textContent).toBe("Sin conexión");
     expect(screen.getByRole("button", { name: "Empezar el reto" })).toBeTruthy();
+    expect(requestNudgePermission).not.toHaveBeenCalled();
   });
 
   it("«Ahora no» esconde la invitación también al volver", async () => {

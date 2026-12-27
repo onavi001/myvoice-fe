@@ -38,7 +38,11 @@ const routine = {
   ],
 };
 
-function setup({ createdDaysAgo = 0, progress = [] as Array<{ date: string }> } = {}) {
+function setup({
+  createdDaysAgo = 0,
+  progress = [] as Array<{ date: string; completed?: boolean }>,
+  challengeDaysAgo = null as number | null,
+} = {}) {
   const store = setupStore();
   store.dispatch({
     type: "user/setUser",
@@ -55,6 +59,12 @@ function setup({ createdDaysAgo = 0, progress = [] as Array<{ date: string }> } 
   });
   store.dispatch({ type: "routine/fetchRoutines/fulfilled", payload: [routine] });
   store.dispatch({ type: "progress/fetchProgress/fulfilled", payload: progress });
+  if (challengeDaysAgo !== null) {
+    store.dispatch({
+      type: "challenge/fetch/fulfilled",
+      payload: { startedAt: new Date(Date.now() - challengeDaysAgo * DAY_MS).toISOString(), days: 30, goal: 12 },
+    });
+  }
   render(
     <Provider store={store}>
       <Probe />
@@ -129,6 +139,30 @@ describe("useFirstWeekNudges", () => {
     setup();
     await new Promise((r) => setTimeout(r, 20));
     expect(notifications.checkPermissions).not.toHaveBeenCalled();
+  });
+
+  it("con el reto en marcha añade el aviso del reto, en un día sin otros avisos", async () => {
+    setup({
+      createdDaysAgo: 30,
+      challengeDaysAgo: 1,
+      progress: [{ date: new Date(Date.now() - DAY_MS).toISOString(), completed: true }],
+    });
+    await waitFor(() => expect(scheduledIds()).toEqual(expect.arrayContaining([1103, 1104, 1105])));
+    const all = notifications.schedule.mock.calls.flatMap(
+      (call) => (call as unknown as [{ notifications: Scheduled[] }])[0].notifications
+    );
+    const pace = all.find((n) => n.id === 1105);
+    expect(pace?.body).toBe("Llevas 1 de 12 en tu reto y quedan 28 días: hoy toca entrenar.");
+    const days = all.map((n) => n.schedule.at.toDateString());
+    expect(new Set(days).size).toBe(days.length);
+  });
+
+  it("el aviso del reto no sale el mismo día que otro aviso de la app", async () => {
+    // Cuenta de ayer: «empieza hoy» cae dentro de 2 días, el mismo día que el del reto (apuntado hoy).
+    setup({ createdDaysAgo: 1, challengeDaysAgo: 0 });
+    await waitFor(() => expect(scheduledIds()).toEqual(expect.arrayContaining([1102])));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(scheduledIds()).not.toContain(1105);
   });
 
   it("una cuenta de hace un mes no recibe avisos de primera semana", async () => {

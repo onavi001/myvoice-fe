@@ -10,6 +10,7 @@ import {
   type ChallengeDay,
   type ChallengeStatus,
 } from "../../utils/challenge";
+import { requestNudgePermission } from "../../utils/firstWeekNudges";
 import type { ProgressAchievement } from "../../utils/progressAchievements";
 import MedalShareButton from "../progress/MedalShareButton";
 
@@ -104,9 +105,15 @@ export default function ChallengeCard({ hideInvite = false }: Props) {
 
   const status = useMemo(() => (challenge ? challengeStatus(challenge, progress) : null), [challenge, progress]);
 
-  const handleStart = () => {
+  const handleStart = async () => {
     setCalendarOpen(false);
-    void dispatch(startChallenge());
+    const result = await dispatch(startChallenge());
+    // Acaba de decidir que quiere el reto: buen momento para pedir permiso de avisos (Android 13+).
+    if (startChallenge.fulfilled.match(result)) {
+      requestNudgePermission().catch(() => {
+        /* Sin permiso no hay avisos; el reto funciona igual. */
+      });
+    }
   };
 
   const handleLeave = async () => {
@@ -140,7 +147,7 @@ export default function ChallengeCard({ hideInvite = false }: Props) {
         </p>
         {errorMessage}
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" onClick={handleStart} disabled={saving} className={primaryButton}>
+          <button type="button" onClick={() => void handleStart()} disabled={saving} className={primaryButton}>
             {saving ? "Empezando…" : "Empezar el reto"}
           </button>
           <button
@@ -179,7 +186,7 @@ export default function ChallengeCard({ hideInvite = false }: Props) {
       <div className="mt-3 flex flex-wrap gap-2">
         {finished ? (
           <>
-            <button type="button" onClick={handleStart} disabled={saving} className={primaryButton}>
+            <button type="button" onClick={() => void handleStart()} disabled={saving} className={primaryButton}>
               {status.completed ? "Empezar otro reto" : "Empezar de nuevo"}
             </button>
             <button type="button" onClick={() => void handleLeave()} disabled={saving} className={secondaryButton}>
