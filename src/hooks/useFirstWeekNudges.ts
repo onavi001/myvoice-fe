@@ -7,12 +7,15 @@ import { planChallengeNudges } from "../utils/challengeNudges";
 import { applyFirstWeekNudges, planFirstWeekNudges } from "../utils/firstWeekNudges";
 import type { ProgressData } from "../models/Progress";
 import { resolveSuggestedDay } from "../utils/todayWorkout";
+import { countWeeklyPlanSessions } from "../utils/planStreak";
+import { planWeeklyGoalNudge } from "../utils/weeklyGoalNudge";
 import { chosenReminderTime } from "./useWorkoutReminders";
 
 /**
- * Reprograma los avisos de la primera semana, los de volver a entrenar y los del reto de 30 días cuando cambian la
- * cuenta, la rutina, los entrenos o el reto. Espera a que rutinas y progreso hayan cargado: con datos a medias
- * cancelaría o programaría avisos que no tocan. Los del reto no salen un día que ya tiene otro aviso.
+ * Reprograma los avisos de la primera semana, los de volver a entrenar, los del reto de 30 días y el de la meta
+ * semanal cuando cambian la cuenta, la rutina, los entrenos o el reto. Espera a que rutinas y progreso hayan cargado:
+ * con datos a medias cancelaría o programaría avisos que no tocan. Como mucho sale un aviso al día: el reto evita los
+ * días de los generales y la meta semanal, los de ambos.
  */
 export function useFirstWeekNudges() {
   const dispatch = useDispatch<AppDispatch>();
@@ -44,6 +47,8 @@ export function useFirstWeekNudges() {
   const challengeStart = challenge?.startedAt ?? "";
   const challengeDays = challenge?.days ?? 0;
   const challengeGoal = challenge?.goal ?? 0;
+  // La meta semanal sale del registro de sesiones del plan (el mismo que la tarjeta), que se guarda junto al progreso.
+  const week = routine ? countWeeklyPlanSessions(routine) : { done: 0, total: 0 };
 
   useEffect(() => {
     if (user?.role === "user") void dispatch(fetchChallenge());
@@ -75,20 +80,44 @@ export function useFirstWeekNudges() {
     });
   }, [plan]);
 
+  // Hasta saber si hay reto no se tocan ni sus avisos ni el semanal: cancelaría avisos de un reto que solo falta cargar.
+  const challengePlan = useMemo(
+    () =>
+      ready && challengeLoaded
+        ? planChallengeNudges({
+            now: new Date(),
+            challenge: challengeStart ? { startedAt: challengeStart, days: challengeDays, goal: challengeGoal } : null,
+            progress: doneKey
+              ? doneKey.split("|").map((date, i) => ({ _id: `c${i}`, date, completed: true }) as ProgressData)
+              : [],
+            time: chosenReminderTime(),
+            busyDays: busyKey ? busyKey.split("|").map((iso) => new Date(iso)) : [],
+          })
+        : null,
+    [ready, challengeLoaded, challengeStart, challengeDays, challengeGoal, doneKey, busyKey]
+  );
+  const challengeBusyKey = challengePlan ? challengePlan.schedule.map((n) => n.at.toISOString()).join("|") : "";
+
   useEffect(() => {
-    // Hasta saber si hay reto no se toca: cancelaría avisos de un reto que solo falta cargar.
-    if (!ready || !challengeLoaded) return;
-    const challengePlan = planChallengeNudges({
-      now: new Date(),
-      challenge: challengeStart ? { startedAt: challengeStart, days: challengeDays, goal: challengeGoal } : null,
-      progress: doneKey
-        ? doneKey.split("|").map((date, i) => ({ _id: `c${i}`, date, completed: true }) as ProgressData)
-        : [],
-      time: chosenReminderTime(),
-      busyDays: busyKey ? busyKey.split("|").map((iso) => new Date(iso)) : [],
-    });
+    if (!challengePlan) return;
     applyFirstWeekNudges(challengePlan).catch(() => {
       /* Igual que arriba. */
     });
-  }, [ready, challengeLoaded, challengeStart, challengeDays, challengeGoal, doneKey, busyKey]);
+  }, [challengePlan]);
+
+  useEffect(() => {
+    if (!ready || !challengeLoaded) return;
+    const busy = [busyKey, challengeBusyKey].filter(Boolean).join("|");
+    const weeklyPlan = planWeeklyGoalNudge({
+      now: new Date(),
+      done: week.done,
+      goal: week.total,
+      time: chosenReminderTime(),
+      busyDays: busy ? busy.split("|").map((iso) => new Date(iso)) : [],
+    });
+    applyFirstWeekNudges(weeklyPlan).catch(() => {
+      /* Igual que arriba. */
+    });
+    // doneKey: al completar un día cambian el progreso y el registro de sesiones a la vez.
+  }, [ready, challengeLoaded, week.done, week.total, busyKey, challengeBusyKey, doneKey]);
 }
