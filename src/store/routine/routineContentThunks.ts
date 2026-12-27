@@ -2,7 +2,13 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import type { IDay } from "../../models/Day";
 import { apiClient } from "../../utils/apiClient";
-import { dropQueuedCompletion, enqueueCompletion, isNetworkError } from "../../utils/offlineQueue";
+import {
+  dropQueuedCompletion,
+  dropQueuedExerciseFields,
+  enqueueCompletion,
+  enqueueExerciseUpdate,
+  isNetworkError,
+} from "../../utils/offlineQueue";
 import { refreshOfflinePending } from "../offlineSlice";
 import type { RootState } from "../index";
 import type { ThunkError } from "../thunkError";
@@ -84,18 +90,33 @@ export const updateExercise = createAsyncThunk<
     exerciseId: string;
     exerciseData: Partial<RoutineExercise>;
   },
-  { rejectValue: ThunkError }
->("routine/updateExercise", async ({ routineId, dayId, exerciseId, exerciseData }, { rejectWithValue }) => {
-  try {
-    const data = await apiClient<RoutineExercise>(`/api/exercises/${exerciseId}`, {
-      method: "PUT",
-      body: JSON.stringify(exerciseData),
-    });
-    return { routineId, dayId, exerciseId, exercise: data };
-  } catch (error) {
-    return rejectWithValue(toRoutineThunkError(error, "Error al actualizar ejercicio"));
+  { rejectValue: ThunkError; state: RootState }
+>(
+  "routine/updateExercise",
+  async ({ routineId, dayId, exerciseId, exerciseData }, { dispatch, getState, rejectWithValue }) => {
+    try {
+      const data = await apiClient<RoutineExercise>(`/api/exercises/${exerciseId}`, {
+        method: "PUT",
+        body: JSON.stringify(exerciseData),
+      });
+      dropQueuedExerciseFields(exerciseId, Object.keys(exerciseData));
+      dispatch(refreshOfflinePending());
+      return { routineId, dayId, exerciseId, exercise: data };
+    } catch (error) {
+      // Sin conexión (p. ej. al cambiar el peso en el gimnasio) se guarda en el teléfono y se sube al volver la red.
+      const current = getState()
+        .routine.routines.find((r) => toId(r._id) === toId(routineId))
+        ?.days.find((d) => toId(d._id) === toId(dayId))
+        ?.exercises.find((e) => toId(e._id) === toId(exerciseId));
+      if (isNetworkError(error) && current) {
+        enqueueExerciseUpdate({ routineId, dayId, exerciseId, data: exerciseData });
+        dispatch(refreshOfflinePending());
+        return { routineId, dayId, exerciseId, exercise: { ...current, ...exerciseData } as RoutineExercise };
+      }
+      return rejectWithValue(toRoutineThunkError(error, "Error al actualizar ejercicio"));
+    }
   }
-});
+);
 
 // Eliminar un ejercicio
 export const deleteExercise = createAsyncThunk<

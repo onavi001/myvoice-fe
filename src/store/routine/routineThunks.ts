@@ -2,7 +2,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import type { IRoutine, RoutineData } from "../../models/Routine";
 import { apiClient, type ApiError } from "../../utils/apiClient";
-import { applyQueuedCompletions } from "../../utils/offlineQueue";
+import { applyQueuedExerciseChanges } from "../../utils/offlineQueue";
 import { readRoutinesCache, saveRoutinesCache } from "../../utils/offlineCache";
 import { isTransientError } from "../../utils/networkError";
 import { setStale } from "../offlineSlice";
@@ -32,13 +32,13 @@ export const fetchRoutines = createAsyncThunk<
       saveRoutinesCache(routines);
       dispatch(setStale({ routines: false }));
       // Las marcas hechas sin conexión aún no están en el servidor.
-      return applyQueuedCompletions(routines);
+      return applyQueuedExerciseChanges(routines);
     } catch (error) {
       // Sin conexión se abren las rutinas guardadas en el teléfono; useOfflineSync las vuelve a pedir con red.
       const cached = isTransientError(error) ? readRoutinesCache() : null;
       if (cached) {
         dispatch(setStale({ routines: true }));
-        return applyQueuedCompletions(cached);
+        return applyQueuedExerciseChanges(cached);
       }
       return rejectWithValue(toRoutineThunkError(error, "Error al obtener rutinas"));
     }

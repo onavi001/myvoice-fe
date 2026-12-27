@@ -9,7 +9,7 @@ vi.mock("../utils/apiClient", () => ({
 }));
 
 const { setupStore } = await import("./index");
-const { updateExerciseCompleted, fetchRoutines } = await import("./routineSlice");
+const { updateExerciseCompleted, updateExercise, fetchRoutines } = await import("./routineSlice");
 const { addProgress, fetchProgress, deleteProgress, editProgress } = await import("./progressSlice");
 const { syncOfflineQueue } = await import("./offlineSlice");
 const { readQueue } = await import("../utils/offlineQueue");
@@ -70,7 +70,10 @@ function onlineBackend() {
   let n = 0;
   apiClient.mockImplementation(async (url: string, init?: { method?: string; body?: string }) => {
     const body = JSON.parse(init?.body ?? "{}");
-    if (url.startsWith("/api/exercises/") && init?.method === "PUT") return { completed: body.completed };
+    if (url.startsWith("/api/exercises/") && init?.method === "PUT") {
+      if ("weight" in body && typeof body.weight !== "number") throw { message: "weight debe ser número", status: 400 };
+      return { _id: url.split("/").pop(), name: "Sentadilla", completed: false, ...body };
+    }
     if (url === "/api/progress" && init?.method === "POST") {
       if ("_id" in body) throw { message: "_id no permitido", status: 400 };
       n += 1;
@@ -139,6 +142,38 @@ describe("entrenar sin conexión", () => {
     await store.dispatch(updateExerciseCompleted({ routineId: "r1", dayId: "d1", exerciseId: "e1", completed: false }));
     expect(readQueue()).toEqual([]);
     expect(exercises(store)).toEqual([false, false]);
+  });
+
+  it("sin red, cambiar el peso o las repeticiones se guarda en el teléfono y se sube al volver la red", async () => {
+    const store = setup();
+    apiClient.mockRejectedValue(offline);
+    const result = await store
+      .dispatch(
+        updateExercise({ routineId: "r1", dayId: "d1", exerciseId: "e1", exerciseData: { weight: 25, reps: 8 } })
+      )
+      .unwrap();
+    expect(result.exercise).toMatchObject({ _id: "e1", name: "Sentadilla", weight: 25, reps: 8 });
+    expect(store.getState().routine.routines[0].days[0].exercises[0]).toMatchObject({ weight: 25, reps: 8 });
+    expect(store.getState().offline.pending).toBe(1);
+
+    onlineBackend();
+    await store.dispatch(syncOfflineQueue());
+    const [url, init] = apiClient.mock.calls.slice(-1)[0] as [string, { method: string; body: string }];
+    expect([url, init.method, JSON.parse(init.body)]).toEqual(["/api/exercises/e1", "PUT", { weight: 25, reps: 8 }]);
+    expect(readQueue()).toEqual([]);
+  });
+
+  it("un cambio guardado ya con red no se pisa con el pendiente del mismo campo", async () => {
+    const store = setup();
+    apiClient.mockRejectedValue(offline);
+    await store.dispatch(
+      updateExercise({ routineId: "r1", dayId: "d1", exerciseId: "e1", exerciseData: { weight: 25, reps: 8 } })
+    );
+    onlineBackend();
+    await store.dispatch(
+      updateExercise({ routineId: "r1", dayId: "d1", exerciseId: "e1", exerciseData: { weight: 30 } })
+    );
+    expect(readQueue()).toEqual([expect.objectContaining({ data: { reps: 8 } })]);
   });
 
   it("al recargar rutinas y progreso mantiene lo pendiente", async () => {
