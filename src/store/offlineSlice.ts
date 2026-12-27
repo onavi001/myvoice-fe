@@ -30,10 +30,10 @@ function isRetryable(error: unknown): boolean {
 }
 
 async function send(op: QueuedOp): Promise<ProgressData | null> {
-  if (op.kind === "completion") {
+  if (op.kind !== "progress") {
     await apiClient<unknown>(`/api/exercises/${op.exerciseId}`, {
       method: "PUT",
-      body: JSON.stringify({ completed: op.completed }),
+      body: JSON.stringify(op.kind === "completion" ? { completed: op.completed } : op.data),
     });
     return null;
   }
