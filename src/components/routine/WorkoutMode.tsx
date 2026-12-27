@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../store";
 import { clearRoutineError } from "../../store/routineSlice";
-import { XMarkIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
+import { XMarkIcon, ChevronLeftIcon, ChevronRightIcon, MicrophoneIcon } from "@heroicons/react/24/outline";
 import { RoutineData } from "../../models/Routine";
 import ExerciseWorkoutDetail from "./ExerciseWorkoutDetail";
 import Button from "../Button";
@@ -11,6 +11,8 @@ import { useEscapeKey } from "../../hooks/useEscapeKey";
 import { useWakeLock } from "../../hooks/useWakeLock";
 import VoiceToggle from "../training/VoiceToggle";
 import { describeExerciseForSpeech, speak, stopSpeaking, techniqueCueForSpeech } from "../../utils/voiceCoach";
+import { useHandsFree } from "../../hooks/useHandsFree";
+import type { HandsFreeCommand } from "../../utils/handsFreeCommands";
 
 type DayExercise = RoutineData["days"][number]["exercises"][number];
 
@@ -97,6 +99,21 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
     }
   };
 
+  const goTo = (target: number) => {
+    if (target < 0 || target >= exercises.length || target === index) return;
+    setAdvanceMessage(null);
+    setIndex(target);
+    speak(announceExercise(exercises[target]), { interrupt: true });
+  };
+
+  const handleCommand = (command: HandsFreeCommand) => {
+    if (command === "done") void markDone();
+    else if (command === "next") goTo(index + 1);
+    else if (command === "previous") goTo(index - 1);
+    else if (current) speak(announceExercise(current), { interrupt: true });
+  };
+  const handsFree = useHandsFree(handleCommand);
+
   if (!current) {
     return (
       <div
@@ -134,6 +151,22 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
+          {handsFree.supported && (
+            <button
+              type="button"
+              onClick={handsFree.toggle}
+              aria-pressed={handsFree.active}
+              aria-label={handsFree.active ? "Desactivar manos libres" : "Activar manos libres"}
+              title="Manos libres"
+              className={`p-2 rounded-xl border touch-manipulation ${
+                handsFree.active
+                  ? "bg-[#34C759]/15 border-[#34C759]/50 text-[#34C759] animate-pulse"
+                  : "bg-[#252525] border-[#3C3C3C] text-[#888]"
+              }`}
+            >
+              <MicrophoneIcon className="w-6 h-6" />
+            </button>
+          )}
           <VoiceToggle />
           <button
             type="button"
@@ -161,6 +194,23 @@ export default function WorkoutMode({ routine, day, dayId, onClose, onGenerateEx
             >
               Cerrar
             </button>
+          </div>
+        )}
+        {handsFree.error && (
+          <p role="alert" className="mb-3 p-3 rounded-xl bg-[#3d2a2a] border border-[#EF5350] text-sm text-[#FF8A80]">
+            {handsFree.error}
+          </p>
+        )}
+        {handsFree.active && (
+          <div
+            aria-live="polite"
+            className="mb-3 rounded-xl bg-[#252525] border border-[#34C759]/40 p-3 text-sm text-[#E0E0E0]"
+          >
+            <p>
+              <span className="font-semibold text-[#34C759]">Manos libres.</span> Di «listo», «siguiente», «anterior» o
+              «repite».
+            </p>
+            {handsFree.heard && <p className="mt-1 text-xs text-[#888]">Entendí: «{handsFree.heard}»</p>}
           </div>
         )}
         {advanceMessage && (

@@ -119,6 +119,15 @@ export function speak(text: string, options: { interrupt?: boolean } = {}): void
   });
 }
 
+/** Se resuelve cuando Happy termina todo lo que tenía en cola (el modo manos libres no escucha mientras habla). */
+export async function whenSpeechIdle(): Promise<void> {
+  let current: Promise<void>;
+  do {
+    current = chain;
+    await current.catch(() => undefined);
+  } while (current !== chain);
+}
+
 /** Solo para tests: vuelve al estado inicial del módulo. */
 export function resetVoiceCoachForTests(): void {
   generation += 1;
