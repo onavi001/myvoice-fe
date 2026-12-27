@@ -3,10 +3,14 @@ import { IUser } from "../models/Users";
 import { apiClient, ApiError } from "../utils/apiClient";
 import { normalizeApiErrorMessage, toThunkError } from "../utils/apiErrors";
 import { readAuthToken } from "../utils/tokenStorage";
+import { isTransientError } from "../utils/networkError";
+import { readOfflineUser, saveOfflineUser } from "../utils/offlineCache";
 import type { RootState } from "./index";
 
 const USER_CACHE_KEY = "mv_user_session";
 export const VERIFY_RATE_LIMIT = "RATE_LIMIT";
+/** No se pudo verificar (sin red, servidor lento o caído): se sigue con la sesión y el usuario guardados. */
+export const VERIFY_UNAVAILABLE = "UNAVAILABLE";
 
 export const readCachedUser = (): IUser | null => {
   try {
@@ -18,6 +22,8 @@ export const readCachedUser = (): IUser | null => {
 };
 
 export const persistUserCache = (user: IUser | null) => {
+  // Copia reducida en localStorage: la de sesión se pierde al cerrar la app y sin red no se puede volver a pedir.
+  saveOfflineUser(user);
   if (!user) {
     sessionStorage.removeItem(USER_CACHE_KEY);
     return;
@@ -134,11 +140,12 @@ export const verifyUser = createAsyncThunk<VerifyResult, void, { rejectValue: st
       return result;
     } catch (error) {
       const apiError = error as ApiError;
-      if (apiError.status === 429) {
-        // Sin poder verificar, mantenemos la sesión con el usuario cacheado.
-        const cached = readCachedUser();
+      if (isTransientError(error)) {
+        // Sin poder verificar, mantenemos la sesión con el usuario cacheado: cerrarla obligaría a entrar de nuevo
+        // con red y borraría lo guardado sin conexión.
+        const cached = readCachedUser() ?? readOfflineUser();
         if (cached && !getState().user.user) dispatch(userSlice.actions.restoreUser(cached));
-        return rejectWithValue(VERIFY_RATE_LIMIT);
+        return rejectWithValue(apiError.status === 429 ? VERIFY_RATE_LIMIT : VERIFY_UNAVAILABLE);
       }
       return rejectWithValue(apiError?.message || "Error al verificar sesión");
     }
@@ -278,7 +285,7 @@ const userSlice = createSlice({
       })
       .addCase(verifyUser.rejected, (state, action) => {
         state.loading = false;
-        if (action.payload === VERIFY_RATE_LIMIT) {
+        if (action.payload === VERIFY_RATE_LIMIT || action.payload === VERIFY_UNAVAILABLE) {
           state.error = null;
           return;
         }

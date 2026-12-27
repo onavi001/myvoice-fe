@@ -3,6 +3,9 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import type { IRoutine, RoutineData } from "../../models/Routine";
 import { apiClient, type ApiError } from "../../utils/apiClient";
 import { applyQueuedCompletions } from "../../utils/offlineQueue";
+import { readRoutinesCache, saveRoutinesCache } from "../../utils/offlineCache";
+import { isTransientError } from "../../utils/networkError";
+import { setStale } from "../offlineSlice";
 import { starterLevelUpDays, type StarterNextStage } from "../../utils/starterProgression";
 import type { RootState } from "../index";
 import type { ThunkError } from "../thunkError";
@@ -11,22 +14,32 @@ import { toId, toRoutineThunkError } from "./routineShared";
 // Comparte la petición en curso para que varios componentes no pidan la lista a la vez.
 let fetchRoutinesInFlight: Promise<RoutineData[]> | null = null;
 
+/** `silent`: recarga en segundo plano (al volver la red) sin cargador ni aviso de error. */
 export const fetchRoutines = createAsyncThunk<
   RoutineData[],
-  { force?: boolean } | void,
+  { force?: boolean; silent?: boolean } | void,
   { rejectValue: ThunkError; state: RootState }
 >(
   "routine/fetchRoutines",
-  async (_, { rejectWithValue }) => {
+  async (_, { dispatch, rejectWithValue }) => {
     if (!fetchRoutinesInFlight) {
       fetchRoutinesInFlight = apiClient<RoutineData[]>("/api/routines", { method: "GET" }).finally(() => {
         fetchRoutinesInFlight = null;
       });
     }
     try {
+      const routines = await fetchRoutinesInFlight;
+      saveRoutinesCache(routines);
+      dispatch(setStale({ routines: false }));
       // Las marcas hechas sin conexión aún no están en el servidor.
-      return applyQueuedCompletions(await fetchRoutinesInFlight);
+      return applyQueuedCompletions(routines);
     } catch (error) {
+      // Sin conexión se abren las rutinas guardadas en el teléfono; useOfflineSync las vuelve a pedir con red.
+      const cached = isTransientError(error) ? readRoutinesCache() : null;
+      if (cached) {
+        dispatch(setStale({ routines: true }));
+        return applyQueuedCompletions(cached);
+      }
       return rejectWithValue(toRoutineThunkError(error, "Error al obtener rutinas"));
     }
   },

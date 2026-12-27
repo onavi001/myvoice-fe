@@ -49,6 +49,22 @@ describe("useOfflineSync", () => {
     await waitFor(() => expect(readQueue()).toEqual([]));
   });
 
+  it("si se abrió con datos guardados, los vuelve a pedir al volver la red", async () => {
+    apiClient.mockResolvedValue({ completed: true });
+    const store = renderSync(true);
+    await waitFor(() => expect(readQueue()).toEqual([]));
+    store.dispatch({ type: "offline/setStale", payload: { routines: true, progress: true } });
+
+    apiClient.mockReset();
+    apiClient.mockResolvedValue([]);
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    await waitFor(() => expect(store.getState().offline.stale).toEqual({ routines: false, progress: false }));
+    const urls = apiClient.mock.calls.map(([url]) => url);
+    expect(urls).toEqual(expect.arrayContaining(["/api/routines", "/api/progress"]));
+  });
+
   it("sin sesión no envía nada", () => {
     renderSync(false);
     expect(apiClient).not.toHaveBeenCalled();

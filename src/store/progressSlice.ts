@@ -12,7 +12,9 @@ import {
   removeQueuedProgress,
   updateQueuedProgress,
 } from "../utils/offlineQueue";
-import { offlineProgressSynced, refreshOfflinePending } from "./offlineSlice";
+import { offlineProgressSynced, refreshOfflinePending, setStale } from "./offlineSlice";
+import { readProgressCache, saveProgressCache } from "../utils/offlineCache";
+import { isTransientError } from "../utils/networkError";
 
 interface ThunkError {
   message: string;
@@ -73,13 +75,14 @@ export const addProgress = createAsyncThunk<
 });
 
 // Obtener el progreso del usuario
+/** `silent`: recarga en segundo plano (al volver la red) sin cargador ni aviso de error. */
 export const fetchProgress = createAsyncThunk<
   ProgressData[],
-  { force?: boolean } | void,
+  { force?: boolean; silent?: boolean } | void,
   { rejectValue: ThunkError; state: import("./index").RootState }
 >(
   "progress/fetchProgress",
-  async (_, { rejectWithValue }) => {
+  async (_, { dispatch, rejectWithValue }) => {
     if (!fetchProgressInFlight) {
       fetchProgressInFlight = apiClient<ProgressData[]>("/api/progress", { method: "GET" }).finally(() => {
         fetchProgressInFlight = null;
@@ -87,10 +90,18 @@ export const fetchProgress = createAsyncThunk<
     }
     try {
       const data = await fetchProgressInFlight;
-      const entries = Array.isArray(data) ? data : [];
+      const entries = (Array.isArray(data) ? data : []).map(normalizeProgressEntry);
+      saveProgressCache(entries);
+      dispatch(setStale({ progress: false }));
       // Lo guardado sin conexión aún no está en el servidor.
-      return [...entries.map(normalizeProgressEntry), ...pendingProgressEntries()];
+      return [...entries, ...pendingProgressEntries()];
     } catch (error) {
+      // Sin conexión se muestra el progreso guardado en el teléfono; useOfflineSync lo vuelve a pedir con red.
+      const cached = isTransientError(error) ? readProgressCache() : null;
+      if (cached) {
+        dispatch(setStale({ progress: true }));
+        return [...cached, ...pendingProgressEntries()];
+      }
       return rejectWithValue(toThunkError(error, "Error al obtener progreso"));
     }
   },
@@ -183,9 +194,9 @@ const progressSlice = createSlice({
       .addCase(addProgress.rejected, (state, action) => {
         setAsyncFailed(state, (action.payload as ThunkError | undefined)?.message ?? "Error desconocido");
       })
-      .addCase(fetchProgress.pending, (state) => {
+      .addCase(fetchProgress.pending, (state, action) => {
         // `loadError` se mantiene durante el reintento: el aviso sigue visible hasta que llegue el progreso.
-        setAsyncLoading(state);
+        if (!action.meta?.arg?.silent) setAsyncLoading(state);
       })
       .addCase(fetchProgress.fulfilled, (state, action: PayloadAction<ProgressData[]>) => {
         setAsyncSucceeded(state);
@@ -193,6 +204,8 @@ const progressSlice = createSlice({
         state.loadError = null;
       })
       .addCase(fetchProgress.rejected, (state, action) => {
+        // Una recarga en segundo plano que falla deja lo que ya se ve.
+        if (action.meta?.arg?.silent) return;
         const message = (action.payload as ThunkError | undefined)?.message ?? "Error desconocido";
         setAsyncFailed(state, message);
         state.loadError = message;
