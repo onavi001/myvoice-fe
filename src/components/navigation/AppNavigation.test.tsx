@@ -162,4 +162,25 @@ describe("selector de rutinas", () => {
     await userEvent.click(screen.getByRole("button", { name: "Nueva rutina" }));
     expect(screen.getByText("Página /routine-form")).toBeTruthy();
   });
+
+  it("tiene «Editar» para la rutina elegida, que lleva a editarla", async () => {
+    const store = storeWith();
+    store.dispatch({
+      type: "routine/fetchRoutines/fulfilled",
+      payload: [{ _id: "r1", userId: "u1", name: "Fuerza", days: [], createdAt: "", updatedAt: "" }],
+    });
+    store.dispatch({ type: "routine/selectRoutine/fulfilled", payload: "r1" });
+    render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={["/routine"]}>
+          <RoutineSelector selectedDayId={null} setSelectedDayId={() => {}} setSelectedDay={() => {}} />
+          <Routes>
+            <Route path="*" element={<Where />} />
+          </Routes>
+        </MemoryRouter>
+      </Provider>
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "Editar rutina Fuerza" }));
+    expect(screen.getByText("Página /routine-edit/r1")).toBeTruthy();
+  });
 });
