@@ -20,6 +20,7 @@ import { FeaturedMedalProvider } from "./contexts/FeaturedMedalProvider";
 import AppUpdateGate from "./components/AppUpdateGate";
 import { useAppDataBootstrap } from "./hooks/useAppDataBootstrap";
 import { useFirstWeekNudges } from "./hooks/useFirstWeekNudges";
+import { useOfflineSync } from "./hooks/useOfflineSync";
 import { registerAndroidBackButton } from "./utils/androidBackButton";
 
 // Páginas con carga diferida: cada una se descarga solo al visitarla.
@@ -120,6 +121,7 @@ const AppInitializer = memo(function AppInitializer({ children }: AppInitializer
 
   useAppDataBootstrap();
   useFirstWeekNudges();
+  useOfflineSync();
 
   // Android: "atrás" cierra primero el diálogo abierto en vez de cambiar de pantalla con él encima.
   useEffect(() => registerAndroidBackButton(), []);

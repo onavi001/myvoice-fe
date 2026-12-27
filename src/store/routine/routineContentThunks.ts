@@ -2,6 +2,8 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import type { IDay } from "../../models/Day";
 import { apiClient } from "../../utils/apiClient";
+import { dropQueuedCompletion, enqueueCompletion, isNetworkError } from "../../utils/offlineQueue";
+import { refreshOfflinePending } from "../offlineSlice";
 import type { RootState } from "../index";
 import type { ThunkError } from "../thunkError";
 import { toId, toRoutineThunkError, type RoutineDay, type RoutineExercise } from "./routineShared";
@@ -116,17 +118,28 @@ export const updateExerciseCompleted = createAsyncThunk<
   { routineId: string; dayId: string; exerciseId: string; completed: boolean },
   { routineId: string; dayId: string; exerciseId: string; completed: boolean },
   { rejectValue: ThunkError }
->("routine/updateExerciseCompleted", async ({ routineId, dayId, exerciseId, completed }, { rejectWithValue }) => {
-  try {
-    const updatedExercise = await apiClient<{ completed: boolean }>(`/api/exercises/${exerciseId}`, {
-      method: "PUT",
-      body: JSON.stringify({ completed }),
-    });
-    return { routineId, dayId, exerciseId, completed: updatedExercise.completed };
-  } catch (error) {
-    return rejectWithValue(toRoutineThunkError(error, "Error al actualizar ejercicio"));
+>(
+  "routine/updateExerciseCompleted",
+  async ({ routineId, dayId, exerciseId, completed }, { dispatch, rejectWithValue }) => {
+    try {
+      const updatedExercise = await apiClient<{ completed: boolean }>(`/api/exercises/${exerciseId}`, {
+        method: "PUT",
+        body: JSON.stringify({ completed }),
+      });
+      dropQueuedCompletion(exerciseId);
+      dispatch(refreshOfflinePending());
+      return { routineId, dayId, exerciseId, completed: updatedExercise.completed };
+    } catch (error) {
+      // Sin conexión la marca se guarda en el teléfono y se sube al volver la red (store/offlineSlice).
+      if (isNetworkError(error)) {
+        enqueueCompletion({ routineId, dayId, exerciseId, completed });
+        dispatch(refreshOfflinePending());
+        return { routineId, dayId, exerciseId, completed };
+      }
+      return rejectWithValue(toRoutineThunkError(error, "Error al actualizar ejercicio"));
+    }
   }
-});
+);
 
 /**
  * Establecer videos para un ejercicio. El ejercicio solo guarda ids de documentos Video, que se comparten

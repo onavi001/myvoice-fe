@@ -2,6 +2,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import type { IRoutine, RoutineData } from "../../models/Routine";
 import { apiClient, type ApiError } from "../../utils/apiClient";
+import { applyQueuedCompletions } from "../../utils/offlineQueue";
 import { starterLevelUpDays, type StarterNextStage } from "../../utils/starterProgression";
 import type { RootState } from "../index";
 import type { ThunkError } from "../thunkError";
@@ -23,7 +24,8 @@ export const fetchRoutines = createAsyncThunk<
       });
     }
     try {
-      return await fetchRoutinesInFlight;
+      // Las marcas hechas sin conexión aún no están en el servidor.
+      return applyQueuedCompletions(await fetchRoutinesInFlight);
     } catch (error) {
       return rejectWithValue(toRoutineThunkError(error, "Error al obtener rutinas"));
     }
