@@ -1,4 +1,4 @@
-# Play Store release — v1.1.35 (versionCode 42)
+# Play Store release — v1.1.36 (versionCode 43)
 
 ## Archivo AAB
 
@@ -12,8 +12,8 @@ Salida: `android/app/build/outputs/bundle/release/app-release.aab`
 
 | Campo | Valor |
 |-------|--------|
-| `MV_VERSION_CODE` | 42 |
-| `MV_VERSION_NAME` | 1.1.35 |
+| `MV_VERSION_CODE` | 43 |
+| `MV_VERSION_NAME` | 1.1.36 |
 
 Definido en `android/gradle.properties`.
 
@@ -21,25 +21,21 @@ Definido en `android/gradle.properties`.
 
 **Novedades de esta versión** (máx. 500 caracteres en Play Console)
 
-- Si llevas unos días sin entrenar, Happy te recuerda qué día te toca, a la hora de tus recordatorios.
-- Si la IA está muy solicitada, te damos una rutina base al momento y no se descuenta de tus generaciones.
+- Más estabilidad: si algo falla en tu teléfono, nos enteramos al momento (sin datos personales) para arreglarlo cuanto antes.
 - Correcciones generales.
 
 ## Qué conviene probar en un dispositivo real
 
-Esta versión añade los avisos para volver a entrenar (#171) y el aviso de rutina base cuando la IA está saturada (#172, BE #103 ya en producción), y corrige el contador de generaciones con IA.
+Esta versión añade el registro de errores de la app (#175, BE #111 y #112 ya en producción). No cambia pantallas de usuario.
 
-- Avisos de volver: con permiso de notificaciones, entrenar un día y adelantar la fecha del teléfono 3 días hasta pasada la hora del aviso (18:00, o la de los recordatorios si están activados): llega «Tu [día] te espera: N ejercicios…». A los 7 días: «Retomar también cuenta…».
-- Volver a entrenar cancela los avisos pendientes (no llegan si ya entrenaste).
-- Cerrar sesión cancela los avisos.
-- Generar un plan de inicio (principiante sin notas): el contador «te quedan N generaciones» no baja.
-- Generar con IA (intermedio): el contador baja 1. (El aviso «La IA está muy solicitada» solo aparece si Groq está saturado; está cubierto por tests.)
-- AI Coach responde con normalidad.
-- Siguen funcionando «¡Subes de nivel!», reordenar ejercicios y «Continuar con Google».
+- La app abre y funciona con normalidad: entrar, ver la rutina, marcar ejercicios, progreso.
+- Admin (con cuenta admin): aparece la sección «Errores de la app» (vacía o con errores reales) y «Marcar como resuelto» quita uno.
+- Sin conexión, la app no muestra avisos nuevos por el registro de errores (se pierde en silencio).
+- Siguen funcionando «¡Subes de nivel!», los avisos de volver a entrenar, reordenar ejercicios y «Continuar con Google».
 
 ## Después de publicar en Play Store
 
-Cuando la versión esté disponible, actualizar en el backend (variables de entorno de Vercel o `src/config/appVersion.ts`) `APP_ANDROID_LATEST_VERSION=1.1.35` y `APP_ANDROID_LATEST_VERSION_CODE=42` para que la app avise de la actualización. Hacerlo antes pediría actualizar a una versión que aún no existe.
+Cuando la versión esté disponible, actualizar en el backend (variables de entorno de Vercel o `src/config/appVersion.ts`) `APP_ANDROID_LATEST_VERSION=1.1.36` y `APP_ANDROID_LATEST_VERSION_CODE=43` para que la app avise de la actualización. Hacerlo antes pediría actualizar a una versión que aún no existe.
 
 ## Si Google rechazó por permisos de fotos
 
@@ -53,4 +49,4 @@ Ver **`docs/PLAYSTORE_PHOTO_PERMISSIONS.md`** y actualizar la declaración en Pl
 - [ ] Play Console: permisos de fotos/vídeos sin READ_MEDIA ni cámara.
 - [ ] Pruebas en dispositivo de la lista de arriba.
 - [ ] Google Cloud: clientes OAuth de Android (paquete y SHA-1 de firma de Play y de subida) en el mismo proyecto que el cliente web.
-- [ ] Generar AAB y subir → versionCode **42**.
+- [ ] Generar AAB y subir → versionCode **43**.
