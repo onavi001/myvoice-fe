@@ -22,6 +22,7 @@ import { ArrowLeftIcon, CheckIcon, XMarkIcon, ChevronLeftIcon, ChevronRightIcon 
 import { ThunkError } from "../store/userManagementSlice";
 import { setUser } from "../store/userSlice";
 import AdminAiUsageSection from "../components/admin/AdminAiUsageSection";
+import AdminHandsFreeSection from "../components/admin/AdminHandsFreeSection";
 import AdminClientErrorsSection from "../components/admin/AdminClientErrorsSection";
 import AdminFeedbackSection from "../components/admin/AdminFeedbackSection";
 import AdminGrowthSection from "../components/admin/AdminGrowthSection";
@@ -476,6 +477,8 @@ const Admin: React.FC = () => {
           <AdminClientErrorsSection onUnauthorized={handleUnauthorized} />
 
           <AdminAiUsageSection onUnauthorized={handleUnauthorized} />
+
+          <AdminHandsFreeSection onUnauthorized={handleUnauthorized} />
 
           <AdminFeedbackSection onUnauthorized={handleUnauthorized} />
 
