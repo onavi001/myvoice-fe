@@ -22,7 +22,7 @@ const Toast: React.FC<ToastProps> = ({ message, type, onClose }) => {
   return (
     <div
       role={type === "error" ? "alert" : "status"}
-      className={`fixed bottom-4 right-4 p-2 rounded-md text-white ${type === "success" ? "bg-[#34C759]" : "bg-[#EF5350]"}`}
+      className={`fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] sm:bottom-4 right-4 z-[70] p-2 rounded-md text-white ${type === "success" ? "bg-[#34C759]" : "bg-[#EF5350]"}`}
     >
       {message}
       <button type="button" onClick={onClose} className="ml-2" aria-label="Cerrar aviso">

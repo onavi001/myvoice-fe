@@ -241,7 +241,7 @@ export default function Progress() {
           vm.setShowAddForm(true);
           scrollToHistorial();
         }}
-        className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full bg-[#34C759] text-black font-semibold shadow-lg px-5 min-h-12 touch-manipulation sm:bottom-8 sm:right-8"
+        className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-40 flex items-center gap-2 rounded-full bg-[#34C759] text-black font-semibold shadow-lg px-5 min-h-12 touch-manipulation sm:bottom-8 sm:right-8"
         aria-label="Agregar progreso"
       >
         <PlusIcon className="w-5 h-5" />
