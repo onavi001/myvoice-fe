@@ -1,17 +1,19 @@
 import { Capacitor } from "@capacitor/core";
 
 /**
- * Avisos para que quien acaba de registrarse empiece a entrenar y vuelva. `tomorrow` usa el mismo id que el aviso
- * de «Hoy no, recuérdamelo mañana» para que nunca lleguen los dos.
+ * Avisos para que quien acaba de registrarse empiece a entrenar (sus dos primeras semanas) y para que cualquiera
+ * que deje de entrenar vuelva (a los 3 y a los 7 días del último entreno, una vez por pausa). `tomorrow` usa el
+ * mismo id que el aviso de «Hoy no, recuérdamelo mañana» para que nunca lleguen los dos.
  */
-export const NUDGE_IDS = { tomorrow: 1101, dayThree: 1102, streak: 1103 } as const;
+export const NUDGE_IDS = { tomorrow: 1101, dayThree: 1102, streak: 1103, comeback: 1104 } as const;
 const ALL_IDS = Object.values(NUDGE_IDS);
 
 const NUDGE_HOUR = 18;
 const DAY_MS = 24 * 60 * 60 * 1000;
-/** Ventana en la que se avisa: las dos primeras semanas de la cuenta (el embudo mide si vuelve la segunda). */
+/** Ventana de los avisos para empezar: las dos primeras semanas de la cuenta (el embudo mide si vuelve la segunda). */
 const WINDOW_DAYS = 14;
 const STREAK_GAP_DAYS = 3;
+const COMEBACK_GAP_DAYS = 7;
 
 export type PlannedNudge = { id: number; at: Date; body: string };
 export type NudgePlan = { schedule: PlannedNudge[]; cancel: number[] };
@@ -22,21 +24,38 @@ type PlanInput = {
   workoutDates: Date[];
   /** Primer día de la rutina actual, o null si aún no tiene rutina. */
   firstDay: { dayName: string; exerciseCount: number } | null;
+  /** Día que toca ahora, para nombrarlo en los avisos de volver. */
+  nextDay?: { dayName: string; exerciseCount: number } | null;
+  /** Hora de los recordatorios que eligió la persona; sin ella, las 18:00. */
+  time?: { hour: number; minute: number } | null;
 };
 
-/** `days` días después de `from`, a las 18:00 en la hora del teléfono. */
-function daysLaterAtHour(from: Date, days: number): Date {
+type Time = { hour: number; minute: number };
+
+/** `days` días después de `from`, a la hora indicada en la hora del teléfono. */
+function daysLaterAt(from: Date, days: number, time: Time): Date {
   const at = new Date(from);
   at.setDate(at.getDate() + days);
-  at.setHours(NUDGE_HOUR, 0, 0, 0);
+  at.setHours(time.hour, time.minute, 0, 0);
   return at;
 }
+
+const exercises = (count: number) => `${count} ${count === 1 ? "ejercicio" : "ejercicios"}`;
 
 const isValid = (d: Date) => Number.isFinite(d.getTime());
 
 /** Qué avisos programar y cuáles cancelar. Pura: la usa el hook cada vez que cambian la rutina o los entrenos. */
-export function planFirstWeekNudges({ now, accountCreatedAt, workoutDates, firstDay }: PlanInput): NudgePlan {
+export function planFirstWeekNudges({
+  now,
+  accountCreatedAt,
+  workoutDates,
+  firstDay,
+  nextDay = null,
+  time = null,
+}: PlanInput): NudgePlan {
   if (!isValid(accountCreatedAt)) return { schedule: [], cancel: [] };
+  const hour: Time = time ?? { hour: NUDGE_HOUR, minute: 0 };
+  const daysLaterAtHour = (from: Date, days: number) => daysLaterAt(from, days, hour);
   const windowEnd = accountCreatedAt.getTime() + WINDOW_DAYS * DAY_MS;
   const future = (n: PlannedNudge) => n.at.getTime() > now.getTime() && n.at.getTime() <= windowEnd;
   const workouts = workoutDates.filter(isValid);
@@ -53,21 +72,32 @@ export function planFirstWeekNudges({ now, accountCreatedAt, workoutDates, first
       {
         id: NUDGE_IDS.dayThree,
         at: daysLaterAtHour(accountCreatedAt, 3),
-        body: `Tu rutina te espera: empieza hoy con ${firstDay.dayName}, son ${count} ${count === 1 ? "ejercicio" : "ejercicios"}.`,
+        body: `Tu rutina te espera: empieza hoy con ${firstDay.dayName}, son ${exercises(count)}.`,
       },
     ].filter(future);
     // El de mañana no se cancela aunque ya no toque: puede haber uno de «Hoy no» programado con ese id.
-    const cancel = [NUDGE_IDS.dayThree, NUDGE_IDS.streak].filter((id) => !schedule.some((n) => n.id === id));
+    const cancel = [NUDGE_IDS.dayThree, NUDGE_IDS.streak, NUDGE_IDS.comeback].filter(
+      (id) => !schedule.some((n) => n.id === id)
+    );
     return { schedule, cancel };
   }
 
+  // Volver a entrenar: sin ventana, pero cada aviso sale una sola vez por pausa (cuentan desde el último entreno).
   const last = new Date(Math.max(...workouts.map((d) => d.getTime())));
-  const streak = {
-    id: NUDGE_IDS.streak,
-    at: daysLaterAtHour(last, STREAK_GAP_DAYS),
-    body: `Llevas ${STREAK_GAP_DAYS} días sin entrenar. Unos minutos hoy y sigues avanzando.`,
-  };
-  const schedule = future(streak) ? [streak] : [];
+  const schedule = [
+    {
+      id: NUDGE_IDS.streak,
+      at: daysLaterAtHour(last, STREAK_GAP_DAYS),
+      body: nextDay
+        ? `Tu ${nextDay.dayName} te espera: ${exercises(nextDay.exerciseCount)}. Unos minutos hoy y sigues avanzando.`
+        : `Llevas ${STREAK_GAP_DAYS} días sin entrenar. Unos minutos hoy y sigues avanzando.`,
+    },
+    {
+      id: NUDGE_IDS.comeback,
+      at: daysLaterAtHour(last, COMEBACK_GAP_DAYS),
+      body: `Retomar también cuenta. Hoy basta con medio entreno${nextDay ? ` de ${nextDay.dayName}` : ""}: lo importante es volver.`,
+    },
+  ].filter((n) => n.at.getTime() > now.getTime());
   return { schedule, cancel: ALL_IDS.filter((id) => !schedule.some((n) => n.id === id)) };
 }
 
