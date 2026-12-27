@@ -12,6 +12,9 @@ describe("parseHandsFreeCommand", () => {
     expect(parseHandsFreeCommand(["atrás"])).toBe("previous");
     expect(parseHandsFreeCommand(["repite"])).toBe("repeat");
     expect(parseHandsFreeCommand(["otra vez"])).toBe("repeat");
+    expect(parseHandsFreeCommand(["Más tiempo"])).toBe("moreTime");
+    expect(parseHandsFreeCommand(["dame más descanso"])).toBe("moreTime");
+    expect(parseHandsFreeCommand(["espera"])).toBe("moreTime");
   });
 
   it("«ya» solo cuenta si es lo único que se dijo", () => {

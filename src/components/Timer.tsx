@@ -7,12 +7,15 @@ import { useWakeLock } from "../hooks/useWakeLock";
 import HappyCoach from "./mascot/HappyCoach";
 import VoiceToggle from "./training/VoiceToggle";
 import { restLine, setStartLine, speak, stopSpeaking } from "../utils/voiceCoach";
+import { registerRestExtender } from "../utils/restTimerControl";
 
 const PREP_SECONDS = 10;
 /** Pitido cada segundo en los últimos N s (prep, serie, descanso). */
 const FINAL_SECONDS_BEEP = 5;
 /** Happy avisa cuando quedan estos segundos de descanso (solo en descansos largos). */
 const REST_HEADS_UP_SECONDS = 10;
+/** Lo que suma «+30 s» (o «más tiempo» por voz) al descanso en curso. */
+const REST_EXTENSION_SECONDS = 30;
 /** Igual que el servidor. Un número mal escrito (100000) no debe construir millones de fases y colgar la app. */
 const MAX_SETS = 100;
 
@@ -79,6 +82,8 @@ export default function Timer({
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
   const [showCongrats, setShowCongrats] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  /** Alarga el descanso en curso; solo existe mientras el temporizador corre. */
+  const extendRestRef = useRef<((seconds: number) => boolean) | null>(null);
   /** Pausa de la felicitación antes de onComplete; se cancela al detener o desmontar. */
   const completeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mountedRef = useRef(true);
@@ -191,6 +196,19 @@ export default function Timer({
       if (liveStep) playTimerCue(COUNTDOWN_CUE[segment.phase]);
     };
 
+    // Alargar el descanso suma segundos a su fase: como todo se calcula desde el inicio, lo que sigue se corre solo.
+    const extendRest = (seconds: number) => {
+      const state = timerStateAt(segments, Date.now() - startedAt);
+      if (!state || state.segment.phase !== "rest") return false;
+      segments[state.index] = { ...state.segment, seconds: state.segment.seconds + seconds };
+      setTotalTime(segments[state.index].seconds);
+      speak(`${seconds} segundos más.`, { interrupt: true });
+      tick();
+      return true;
+    };
+    extendRestRef.current = extendRest;
+    const unregister = registerRestExtender(extendRest);
+
     tick();
     intervalRef.current = setInterval(tick, 250);
     const onVisible = () => {
@@ -201,6 +219,8 @@ export default function Timer({
     return () => {
       mountedRef.current = false;
       document.removeEventListener("visibilitychange", onVisible);
+      extendRestRef.current = null;
+      unregister();
       clearTick();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -282,7 +302,17 @@ export default function Timer({
             />
           </div>
         )}
-        <div className="mt-6 flex items-center justify-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          {phase === "rest" && (
+            <button
+              type="button"
+              onClick={() => extendRestRef.current?.(REST_EXTENSION_SECONDS)}
+              aria-label={`Alargar el descanso ${REST_EXTENSION_SECONDS} segundos`}
+              className="rounded-full border border-[#34C759]/60 px-4 py-2 text-lg text-[#34C759] min-h-12 touch-manipulation"
+            >
+              +{REST_EXTENSION_SECONDS} s
+            </button>
+          )}
           <VoiceToggle />
           <button
             type="button"

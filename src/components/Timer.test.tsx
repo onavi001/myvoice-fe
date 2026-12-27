@@ -17,6 +17,7 @@ vi.mock("../utils/voiceCoach", async (importOriginal) => ({
 }));
 
 const { default: Timer } = await import("./Timer");
+const { extendActiveRest } = await import("../utils/restTimerControl");
 
 // 10 s de preparación, series de 20 s y 30 s de descanso: prep 0-10, serie 1 10-30, descanso 30-60, serie 2 60-80.
 const props = { sets: 2, restTime: 30, setDurationSeconds: 20 };
@@ -185,5 +186,40 @@ describe("Timer", () => {
     renderTimer();
     act(() => screen.getByRole("button", { name: /Detener/ }).click());
     expect(stopSpeaking).toHaveBeenCalled();
+  });
+
+  it("«+30 s» alarga solo el descanso en curso, por botón o por voz", () => {
+    renderTimer();
+    // Fuera del descanso no hay botón y la voz no lo alarga.
+    expect(screen.queryByRole("button", { name: "Alargar el descanso 30 segundos" })).toBeNull();
+    expect(extendActiveRest(30)).toBe(false);
+
+    act(() => vi.advanceTimersByTime(35_000));
+    expect(label()).toContain("Descanso");
+    expect(label()).toContain("25 s");
+
+    act(() => screen.getByRole("button", { name: "Alargar el descanso 30 segundos" }).click());
+    expect(label()).toContain("55 s");
+    expect(speak).toHaveBeenCalledWith("30 segundos más.", { interrupt: true });
+
+    let extended = false;
+    act(() => {
+      extended = extendActiveRest(30);
+    });
+    expect(extended).toBe(true);
+    expect(label()).toContain("85 s");
+
+    // La serie 2 empieza cuando termina el descanso alargado.
+    act(() => vi.advanceTimersByTime(84_000));
+    expect(label()).toContain("Descanso");
+    act(() => vi.advanceTimersByTime(1_000));
+    expect(label()).toContain("Serie 2 de 2");
+  });
+
+  it("al cerrar el temporizador la voz ya no puede alargar nada", () => {
+    renderTimer();
+    act(() => vi.advanceTimersByTime(35_000));
+    cleanup();
+    expect(extendActiveRest(30)).toBe(false);
   });
 });
