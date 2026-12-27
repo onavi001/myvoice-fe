@@ -2,7 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 import Loader from "../Loader";
 import RetryButton from "../RetryButton";
 import Select from "../Select";
-import { fetchGrowthFunnel, type GrowthFunnel, type StarterFunnel } from "../../services/growthApi";
+import {
+  fetchGrowthFunnel,
+  type ChallengeFunnel,
+  type GrowthFunnel,
+  type StarterFunnel,
+} from "../../services/growthApi";
 import type { ApiError } from "../../utils/apiClient";
 
 const PERIODS = [4, 8, 12, 26] as const;
@@ -54,6 +59,21 @@ function starterSteps(starter: StarterFunnel): Step[] {
       hint: "Entre el día 7 y el 14; solo planes con 2 semanas o más",
     },
     { label: "Subieron de nivel", value: String(leveledUp), pct: percent(leveledUp, plans) },
+  ];
+}
+
+function challengeSteps(challenge: ChallengeFunnel): Step[] {
+  const { joined, trained, halfway, completed, ended } = challenge;
+  return [
+    { label: "Se apuntaron", value: String(joined), pct: joined > 0 ? 100 : 0 },
+    { label: "Entrenaron algún día", value: String(trained), pct: percent(trained, joined) },
+    { label: "Llegaron a la mitad", value: String(halfway), pct: percent(halfway, joined), hint: "6 días entrenados" },
+    {
+      label: "Completaron el reto",
+      value: `${completed} de ${ended}`,
+      pct: percent(completed, ended),
+      hint: "12 días en 30; solo quien ya terminó sus 30 días",
+    },
   ];
 }
 
@@ -211,6 +231,20 @@ export default function AdminGrowthSection({ onUnauthorized }: Props) {
             <p className="text-sm text-[#B0B0B0]">Nadie creó un plan de inicio en este periodo.</p>
           ) : (
             <FunnelSteps label="Embudo del plan de inicio" steps={starterSteps(data.starter)} />
+          )}
+        </div>
+      )}
+
+      {data?.challenge && (
+        <div className="mt-6 border-t border-[#3A3A3A] pt-4">
+          <h3 className="text-base font-semibold text-white">Reto de 30 días</h3>
+          <p className="mb-3 text-xs text-[#B0B0B0]">
+            Personas que se apuntaron (o lo reiniciaron) en el periodo: 12 días entrenados en 30.
+          </p>
+          {data.challenge.joined === 0 ? (
+            <p className="text-sm text-[#B0B0B0]">Nadie se apuntó al reto en este periodo.</p>
+          ) : (
+            <FunnelSteps label="Embudo del reto de 30 días" steps={challengeSteps(data.challenge)} />
           )}
         </div>
       )}
