@@ -5,6 +5,7 @@ import { cancelFirstWeekNudges } from "./firstWeekNudges";
 import { CHALLENGE_INVITE_HIDDEN_KEY } from "./challenge";
 import { cancelChallengeNudges } from "./challengeNudges";
 import { OFFLINE_QUEUE_KEY } from "./offlineQueue";
+import { OFFLINE_CACHE_KEYS } from "./offlineCache";
 
 export const CHATBOT_STORAGE_KEY = "chatbotMessages";
 
@@ -22,6 +23,7 @@ const ACCOUNT_KEYS = [
   AI_ROUTINE_KEY,
   CHALLENGE_INVITE_HIDDEN_KEY,
   OFFLINE_QUEUE_KEY,
+  ...OFFLINE_CACHE_KEYS,
 ];
 
 export function clearAccountLocalData(): void {

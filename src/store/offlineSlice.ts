@@ -7,9 +7,11 @@ interface OfflineState {
   /** Cambios guardados en el teléfono que faltan por subir. */
   pending: number;
   syncing: boolean;
+  /** Se mostró lo guardado en el teléfono porque no se pudo cargar del servidor: hay que volver a pedirlo. */
+  stale: { routines: boolean; progress: boolean };
 }
 
-const initialState: OfflineState = { pending: 0, syncing: false };
+const initialState: OfflineState = { pending: 0, syncing: false, stale: { routines: false, progress: false } };
 
 /** La entrada local ya existe en el servidor: se cambia por la del servidor (con su _id). */
 export const offlineProgressSynced = createAction<{ localId: string; entry: ProgressData | null }>(
@@ -70,6 +72,9 @@ const offlineSlice = createSlice({
     setPending(state, action: PayloadAction<number>) {
       state.pending = action.payload;
     },
+    setStale(state, action: PayloadAction<Partial<OfflineState["stale"]>>) {
+      state.stale = { ...state.stale, ...action.payload };
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -86,5 +91,5 @@ const offlineSlice = createSlice({
   },
 });
 
-export const { setPending } = offlineSlice.actions;
+export const { setPending, setStale } = offlineSlice.actions;
 export default offlineSlice.reducer;

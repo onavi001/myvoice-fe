@@ -130,8 +130,8 @@ const routineSlice = createSlice({
   extraReducers: (builder) => {
     builder
       // Listado y detalle
-      .addCase(fetchRoutines.pending, (state) => {
-        setAsyncLoading(state);
+      .addCase(fetchRoutines.pending, (state, action) => {
+        if (!action.meta?.arg?.silent) setAsyncLoading(state);
         state.createdDuringFetch = [];
       })
       .addCase(fetchRoutines.fulfilled, (state, action) => {
@@ -141,10 +141,18 @@ const routineSlice = createSlice({
         const kept = state.routines.filter((r) => created.includes(toId(r._id)) && !fromServer.has(toId(r._id)));
         state.routines = [...action.payload, ...kept];
         const lastCreated = created[created.length - 1];
-        state.selectedRoutineId = lastCreated ?? (state.routines.length > 0 ? toId(state.routines[0]._id) : null);
+        // Una recarga en segundo plano no cambia la rutina que el usuario tiene abierta.
+        const keepSelected =
+          action.meta?.arg?.silent && state.routines.some((r) => toId(r._id) === state.selectedRoutineId);
+        if (!keepSelected) {
+          state.selectedRoutineId = lastCreated ?? (state.routines.length > 0 ? toId(state.routines[0]._id) : null);
+        }
         state.createdDuringFetch = null;
       })
       .addCase(fetchRoutines.rejected, (state, action) => {
+        state.createdDuringFetch = null;
+        // Una recarga en segundo plano que falla deja lo que ya se ve.
+        if (action.meta?.arg?.silent) return;
         setAsyncFailed(state, action.payload?.message ?? "Error desconocido");
         state.createdDuringFetch = null;
       })
