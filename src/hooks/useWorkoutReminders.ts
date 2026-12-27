@@ -25,6 +25,12 @@ function readInt(key: string, fallback: number, max: number) {
   return Number.isInteger(value) && value >= 0 && value <= max ? value : fallback;
 }
 
+/** Hora de los recordatorios si la persona los activó; si no, null. Otros avisos la usan para no sonar a otra hora. */
+export function chosenReminderTime(): { hour: number; minute: number } | null {
+  if (!readBool(REMINDER_ENABLED_KEY, false)) return null;
+  return { hour: readInt(REMINDER_HOUR_KEY, 18, 23), minute: readInt(REMINDER_MINUTE_KEY, 0, 59) };
+}
+
 const cancelReminders = async () => {
   const { LocalNotifications } = await import("@capacitor/local-notifications");
   await LocalNotifications.cancel({ notifications: REMINDER_IDS.map((id) => ({ id })) });

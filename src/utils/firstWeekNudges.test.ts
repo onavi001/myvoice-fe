@@ -29,37 +29,86 @@ describe("avisos de la primera semana", () => {
     expect(plan.cancel).not.toContain(NUDGE_IDS.tomorrow);
   });
 
-  it("al entrenar cancela los avisos de empezar y programa el de racha 3 días después", () => {
+  it("al entrenar cancela los avisos de empezar y programa volver a los 3 y a los 7 días", () => {
+    const plan = planFirstWeekNudges({
+      now: at(2, 20),
+      accountCreatedAt: at(1, 9),
+      workoutDates: [at(2, 19)],
+      firstDay,
+      nextDay: { dayName: "Cuerpo completo B", exerciseCount: 5 },
+    });
+    expect(plan.cancel).toEqual(expect.arrayContaining([NUDGE_IDS.tomorrow, NUDGE_IDS.dayThree]));
+    expect(plan.schedule.map((n) => [n.id, n.at])).toEqual([
+      [NUDGE_IDS.streak, at(5, 18)],
+      [NUDGE_IDS.comeback, at(9, 18)],
+    ]);
+    expect(plan.schedule[0].body).toBe(
+      "Tu Cuerpo completo B te espera: 5 ejercicios. Unos minutos hoy y sigues avanzando."
+    );
+    expect(plan.schedule[1].body).toBe(
+      "Retomar también cuenta. Hoy basta con medio entreno de Cuerpo completo B: lo importante es volver."
+    );
+  });
+
+  it("sin día siguiente usa un texto general", () => {
     const plan = planFirstWeekNudges({
       now: at(2, 20),
       accountCreatedAt: at(1, 9),
       workoutDates: [at(2, 19)],
       firstDay,
     });
-    expect(plan.cancel).toEqual(expect.arrayContaining([NUDGE_IDS.tomorrow, NUDGE_IDS.dayThree]));
-    expect(plan.schedule.map((n) => [n.id, n.at])).toEqual([[NUDGE_IDS.streak, at(5, 18)]]);
-    expect(plan.schedule[0].body).toMatch(/3 días/);
+    expect(plan.schedule[0].body).toMatch(/3 días sin entrenar/);
+    expect(plan.schedule[1].body).toBe("Retomar también cuenta. Hoy basta con medio entreno: lo importante es volver.");
   });
 
-  it("el aviso de racha se mueve con el último entreno", () => {
+  it("los avisos se mueven con el último entreno", () => {
     const plan = planFirstWeekNudges({
       now: at(6),
       accountCreatedAt: at(1, 9),
       workoutDates: [at(2, 19), at(5, 8)],
       firstDay,
     });
-    expect(plan.schedule.map((n) => [n.id, n.at])).toEqual([[NUDGE_IDS.streak, at(8, 18)]]);
+    expect(plan.schedule.map((n) => [n.id, n.at])).toEqual([
+      [NUDGE_IDS.streak, at(8, 18)],
+      [NUDGE_IDS.comeback, at(12, 18)],
+    ]);
   });
 
-  it("pasadas las dos primeras semanas no programa nada y cancela los suyos", () => {
+  it("después de las dos primeras semanas también avisa si deja de entrenar", () => {
     const plan = planFirstWeekNudges({
-      now: at(14),
+      now: at(20),
       accountCreatedAt: at(1, 9),
-      workoutDates: [at(13, 19)],
+      workoutDates: [at(19, 19)],
       firstDay,
     });
-    expect(plan.schedule).toEqual([]);
-    expect(plan.cancel).toEqual(expect.arrayContaining([NUDGE_IDS.dayThree, NUDGE_IDS.streak]));
+    expect(plan.schedule.map((n) => n.id)).toEqual([NUDGE_IDS.streak, NUDGE_IDS.comeback]);
+    expect(plan.cancel).toEqual(expect.arrayContaining([NUDGE_IDS.tomorrow, NUDGE_IDS.dayThree]));
+  });
+
+  it("una sola vez por pausa: a los 5 días queda solo el de 7, y pasada la semana no insiste", () => {
+    const five = planFirstWeekNudges({ now: at(15), accountCreatedAt: at(1, 9), workoutDates: [at(10, 19)], firstDay });
+    expect(five.schedule.map((n) => n.id)).toEqual([NUDGE_IDS.comeback]);
+    expect(five.cancel).toContain(NUDGE_IDS.streak);
+
+    const month = planFirstWeekNudges({
+      now: at(30),
+      accountCreatedAt: at(1, 9),
+      workoutDates: [at(10, 19)],
+      firstDay,
+    });
+    expect(month.schedule).toEqual([]);
+    expect(month.cancel).toEqual(expect.arrayContaining([NUDGE_IDS.streak, NUDGE_IDS.comeback]));
+  });
+
+  it("usa la hora del recordatorio que eligió la persona", () => {
+    const plan = planFirstWeekNudges({
+      now: at(2, 20),
+      accountCreatedAt: at(1, 9),
+      workoutDates: [at(2, 19)],
+      firstDay,
+      time: { hour: 7, minute: 30 },
+    });
+    expect(plan.schedule.map((n) => n.at)).toEqual([new Date(2027, 0, 5, 7, 30), new Date(2027, 0, 9, 7, 30)]);
   });
 
   it("una cuenta antigua sin entrenos no recibe avisos de primera semana", () => {

@@ -63,6 +63,8 @@ function setup({ createdDaysAgo = 0, progress = [] as Array<{ date: string }> } 
   return store;
 }
 
+type Scheduled = { id: number; body: string; schedule: { at: Date } };
+
 const scheduledIds = () =>
   notifications.schedule.mock.calls.flatMap((call) =>
     (call as unknown as [{ notifications: { id: number }[] }])[0].notifications.map((n) => n.id)
@@ -82,7 +84,7 @@ describe("useFirstWeekNudges", () => {
     expect(notifications.requestPermissions).not.toHaveBeenCalled();
   });
 
-  it("al registrar el primer entreno cambia a solo el aviso de racha", async () => {
+  it("al registrar el primer entreno cambia a los avisos de volver", async () => {
     const store = setup();
     await waitFor(() => expect(scheduledIds()).toEqual([1101, 1102]));
     notifications.schedule.mockClear();
@@ -91,11 +93,28 @@ describe("useFirstWeekNudges", () => {
       type: "progress/addProgress/fulfilled",
       payload: { _id: "p1", date: new Date().toISOString() },
     });
-    await waitFor(() => expect(scheduledIds()).toEqual([1103]));
+    await waitFor(() => expect(scheduledIds()).toEqual([1103, 1104]));
     const cancelled = notifications.cancel.mock.calls.flatMap((call) =>
       (call as unknown as [{ notifications: { id: number }[] }])[0].notifications.map((n) => n.id)
     );
     expect(cancelled).toEqual(expect.arrayContaining([1101, 1102]));
+  });
+
+  it("una cuenta de hace un mes que entrenó ayer recibe los avisos de volver, con el día que toca y su hora", async () => {
+    localStorage.setItem("mv_reminders_enabled", "true");
+    localStorage.setItem("mv_reminders_hour", "7");
+    localStorage.setItem("mv_reminders_minute", "15");
+    try {
+      setup({ createdDaysAgo: 30, progress: [{ date: new Date(Date.now() - DAY_MS).toISOString() }] });
+      await waitFor(() => expect(scheduledIds()).toEqual([1103, 1104]));
+      const [first] = (notifications.schedule.mock.calls[0] as unknown as [{ notifications: Scheduled[] }])[0]
+        .notifications;
+      expect(first.body).toContain("Día 1");
+      expect(first.body).toContain("3 ejercicios");
+      expect([first.schedule.at.getHours(), first.schedule.at.getMinutes()]).toEqual([7, 15]);
+    } finally {
+      localStorage.clear();
+    }
   });
 
   it("sin permiso de notificaciones no programa nada", async () => {
