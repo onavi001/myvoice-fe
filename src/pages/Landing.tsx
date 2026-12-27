@@ -189,6 +189,10 @@ export default function Landing() {
             Rutina para principiantes en casa
           </a>
           <span className="mx-2 text-[#444]">·</span>
+          <a href="/reto-30-dias-ejercicio-casa" className="text-[#34C759] hover:underline">
+            Reto de 30 días en casa
+          </a>
+          <span className="mx-2 text-[#444]">·</span>
           <span>Entrenamiento informativo; consulta a un profesional si lo necesitas.</span>
         </p>
       </footer>
