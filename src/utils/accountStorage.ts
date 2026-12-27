@@ -3,6 +3,7 @@ import { AI_ROUTINE_KEY } from "./achievementMilestones";
 import { clearAccountAiUsage } from "./freemium";
 import { cancelFirstWeekNudges } from "./firstWeekNudges";
 import { CHALLENGE_INVITE_HIDDEN_KEY } from "./challenge";
+import { cancelChallengeNudges } from "./challengeNudges";
 
 export const CHATBOT_STORAGE_KEY = "chatbotMessages";
 
@@ -26,5 +27,8 @@ export function clearAccountLocalData(): void {
   clearAccountAiUsage();
   cancelFirstWeekNudges().catch(() => {
     /* Sin permiso o fuera de la app no hay avisos que cancelar. */
+  });
+  cancelChallengeNudges().catch(() => {
+    /* Igual que arriba. */
   });
 }
