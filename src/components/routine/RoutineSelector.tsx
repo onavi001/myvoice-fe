@@ -1,5 +1,6 @@
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import { AppDispatch } from "../../store";
 import { selectRoutine } from "../../store/routineSlice";
 import { RootState } from "../../store";
@@ -23,6 +24,7 @@ export default function RoutineSelector({
   const { selectedRoutineId } = useSelector((state: RootState) => state.routine);
   const { user } = useSelector((state: RootState) => state.user);
   const coachId = user?.coachId;
+  const selectedRoutine = routines.find((routine) => asId(routine._id) === asId(selectedRoutineId));
 
   return (
     <>
@@ -56,7 +58,18 @@ export default function RoutineSelector({
             </button>
           );
         })}
-        {/* Crear otra rutina estaba solo en el menú; ahora está junto a las rutinas. */}
+        {/* Editar y crear rutinas estaban en el menú de tres rayas; ahora están junto a las rutinas. */}
+        {selectedRoutine && (
+          <button
+            type="button"
+            onClick={() => navigate(`/routine-edit/${asId(selectedRoutine._id)}`)}
+            aria-label={`Editar rutina ${selectedRoutine.name}`}
+            className="px-2 py-1 rounded-full text-xs font-medium shrink-0 border border-[#4A4A4A] text-[#E0E0E0] hover:bg-[#2D2D2D] flex items-center gap-1"
+          >
+            <PencilSquareIcon className="w-3.5 h-3.5" aria-hidden />
+            Editar
+          </button>
+        )}
         <button
           type="button"
           onClick={() => navigate("/routine-form")}
