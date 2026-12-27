@@ -16,6 +16,7 @@ const funnel = (weeks: number) => ({
   totals: { registered: 40, createdRoutine: 20, trained: 10, week2Eligible: 20, returnedWeek2: 5 },
   activeLast7Days: 7,
   starter: { plans: 20, firstWorkout: 15, threeWorkouts: 10, week2Eligible: 8, returnedWeek2: 4, leveledUp: 5 },
+  challenge: { joined: 10, trained: 8, halfway: 5, completed: 2, ended: 4 },
   cohorts: [
     { weekStart: "2026-12-07", registered: 25, createdRoutine: 12, trained: 6, week2Eligible: 20, returnedWeek2: 5 },
     { weekStart: "2026-12-14", registered: 15, createdRoutine: 8, trained: 4, week2Eligible: 0, returnedWeek2: 0 },
@@ -61,6 +62,39 @@ describe("AdminGrowthSection", () => {
       expect.stringMatching(/Volvieron la 2.ª semana.*4 de 8.*50 %/),
       expect.stringMatching(/Subieron de nivel.*5.*25 %/),
     ]);
+  });
+
+  it("muestra el embudo del reto de 30 días; completar se mide sobre quien ya terminó sus 30 días", async () => {
+    apiClient.mockResolvedValueOnce(funnel(8));
+    render(<AdminGrowthSection onUnauthorized={vi.fn()} />);
+
+    const steps = await screen.findByRole("list", { name: "Embudo del reto de 30 días" });
+    const text = within(steps)
+      .getAllByRole("listitem")
+      .map((li) => li.textContent);
+    expect(text).toEqual([
+      expect.stringMatching(/Se apuntaron.*10.*100 %/),
+      expect.stringMatching(/Entrenaron algún día.*8.*80 %/),
+      expect.stringMatching(/Llegaron a la mitad.*5.*50 %/),
+      expect.stringMatching(/Completaron el reto.*2 de 4.*50 %/),
+    ]);
+  });
+
+  it("avisa si nadie se apuntó al reto, y no lo muestra si el servidor aún no lo envía", async () => {
+    apiClient.mockResolvedValueOnce({
+      ...funnel(8),
+      challenge: { joined: 0, trained: 0, halfway: 0, completed: 0, ended: 0 },
+    });
+    render(<AdminGrowthSection onUnauthorized={vi.fn()} />);
+    expect(await screen.findByText("Nadie se apuntó al reto en este periodo.")).toBeTruthy();
+    cleanup();
+
+    const { challenge: _omit, ...old } = funnel(8);
+    void _omit;
+    apiClient.mockResolvedValueOnce(old);
+    render(<AdminGrowthSection onUnauthorized={vi.fn()} />);
+    await screen.findByRole("list", { name: "Embudo de usuarios nuevos" });
+    expect(screen.queryByText("Reto de 30 días")).toBeNull();
   });
 
   it("el plan de inicio se ve aunque nadie se registrara, y avisa si no hay planes", async () => {

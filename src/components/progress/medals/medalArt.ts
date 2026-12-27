@@ -159,6 +159,8 @@ export function medalArtForAchievementId(id: string): MedalArtSpec {
       return { glyph: "trophy" };
     case "prs_10":
       return { glyph: "trophy", label: "×10" };
+    case "challenge_30":
+      return { glyph: "calendar-check", label: "30" };
     default:
       return { glyph: "sparkles" };
   }

@@ -2,6 +2,7 @@ import { PROGRESS_ROUTINE_STORAGE_KEY } from "./progressOverview";
 import { AI_ROUTINE_KEY } from "./achievementMilestones";
 import { clearAccountAiUsage } from "./freemium";
 import { cancelFirstWeekNudges } from "./firstWeekNudges";
+import { CHALLENGE_INVITE_HIDDEN_KEY } from "./challenge";
 
 export const CHATBOT_STORAGE_KEY = "chatbotMessages";
 
@@ -11,7 +12,14 @@ export const CHATBOT_STORAGE_KEY = "chatbotMessages";
  * de la cuenta anterior y heredaría su rutina y día elegidos, su uso de IA y su medalla "Rutina con IA". Las preferencias del dispositivo (recordatorios)
  * y lo que va por id de rutina (medallas, rachas) se mantienen.
  */
-const ACCOUNT_KEYS = [CHATBOT_STORAGE_KEY, "routineId", "dayId", PROGRESS_ROUTINE_STORAGE_KEY, AI_ROUTINE_KEY];
+const ACCOUNT_KEYS = [
+  CHATBOT_STORAGE_KEY,
+  "routineId",
+  "dayId",
+  PROGRESS_ROUTINE_STORAGE_KEY,
+  AI_ROUTINE_KEY,
+  CHALLENGE_INVITE_HIDDEN_KEY,
+];
 
 export function clearAccountLocalData(): void {
   for (const key of ACCOUNT_KEYS) localStorage.removeItem(key);

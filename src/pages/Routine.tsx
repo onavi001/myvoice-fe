@@ -15,6 +15,7 @@ import Button from "../components/Button";
 import { useRoutinePageController } from "../hooks/useRoutinePageController";
 import TodayWorkoutBanner from "../components/routine/TodayWorkoutBanner";
 import StarterLevelUp from "../components/routine/StarterLevelUp";
+import ChallengeCard from "../components/routine/ChallengeCard";
 import AdjustSessionCard from "../components/routine/AdjustSessionCard";
 import WorkoutMode from "../components/routine/WorkoutMode";
 import FirstWorkoutCard from "../components/routine/FirstWorkoutCard";
@@ -203,6 +204,7 @@ export default function RoutinePage() {
             />
           )}
           <StarterLevelUp routine={selectedRoutine} />
+          <ChallengeCard hideInvite={showFirstWorkout} />
           {!simple && <RoutineProgressSummary routine={selectedRoutine} day={selectedDay} dayId={selectedDayId} />}
           {selectedDay && selectedDayId && (
             <AdjustSessionCard routine={selectedRoutine} day={selectedDay} dayId={selectedDayId} />
