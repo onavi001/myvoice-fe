@@ -31,6 +31,11 @@
   status = 200
 
 [[redirects]]
+  from = "/reto-30-dias-ejercicio-casa"
+  to = "/reto-30-dias-ejercicio-casa.html"
+  status = 200
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
