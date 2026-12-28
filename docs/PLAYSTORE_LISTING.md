@@ -23,7 +23,7 @@ Tu rutina de gym con IA en 1 minuto. Gratis, sin anuncios y en español.
 ## Descripción completa (máx. 4000)
 
 ```
-¿No sabes qué hacer en el gym? Responde 4 preguntas y My Voice Fit arma tu rutina en 1 minuto. Gratis, sin anuncios y sin complicaciones.
+¿No sabes qué hacer en el gym? Responde unas preguntas y My Voice Fit arma tu rutina en 1 minuto. Gratis, sin anuncios y sin complicaciones.
 
 PRUÉBALA ANTES DE REGISTRARTE
 Elige tu objetivo, tu experiencia, dónde entrenas y cuántos días puedes. La IA te muestra tu rutina al instante y, si te gusta, la guardas creando tu cuenta gratis.
@@ -65,14 +65,17 @@ ejemplo 1080 × 1920, con el texto en la parte de arriba y la pantalla de la app
 
 | # | Pantalla | Texto |
 |---|----------|-------|
-| 1 | Bienvenida (Happy y «Tu rutina de gym lista en 1 minuto») | **Tu rutina de gym en 1 minuto** |
-| 2 | Asistente: «¿Qué quieres lograr?» | **Responde 4 preguntas** |
-| 3 | Resumen de la rutina generada | **La IA la arma para ti** |
-| 4 | Mi rutina, vista simple, con «Toca ahora» | **Sabes qué toca en cada momento** |
-| 5 | Modo entrenamiento con temporizador | **Entrena paso a paso** |
-| 6 | Progreso con medallas | **Gana medallas por tus logros** (con historial de entrenos se puede usar «Mira cuánto avanzas») |
-| 7 | Tarjeta «¿Entrenas con alguien?» | **Comparte tu rutina** |
-| 8 | Inicio con Happy («¿Qué entreno hoy?») | **Gratis y sin anuncios** |
+| 1 | Asistente: «¿Qué quieres lograr?» | **Tu rutina de gym en 1 minuto** |
+| 2 | Plan listo («Guarda tu rutina», plan de inicio) | **Un plan hecho a tu medida** |
+| 3 | Modo entreno con manos libres («Entendí: «siguiente»») | **Entrena sin tocar el teléfono** |
+| 4 | Mi rutina: «Hoy te toca», reto y pestañas | **Sabes qué toca cada día** |
+| 5 | Progreso con constancia y medallas | **Mira cuánto avanzas** |
+| 6 | Reto de 30 días con calendario | **Reto de 30 días** |
+| 7 | «Terminaste tu rutina» con compartir | **Celebra cada entreno** |
+| 8 | Coach IA respondiendo (pendiente: con el formato nuevo de la 1.1.41) | **Tu coach con IA te responde** |
+
+Se generan con `scripts/frame-playstore-screenshot.py`. Las de 2026-12-28 están en
+`~/Desktop/myvoicefit-capturas-2026-12-28/`.
 
 ## Gráfico de funciones (1024 × 500)
 
@@ -85,9 +88,8 @@ Happy a la izquierda y, a la derecha: **«Tu rutina de gym con IA»** y debajo �
 
 ## Publicado
 
-Ficha, 8 capturas y gráfico de funciones subidos a Play Console el 2026-12-22. Las capturas 03, 04, 07 y 08 se
-tomaron con una rutina anterior a las tildes y a los días variados («Dia 1», «Gluteos»); conviene reemplazarlas
-con una rutina nueva. Las imágenes se generan a 1080 × 1920 con el texto encima a partir de capturas del teléfono
+Ficha, 8 capturas y gráfico de funciones subidos a Play Console el 2026-12-22. Capturas rehechas el 2026-12-28
+con la barra de pestañas y el modo manos libres (7 de 8; falta la del Coach IA). Las imágenes se generan a 1080 × 1920 con el texto encima a partir de capturas del teléfono
 pasadas sin WhatsApp (WhatsApp las reduce a 540 × 1200 y Play las rechaza por proporción).
 
 ## Después de cambiar la ficha
