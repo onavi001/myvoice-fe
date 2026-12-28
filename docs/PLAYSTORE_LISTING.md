@@ -72,7 +72,7 @@ ejemplo 1080 × 1920, con el texto en la parte de arriba y la pantalla de la app
 | 5 | Progreso con constancia y medallas | **Mira cuánto avanzas** |
 | 6 | Reto de 30 días con calendario | **Reto de 30 días** |
 | 7 | «Terminaste tu rutina» con compartir | **Celebra cada entreno** |
-| 8 | Coach IA respondiendo (pendiente: con el formato nuevo de la 1.1.41) | **Tu coach con IA te responde** |
+| 8 | Coach IA respondiendo, con negritas y viñetas (1.1.41) | **Tu coach con IA te responde** |
 
 Se generan con `scripts/frame-playstore-screenshot.py`. Las de 2026-12-28 están en
 `~/Desktop/myvoicefit-capturas-2026-12-28/`.
@@ -89,7 +89,7 @@ Happy a la izquierda y, a la derecha: **«Tu rutina de gym con IA»** y debajo �
 ## Publicado
 
 Ficha, 8 capturas y gráfico de funciones subidos a Play Console el 2026-12-22. Capturas rehechas el 2026-12-28
-con la barra de pestañas y el modo manos libres (7 de 8; falta la del Coach IA). Las imágenes se generan a 1080 × 1920 con el texto encima a partir de capturas del teléfono
+con la barra de pestañas, el modo manos libres y el Coach IA con formato (las 8). Las imágenes se generan a 1080 × 1920 con el texto encima a partir de capturas del teléfono
 pasadas sin WhatsApp (WhatsApp las reduce a 540 × 1200 y Play las rechaza por proporción).
 
 ## Después de cambiar la ficha
