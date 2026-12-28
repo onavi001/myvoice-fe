@@ -234,7 +234,7 @@ function RouteSeo() {
     },
     "/empezar": {
       title: "Crea tu rutina gratis | My Voice Fit",
-      description: "Responde 4 preguntas y la IA arma tu rutina de gym. Sin registrarte.",
+      description: "Responde unas preguntas rápidas y arma tu rutina de gym. Sin registrarte.",
     },
     "/login": {
       title: "Iniciar Sesion | My Voice",

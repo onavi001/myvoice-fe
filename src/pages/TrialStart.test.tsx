@@ -1,4 +1,4 @@
-// Probar antes de registrarse: 4 preguntas → rutina generada sin cuenta → crear cuenta para guardarla.
+// Probar antes de registrarse: unas preguntas → rutina generada sin cuenta → crear cuenta para guardarla.
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";

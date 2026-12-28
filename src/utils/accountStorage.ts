@@ -12,7 +12,7 @@ export const CHATBOT_STORAGE_KEY = "chatbotMessages";
 
 /**
  * Datos de la cuenta guardados en el dispositivo que no se vuelven a pedir al servidor. Se borran al cerrar
- * sesión: si no, quien entre después en el mismo navegador o teléfono vería la conversación con el AI Coach
+ * sesión: si no, quien entre después en el mismo navegador o teléfono vería la conversación con el Coach IA
  * de la cuenta anterior y heredaría su rutina y día elegidos, su uso de IA y su medalla "Rutina con IA". Las preferencias del dispositivo (recordatorios)
  * y lo que va por id de rutina (medallas, rachas) se mantienen.
  */

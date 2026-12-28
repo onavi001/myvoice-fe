@@ -78,10 +78,10 @@ describe("pestañas", () => {
     const coach = tabs().getByRole("button", { name: "Coach IA" });
     expect(coach.getAttribute("aria-expanded")).toBe("false");
     await userEvent.click(coach);
-    expect(screen.getByRole("textbox", { name: "Mensaje para el AI Coach" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Mensaje para el Coach IA" })).toBeTruthy();
     expect(coach.getAttribute("aria-expanded")).toBe("true");
     await userEvent.click(screen.getByRole("button", { name: "Cerrar chat" }));
-    expect(screen.queryByRole("textbox", { name: "Mensaje para el AI Coach" })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Mensaje para el Coach IA" })).toBeNull();
   });
 
   it("no aparecen al crear o editar una rutina", () => {

@@ -54,7 +54,9 @@ export default function RoutineEmpty() {
               >
                 Crear mi rutina
               </Button>
-              <p className="text-xs text-[#AAA] text-center mt-2">Responde 4 preguntas rápidas y la IA arma tu plan.</p>
+              <p className="text-xs text-[#AAA] text-center mt-2">
+                Responde unas preguntas rápidas y te armamos un plan.
+              </p>
             </m.div>
 
             <m.div variants={itemVariants} className="flex flex-col items-center gap-1 pt-2">

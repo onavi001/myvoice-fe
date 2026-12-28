@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import ChatMessageText from "./chat/ChatMessageText";
 import { useSelector } from "react-redux";
 import { RootState } from "../store";
 import { ThunkError } from "../store/routineSlice";
@@ -122,7 +123,7 @@ export default function Chatbot({ onClose }: ChatbotProps) {
             <BoltIcon className="h-5 w-5 text-[#34C759]" />
           </div>
           <div className="min-w-0">
-            <h3 className="truncate text-sm font-semibold text-[#F5F5F5] sm:text-base">Fit AI Trainer</h3>
+            <h3 className="truncate text-sm font-semibold text-[#F5F5F5] sm:text-base">Coach IA</h3>
             <p className="truncate text-xs text-[#9CA3AF]">Asistente para rutinas y técnica</p>
           </div>
         </div>
@@ -150,7 +151,7 @@ export default function Chatbot({ onClose }: ChatbotProps) {
       <div
         ref={messagesContainerRef}
         role="log"
-        aria-label="Conversación con el AI Coach"
+        aria-label="Conversación con el Coach IA"
         aria-live="polite"
         className="max-h-72 space-y-3 overflow-y-auto bg-[#161616] px-4 py-3 sm:max-h-80"
       >
@@ -164,10 +165,10 @@ export default function Chatbot({ onClose }: ChatbotProps) {
               <div className="rounded-xl bg-[#1F2937] px-3 py-2 text-sm text-[#F3F4F6]">{msg.query}</div>
               <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-[#86EFAC]">
                 <BoltIcon className="h-3.5 w-3.5 text-[#34C759]" />
-                AI Coach
+                Coach IA
               </div>
-              <div className="whitespace-pre-wrap rounded-xl bg-[#1A2A1E] px-3 py-2 text-sm text-[#ECFDF3]">
-                {msg.response}
+              <div className="rounded-xl bg-[#1A2A1E] px-3 py-2 text-sm text-[#ECFDF3]">
+                <ChatMessageText text={msg.response} />
               </div>
             </div>
           ))
@@ -177,7 +178,7 @@ export default function Chatbot({ onClose }: ChatbotProps) {
           </div>
         )}
         {loading && (
-          <div className="rounded-xl bg-[#1A2A1E] px-3 py-2 text-sm text-[#A7F3D0]">AI Coach está escribiendo...</div>
+          <div className="rounded-xl bg-[#1A2A1E] px-3 py-2 text-sm text-[#A7F3D0]">Coach IA está escribiendo...</div>
         )}
       </div>
 
@@ -186,7 +187,7 @@ export default function Chatbot({ onClose }: ChatbotProps) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Ejemplo: Dame una rutina de espalda para hoy"
-          aria-label="Mensaje para el AI Coach"
+          aria-label="Mensaje para el Coach IA"
           className="min-h-[84px] w-full resize-none rounded-xl border border-[#3A3A3A] bg-[#171717] px-3 py-2 text-sm text-[#F9FAFB] placeholder:text-[#6B7280] focus:border-[#34C759] focus:outline-none"
           disabled={loading}
           maxLength={MAX_QUERY_LENGTH}

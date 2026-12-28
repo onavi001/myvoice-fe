@@ -1,4 +1,4 @@
-// Cierre de sesión (datos en el dispositivo) y chat con el AI Coach. Las pestañas están en navigation/AppNavigation.test.tsx.
+// Cierre de sesión (datos en el dispositivo) y chat con el Coach IA. Las pestañas están en navigation/AppNavigation.test.tsx.
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
@@ -57,7 +57,7 @@ describe("cerrar sesión", () => {
   });
 });
 
-describe("chat con el AI Coach", () => {
+describe("chat con el Coach IA", () => {
   beforeEach(() => {
     apiClient.mockReset();
     localStorage.clear();
@@ -79,6 +79,26 @@ describe("chat con el AI Coach", () => {
     );
   }
 
+  it("muestra negritas y listas de la respuesta en vez de los asteriscos, sin interpretar HTML", async () => {
+    apiClient.mockResolvedValue({
+      content:
+        "**Respuesta corta**\nDescansa 90 s.\n\n**Puntos clave**\n- **Fuerza**: 90-120 s\n- Core: 30-60 s <img src=x>",
+    });
+    renderChat();
+    await userEvent.type(screen.getByRole("textbox", { name: "Mensaje para el Coach IA" }), "¿Cuánto descanso?");
+    await userEvent.click(screen.getByRole("button", { name: "Enviar" }));
+
+    const log = within(screen.getByRole("log", { name: "Conversación con el Coach IA" }));
+    expect(await log.findByText("Descansa 90 s.")).toBeTruthy();
+    expect(log.getByText("Respuesta corta").tagName).toBe("STRONG");
+    expect(log.getByText("Fuerza").tagName).toBe("STRONG");
+    const items = log.getAllByRole("listitem").map((li) => li.textContent);
+    expect(items).toEqual(["Fuerza: 90-120 s", "Core: 30-60 s <img src=x>"]);
+    expect(screen.getByRole("log").textContent).not.toContain("**");
+    expect(screen.getByRole("log").querySelector("img")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Coach IA" })).toBeTruthy();
+  });
+
   it("envía la pregunta con la rutina y las últimas respuestas, y muestra la respuesta", async () => {
     localStorage.setItem(
       "chatbotMessages",
@@ -86,10 +106,10 @@ describe("chat con el AI Coach", () => {
     );
     apiClient.mockResolvedValue({ content: "Haz 3 series de remo." });
     renderChat();
-    await userEvent.type(screen.getByRole("textbox", { name: "Mensaje para el AI Coach" }), "  ¿Qué hago hoy?  ");
+    await userEvent.type(screen.getByRole("textbox", { name: "Mensaje para el Coach IA" }), "  ¿Qué hago hoy?  ");
     await userEvent.click(screen.getByRole("button", { name: "Enviar" }));
 
-    const log = within(screen.getByRole("log", { name: "Conversación con el AI Coach" }));
+    const log = within(screen.getByRole("log", { name: "Conversación con el Coach IA" }));
     expect(await log.findByText("Haz 3 series de remo.")).toBeTruthy();
     const [url, init] = apiClient.mock.calls[0] as [string, Init];
     expect(url).toBe("/api/chatBot");
@@ -104,14 +124,14 @@ describe("chat con el AI Coach", () => {
       // El servidor calcula "hoy" con el día del usuario, no con el suyo (UTC).
       timezoneOffset: new Date().getTimezoneOffset(),
     });
-    expect((screen.getByRole("textbox", { name: "Mensaje para el AI Coach" }) as HTMLTextAreaElement).value).toBe("");
+    expect((screen.getByRole("textbox", { name: "Mensaje para el Coach IA" }) as HTMLTextAreaElement).value).toBe("");
   });
 
   it("si falla, lo avisa y conserva la pregunta para reintentar", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     apiClient.mockRejectedValue({ message: "Límite de IA alcanzado", status: 429 });
     renderChat();
-    const box = screen.getByRole("textbox", { name: "Mensaje para el AI Coach" }) as HTMLTextAreaElement;
+    const box = screen.getByRole("textbox", { name: "Mensaje para el Coach IA" }) as HTMLTextAreaElement;
     await userEvent.type(box, "Rutina de espalda");
     await userEvent.click(screen.getByRole("button", { name: "Enviar" }));
     expect((await screen.findByRole("alert")).textContent).toBe("Límite de IA alcanzado");

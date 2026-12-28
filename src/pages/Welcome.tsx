@@ -18,7 +18,7 @@ export default function Welcome() {
         <p className="mt-4 text-sm font-semibold text-[#34C759]">My Voice Fit</p>
         <h1 className="mt-2 text-3xl font-bold leading-tight text-white">Tu rutina de gym lista en 1 minuto</h1>
         <p className="mt-3 max-w-xs text-base text-[#B0B0B0]">
-          Responde 4 preguntas y te armamos un plan. Crea tu cuenta solo si te gusta.
+          Responde unas preguntas rápidas y te armamos un plan. Crea tu cuenta solo si te gusta.
         </p>
         <ul className="mt-6 space-y-2 text-left text-sm">
           {POINTS.map((point) => (
