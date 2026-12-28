@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { parseHandsFreeCommand, type HandsFreeCommand } from "../utils/handsFreeCommands";
 import {
   HandsFreeError,
@@ -36,7 +36,8 @@ export function useHandsFree(onCommand: (command: HandsFreeCommand) => void) {
   const [heard, setHeard] = useState<string | null>(null);
   const onCommandRef = useRef(onCommand);
   const sourceRef = useRef<HandsFreeSource>("button");
-  useEffect(() => {
+  // Antes de pintar: si no, un comando que llega justo después de cambiar de ejercicio usaría el ejercicio anterior.
+  useLayoutEffect(() => {
     onCommandRef.current = onCommand;
   }, [onCommand]);
 
