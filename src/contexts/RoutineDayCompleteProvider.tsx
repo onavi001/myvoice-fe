@@ -3,6 +3,7 @@ import RoutineCompleteCelebrate from "../components/routine/RoutineCompleteCeleb
 import PersonalRecordToast from "../components/routine/PersonalRecordToast";
 import type { PersonalRecordHit } from "../utils/exerciseHistory";
 import { recordLine, speak } from "../utils/voiceCoach";
+import { maybeRequestReview, recordWorkoutForReview } from "../utils/reviewPrompt";
 import { RoutineDayCompleteContext, type RoutineDayCompletePayload } from "./RoutineDayCompleteContext";
 
 export function RoutineDayCompleteProvider({ children }: { children: ReactNode }) {
@@ -11,6 +12,7 @@ export function RoutineDayCompleteProvider({ children }: { children: ReactNode }
 
   const notifyDayComplete = useCallback((payload: RoutineDayCompletePayload) => {
     setCelebration(payload);
+    recordWorkoutForReview();
   }, []);
 
   const notifyPersonalRecord = useCallback((hit: PersonalRecordHit) => {
@@ -18,7 +20,11 @@ export function RoutineDayCompleteProvider({ children }: { children: ReactNode }
     speak(recordLine(hit));
   }, []);
 
-  const dismiss = useCallback(() => setCelebration(null), []);
+  // La reseña se pide al cerrar la felicitación: el mejor momento y sin tapar la celebración.
+  const dismiss = useCallback(() => {
+    setCelebration(null);
+    maybeRequestReview();
+  }, []);
   const dismissRecord = useCallback(() => setRecord(null), []);
 
   const value = useMemo(() => ({ notifyDayComplete, notifyPersonalRecord }), [notifyDayComplete, notifyPersonalRecord]);
