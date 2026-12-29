@@ -3,7 +3,7 @@
 Cada cuadro se dibuja con Pillow y se pasa a ffmpeg. Ver scripts/promo-videos/README.md.
 
 Uso:
-  python3 scripts/promo-videos/make_videos.py            # los 4 videos
+  python3 scripts/promo-videos/make_videos.py            # todos los videos y GIF
   python3 scripts/promo-videos/make_videos.py constancia # solo uno
 """
 
@@ -201,6 +201,15 @@ def cta(canvas, t, h, start, title="Descárgala gratis"):
     paste(canvas, sub, W / 2, h * (0.72 if tall else 0.8), alpha=ease_out(prog(t, start + 0.75, 0.4)))
 
 
+def voice_bubbles(canvas, t, h, start, words, gap=0.7):
+    """Lo que dice la persona: burbujas blancas que aparecen una tras otra en la parte baja."""
+    tall = h > 1500
+    y0 = h * (0.84 if tall else 0.73)
+    for i, word in enumerate(words):
+        side = -1 if i % 2 == 0 else 1
+        pill(canvas, t, word, W / 2 + side * 170, y0 + (i % 2) * 90, start + i * gap, fill=WHITE, size=52)
+
+
 # ---------------------------------------------------------------- guiones
 
 
@@ -222,17 +231,18 @@ def video_rutina(h):
         happy(c, t, "idle", W / 2, h * (0.68 if tall else 0.73), 520 if tall else 330, 1.0)
 
     def s2(c, t):
-        headline(c, t, "Responde\n*4 preguntas*", top, 0.0)
+        headline(c, t, "Responde\n*unas preguntas*", top, 0.0)
         phone_scene(c, t, "screen-question.png", py + 60, pw, 0.15)
 
     def s3(c, t):
-        headline(c, t, "La IA arma\n*tu rutina*", top, 0.0)
+        headline(c, t, "Te armamos\n*tu rutina*", top, 0.0)
         phone_scene(c, t, "screen-ready.png", py + 60, pw, 0.15)
         pill(c, t, "en 1 minuto", W / 2, h * (0.86 if tall else 0.9), 0.8, size=44)
 
     def s4(c, t):
-        headline(c, t, "Te guía\n*serie por serie*", top, 0.0)
-        phone_scene(c, t, "screen-timer.png", py + 60, pw, 0.15)
+        headline(c, t, "Y entrenas\n*con tu voz*", top, 0.0)
+        phone_scene(c, t, "screen-handsfree.png", py + 60, pw, 0.15)
+        voice_bubbles(c, t, h, 0.9, ["«Listo»", "«Siguiente»"])
 
     def s5(c, t):
         headline(c, t, "Y celebra\n*tus logros*", top, 0.0)
@@ -284,8 +294,8 @@ def video_estado(h):
         happy(c, t, "idle", W / 2, h * 0.62, 540, 0.6)
 
     def s2(c, t):
-        headline(c, t, "Hecha con IA,\n*a tu medida*", 300, 0.0)
-        phone_scene(c, t, "screen-ready.png", h * 0.56, phone_width(h), 0.15)
+        headline(c, t, "Hecha *a tu medida*", 300, 0.0)
+        phone_scene(c, t, "screen-plan.png", h * 0.56, phone_width(h), 0.15)
 
     def s3(c, t):
         cta(c, t, h, 0.0, "Gratis en Android")
@@ -293,7 +303,97 @@ def video_estado(h):
     return [(s1, 2.6), (s2, 3.0), (s3, 3.4)]
 
 
-VIDEOS = {"rutina": video_rutina, "constancia": video_constancia, "estado": video_estado}
+def video_manos_libres(h):
+    tall = h > 1500
+    top = 300 if tall else 170
+    pw = phone_width(h)
+
+    def s1(c, t):
+        base = h * 0.28 if tall else h * 0.16
+        headline(c, t, "¿Entrenas con", base, 0.0, 108)
+        headline(c, t, "el teléfono", base + 126, 0.3, 108)
+        headline(c, t, "*en la mano?*", base + 252, 0.6, 118)
+        happy(c, t, "idle", W / 2, h * (0.7 if tall else 0.76), 480 if tall else 300, 0.9)
+
+    def s2(c, t):
+        headline(c, t, "Ahora\n*solo habla*", top, 0.0, 100)
+        phone_scene(c, t, "screen-handsfree.png", h * 0.52, pw, 0.15)
+        voice_bubbles(c, t, h, 0.8, ["«Listo»", "«Siguiente»"])
+
+    def s3(c, t):
+        headline(c, t, "¿Necesitas aire?\nDi *«más tiempo»*", top, 0.0, 88)
+        phone_scene(c, t, "screen-timer.png", h * 0.5, pw, 0.15)
+        pill(c, t, "+30 s de descanso", W / 2, h * (0.8 if tall else 0.84), 0.9, size=50)
+
+    def s4(c, t):
+        headline(c, t, "Sin tocar\n*la pantalla*", h * 0.3, 0.0, 120)
+        sub = text_image("«listo» · «siguiente» · «anterior»\n«repite» · «más tiempo»", 46, DEMI, MUTED)
+        paste(c, sub, W / 2, h * 0.52, alpha=ease_out(prog(t, 0.5, 0.4)))
+        happy(c, t, "celebrate", W / 2, h * 0.72, 400 if tall else 260, 0.8)
+
+    def s5(c, t):
+        cta(c, t, h, 0.0, "Pruébalo gratis")
+
+    return [(s1, 2.6), (s2, 3.2), (s3, 3.0), (s4, 3.0), (s5, 3.4)]
+
+
+def video_reto(h):
+    tall = h > 1500
+    top = 300 if tall else 170
+    pw = phone_width(h)
+
+    def s1(c, t):
+        base = h * 0.3 if tall else h * 0.2
+        headline(c, t, "Propósito 2027:", base, 0.0, 104)
+        headline(c, t, "*ponerte en forma*", base + 130, 0.4, 112)
+        pill(c, t, "y esta vez, cumplirlo", W / 2, base + 300, 1.0, fill=WHITE, size=48)
+
+    def s2(c, t):
+        headline(c, t, "Reto de 30 días:\n*12 entrenos*", top, 0.0, 96)
+        phone_scene(c, t, "screen-challenge.png", h * 0.55, pw, 0.15)
+
+    def s3(c, t):
+        headline(c, t, "Cada día sabes\n*qué toca*", top, 0.0)
+        phone_scene(c, t, "screen-today.png", h * 0.56, pw, 0.15)
+
+    def s4(c, t):
+        headline(c, t, "Y ves\n*cuánto avanzas*", top, 0.0)
+        phone_scene(c, t, "screen-progress.png", h * 0.5, pw, 0.15)
+
+    def s5(c, t):
+        cta(c, t, h, 0.0, "Empieza hoy, gratis")
+
+    return [(s1, 2.8), (s2, 3.0), (s3, 2.8), (s4, 2.8), (s5, 3.4)]
+
+
+def video_coach(h):
+    tall = h > 1500
+    top = 300 if tall else 170
+
+    def s1(c, t):
+        base = h * 0.3 if tall else h * 0.2
+        headline(c, t, "¿Dudas en el gym?", base, 0.0, 104)
+        headline(c, t, "*Pregúntale al coach*", base + 140, 0.4, 100)
+        happy(c, t, "idle", W / 2, h * (0.66 if tall else 0.72), 440 if tall else 280, 0.8)
+
+    def s2(c, t):
+        headline(c, t, "Te responde\n*con tu rutina*", top, 0.0)
+        phone_scene(c, t, "screen-chat.png", h * 0.55, phone_width(h), 0.15)
+
+    def s3(c, t):
+        cta(c, t, h, 0.0, "Gratis en Android")
+
+    return [(s1, 2.6), (s2, 3.6), (s3, 3.4)]
+
+
+VIDEOS = {
+    "rutina": video_rutina,
+    "constancia": video_constancia,
+    "estado": video_estado,
+    "manos-libres": video_manos_libres,
+    "reto": video_reto,
+    "coach": video_coach,
+}
 FADE = 0.25
 
 
@@ -346,7 +446,26 @@ OUTPUTS = {
     "2-medallas-constancia-9x16": ("constancia", 1920),
     "3-estado-whatsapp-9x16": ("estado", 1920),
     "4-rutina-feed-4x5": ("rutina", 1350),
+    "5-manos-libres-9x16": ("manos-libres", 1920),
+    "6-manos-libres-feed-4x5": ("manos-libres", 1350),
+    "7-reto-30-dias-9x16": ("reto", 1920),
+    "8-reto-30-dias-feed-4x5": ("reto", 1350),
+    "9-coach-ia-9x16": ("coach", 1920),
 }
+
+
+# GIF ligeros (480 px, 12 fps) para WhatsApp y donde no se pueda subir video.
+GIFS = {"3-estado-whatsapp": "estado", "5-manos-libres": "manos-libres", "9-coach-ia": "coach"}
+
+
+def make_gif(video_name, gif_name):
+    palette = (
+        "fps=12,scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];"
+        "[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle"
+    )
+    src, out = OUT / f"{video_name}-9x16.mp4", OUT / f"{gif_name}.gif"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-vf", palette, "-loop", "0", str(out)], check=True)
+    print(f"{out.relative_to(ROOT)}  GIF")
 
 
 if __name__ == "__main__":
@@ -358,3 +477,6 @@ if __name__ == "__main__":
     for file_name, (script, height) in OUTPUTS.items():
         if not wanted or script in wanted:
             render(script, str(OUT / f"{file_name}.mp4"), height)
+    for gif_name, script in GIFS.items():
+        if not wanted or script in wanted:
+            make_gif(gif_name, gif_name)
